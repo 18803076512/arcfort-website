@@ -785,24 +785,21 @@ export function RfqForm({
       data-rfq-form-placement={formPlacement}
       className="border border-slate-200 bg-white p-4 sm:p-6 lg:p-8"
     >
-      <div
-        id="rfq-load-status"
-        role="status"
-        className="mb-4 min-h-24 border-l-4 border-arc-blue bg-slate-50 p-3 text-sm text-slate-700"
-      >
-        <p className="font-bold text-arc-midnight">
+      <div id="rfq-load-status" role="status" className="mb-2 text-sm text-slate-600">
+        <p className="sr-only">
           {isInteractive ? "Inquiry form ready." : "Preparing the inquiry form."}
         </p>
-        <p className="mt-1 leading-6">
-          {isInteractive
-            ? "Questions or large files? Contact us by "
-            : "If the fields do not become available, use "}
-          <a className="font-bold underline underline-offset-2" href={siteConfig.emailHref}>
+        <p className="flex flex-wrap items-center gap-x-1 leading-6">
+          {isInteractive ? "Need help? " : "Preparing form… "}
+          <a
+            className="inline-flex min-h-11 min-w-11 items-center justify-center font-bold text-arc-blue underline underline-offset-2"
+            href={siteConfig.emailHref}
+          >
             email
           </a>{" "}
           or{" "}
           <a
-            className="font-bold underline underline-offset-2"
+            className="inline-flex min-h-11 items-center justify-center font-bold text-arc-blue underline underline-offset-2"
             href={siteConfig.whatsappHref}
             target="_blank"
             rel="noopener noreferrer"
@@ -811,6 +808,11 @@ export function RfqForm({
           </a>
           .
         </p>
+        <noscript>
+          <p className="mt-2 leading-6">
+            If the fields do not become available, use the email or WhatsApp links above.
+          </p>
+        </noscript>
       </div>
       <fieldset disabled={!isInteractive || isSubmitting} className="m-0 min-w-0 border-0 p-0">
         <label className="sr-only" htmlFor="website">
@@ -881,10 +883,16 @@ export function RfqForm({
         ) : null}
         <section
           id="selected-products"
-          className={`mb-4 scroll-mt-32 border p-3 sm:p-4 ${selectedProducts.length > 0 ? "border-arc-midnight bg-arc-midnight text-white" : "border-arc-line bg-arc-frost text-arc-midnight"}`}
+          className={`scroll-mt-32 ${selectedProducts.length > 0 ? "mb-4 border border-arc-midnight bg-arc-midnight p-3 text-white sm:p-4" : "mb-2 border-b border-arc-line pb-2 text-arc-midnight"}`}
           aria-labelledby="selected-products-title"
         >
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div
+            className={
+              selectedProducts.length > 0
+                ? "flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
+                : "sr-only"
+            }
+          >
             <div>
               <div className="flex items-center gap-3">
                 <h2
@@ -917,7 +925,10 @@ export function RfqForm({
           </div>
 
           {listMutationError ? (
-            <p role="status" className="mt-3 text-sm font-semibold text-amber-200">
+            <p
+              role="status"
+              className={`mt-3 text-sm font-semibold ${selectedProducts.length > 0 ? "text-amber-200" : "text-red-700"}`}
+            >
               {listMutationError}
             </p>
           ) : null}
@@ -989,7 +1000,7 @@ export function RfqForm({
               ))}
             </div>
           ) : (
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-2 gap-y-1">
               <p className="text-sm leading-6 text-slate-600">No products selected yet.</p>
               <Link
                 href="/products"
@@ -1000,12 +1011,10 @@ export function RfqForm({
             </div>
           )}
         </section>
-        <details className="group mb-5 border border-slate-200 bg-arc-frost">
-          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 p-3 marker:hidden sm:p-4">
+        <details className="group mb-5 border-b border-arc-line">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-2 marker:hidden">
             <span className="min-w-0">
-              <span className="block font-display text-base font-bold text-arc-midnight">
-                Quick RFQ starters
-              </span>
+              <span className="block text-sm font-bold text-arc-midnight">Quick RFQ starters</span>
             </span>
             <span className="shrink-0 text-xs font-bold uppercase tracking-[0.12em] text-arc-blue">
               <span className="group-open:hidden">Open</span>
