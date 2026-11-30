@@ -8,13 +8,16 @@ import {
 } from "@/lib/content/product-presentation";
 import type { Product, ProductCategory } from "@/lib/content/schemas";
 
+export type ProductCardVariant = "catalog" | "featured" | "catalogCompact";
+
 type ProductCardProps = {
   product: Product;
   category: ProductCategory;
-  denseMobile?: boolean;
+  variant?: ProductCardVariant;
 };
 
-export function ProductCard({ product, category, denseMobile = false }: ProductCardProps) {
+export function ProductCard({ product, category, variant = "catalog" }: ProductCardProps) {
+  const denseMobile = variant === "featured" || variant === "catalogCompact";
   const href = `/products/${category.slug}/${product.slug}`;
   const [selectionCue] = getProductCardSpecificationRows(product);
   const productContext = [getProductProcessLabel(product), getProductFamilyLabel(product)]
@@ -31,7 +34,12 @@ export function ProductCard({ product, category, denseMobile = false }: ProductC
           mainImage={product.mainImage}
           imageStatus={product.imageStatus}
           compact
-          denseMobile={denseMobile}
+          denseMobile={variant === "featured"}
+          imageSizes={
+            variant === "catalogCompact"
+              ? "(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 46vw"
+              : undefined
+          }
         />
       </Link>
 
@@ -39,7 +47,11 @@ export function ProductCard({ product, category, denseMobile = false }: ProductC
         <p className="truncate text-xs font-bold text-arc-blue">{productContext}</p>
         <h3
           className={`mt-2 break-words font-display font-black leading-tight text-arc-midnight ${
-            denseMobile ? "min-h-12 text-base sm:text-xl" : "min-h-14 text-xl"
+            variant === "catalogCompact"
+              ? "min-h-12 text-base sm:min-h-14 sm:text-xl sm:leading-tight"
+              : denseMobile
+                ? "min-h-12 text-base sm:text-xl"
+                : "min-h-14 text-xl"
           }`}
         >
           <Link href={href} className="transition hover:text-arc-blue">
@@ -52,7 +64,11 @@ export function ProductCard({ product, category, denseMobile = false }: ProductC
             className={`flex min-w-0 text-xs ${denseMobile ? "flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3" : "items-center justify-between gap-3"}`}
           >
             <dt className="shrink-0 font-semibold text-slate-500">SKU</dt>
-            <dd className="break-words font-bold leading-5 text-arc-midnight">{product.sku}</dd>
+            <dd
+              className={`break-words font-bold leading-5 text-arc-midnight${variant === "catalogCompact" ? " text-sm sm:text-xs sm:leading-5" : ""}`}
+            >
+              {product.sku}
+            </dd>
           </div>
           {selectionCue ? (
             <div

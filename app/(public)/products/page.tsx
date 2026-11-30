@@ -341,7 +341,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
           </div>
 
           {catalog.items.length > 0 ? (
-            <ProductGrid items={catalog.items} className="mt-8" />
+            <ProductGrid items={catalog.items} variant="catalogCompact" className="mt-8" />
           ) : (
             <div className="mt-8 border-l-4 border-arc-signal bg-arc-frost p-6 sm:p-8">
               <h3 className="font-display text-2xl font-black text-arc-midnight">

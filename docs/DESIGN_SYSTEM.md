@@ -263,6 +263,13 @@ resource row.
 On small screens, keep product-system navigation compact so it does not become a long image-card
 wall before the catalog. Preserve all category destinations and provide a clear catalog jump.
 
+The Product Center may opt into the shared `catalogCompact` grid below 640px. Use two columns with
+readable product names, full SKU values and complete image-reference captions, and retain 44px
+product and RFQ actions. Restore the regular catalog treatment from 640px upward. Keep selection
+values and their public qualification notes together when a compact row is hidden; retain both in
+the server-rendered markup and on the product detail. Responsive image `sizes` must describe the
+actual grid: a three-column catalog must not inherit a four-column featured grid's desktop width.
+
 ### Category Page
 
 Use five primary page paths: Products, Parts & Selection, Buyer Guide, Applications and FAQ &
