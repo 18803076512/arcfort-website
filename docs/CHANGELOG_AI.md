@@ -8963,3 +8963,40 @@ retained database and historical report.
 - **Next Recommended Action:** Give the private files to the actual factory/product reviewer and
   obtain exact-SKU source evidence, original images, rights basis and reviewer/date; reconcile
   returned rows by stable ID before any canonical promotion.
+
+## 2026-11-29 - Refine Homepage And RFQ Visual Hierarchy
+
+- **Task:** Improve homepage product visibility and mobile action hierarchy, and reduce the shared
+  RFQ form's empty-state framing while preserving reliable interaction.
+- **Files Changed:** `components/home/HomeHero.tsx`, `app/(public)/rfq/RfqForm.tsx`,
+  `docs/DESIGN_SYSTEM.md`, the dated home/RFQ decision, the original-image priority handoff and this
+  log. **Components Changed:** Directional desktop hero overlay, protected representative caption,
+  existing sticky-contact visibility marker, compact readiness/help row, empty selection and
+  optional-starter presentation. Populated line controls remain in place.
+- **Data Changed:** No canonical product, specification, compatibility, image, company, policy or
+  evidence record. No URL, metadata, RFQ API/provider, analytics, permissions or dependency change.
+- **Visual Changes:** Products remain clearer on the hero's right; mobile hero actions hand off to
+  the fixed contact bar after leaving the viewport. The ready form uses fewer framed blocks, with
+  matching preparing/ready geometry, direct fallback links and an explicit no-JavaScript message.
+  Empty-list mutation feedback remains readable against the light surface.
+- **SEO Impact:** Existing URLs, one-H1 hierarchy, canonical metadata, schema, links and image
+  evidence projections are preserved. Static SEO, built-link, image and snippet checks pass.
+- **Validation:** Production build, lint, full types, performance budget, RFQ domain/email/deadline
+  and product-identification tests, the unchanged complete RFQ browser regression, and nine focused
+  local Chromium groups pass. Responsive review covers 360/390/768/1024/1280/1440px, mobile
+  scroll/SPA/history handoff, stable delayed hydration, disabled JavaScript, keyboard, selected
+  products, attachments, shared Contact/Distributor forms and synthetic pending/error/success.
+  No real RFQ was sent. The final source/command and screenshot receipts are retained privately.
+- **Known Issues:** Emulated phone sizes are not actual owner-phone acceptance or measured conversion
+  gains. Current family images and site representative visuals retain their original evidence and
+  rights gaps; no image was replaced or approved. GA4, DMARC and current GSC remain independent
+  existing gaps. Homepage featured-product rhythm and mobile catalog density remain separate batches.
+- **Reusable Knowledge Added:** The dated decision and design-system additions define stable
+  readiness geometry and hero/contact-bar handoff. The Chinese image-priority handoff links six
+  exact SKUs to existing collection records, with CT0006 kept outside the 15AK exact-product queue.
+- **Deployment:** Candidate release is prepared for the existing GitHub repository through PR/CI to
+  `main` and the existing `www.arcfortweld.com` deployment under the owner's standing authorization.
+  The exact PR, commit, CI and live-verification results belong to the release receipt; this entry
+  does not itself assert production completion.
+- **Next Recommended Action:** Obtain the first CT0004 original-image/identity/rights package, then
+  use the same governed process for the remaining priority photos before changing product media.

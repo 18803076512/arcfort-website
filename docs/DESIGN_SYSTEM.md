@@ -239,6 +239,11 @@ Do not load the hero with product counts, category counts, MOQ, payment, port, s
 badges. Product/place/brand evidence should be visible in the first viewport, with a hint of the next
 section on common desktop and mobile screens.
 
+Keep the text area dark enough to read while allowing product detail to remain visible elsewhere
+in the hero. Retain representative-image captions. Mark the homepage action area with the shared
+`data-hide-sticky-contact-when-visible` contract so the mobile contact bar takes over after those
+actions leave the viewport rather than competing with them in the first screen.
+
 ## Product Catalog Patterns
 
 ### Product Center
@@ -428,6 +433,11 @@ Use a compact introduction on the dedicated RFQ page and bring the first editabl
 Keep the empty selected-product summary and optional starters concise; populated product lines,
 loading/error status and fallback channels remain readable. Use the shared primary-action button
 for submission and preserve disabled, pending and success states.
+
+Readiness announcements must not move a field a buyer is already viewing. Use the same compact
+help-row geometry before and after hydration, keep direct contact links usable, and provide an
+explicit no-JavaScript fallback. An empty selected-product list needs only a quiet summary and
+catalog link; populated product lines and mutation errors keep their full controls and contrast.
 
 ## Images
 
