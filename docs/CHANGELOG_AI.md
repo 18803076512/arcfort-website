@@ -9000,3 +9000,42 @@ retained database and historical report.
   does not itself assert production completion.
 - **Next Recommended Action:** Obtain the first CT0004 original-image/identity/rights package, then
   use the same governed process for the remaining priority photos before changing product media.
+
+## 2026-11-30 - Compact The Product Center Mobile Catalog
+
+- **Task:** Reduce the Product Center's long single-column mobile catalog while preserving product
+  identity, evidence wording and the existing larger-screen presentation.
+- **Files Changed:** `app/(public)/products/page.tsx`, `components/content/ProductGrid.tsx`,
+  `ProductCard.tsx`, `ProductVisual.tsx`, `docs/DESIGN_SYSTEM.md`, the dated mobile-catalog decision
+  and this log. **Components Changed:** Explicit `catalogCompact` variant, mobile two-column grid,
+  readable full SKU values, correctly scoped responsive image sizes and explicit restored line-height.
+- **Data Changed:** No canonical product, technical, compatibility, media, company or commercial
+  record; no source image, public URL, metadata/schema, RFQ item payload, API or provider change.
+- **Visual Changes:** `/products` uses compact two-column cards below 640px with 16px titles, 14px
+  full SKU values and complete reference captions. Selection values and public notes remain one
+  group, retained in SSR and restored together from 640px. The normal catalog and featured variants
+  preserve their prior behavior; catalog desktop image requests keep 30vw rather than a four-column
+  featured grid's 22vw. Larger-screen title/SKU line-heights explicitly restore 25px/20px.
+- **SEO Impact:** Search/category/page results, twelve product identities and links, total counts,
+  pagination, canonical/noindex behavior and evidence projections are preserved. No indexed buyer
+  content or qualification was removed from server-rendered markup.
+- **Validation:** Production build, lint, full types, product search, public image-presentation and
+  identification tests, SEO/link/image/snippet audits, performance and final secret scan pass.
+  Independent browser QA passed eight widths including 639/640px, eighteen data/geometry comparisons,
+  seven interaction groups and four unchanged-home/category control views. Local synthetic tests
+  cover filter/GET/SPA/pagination, keyboard, delayed hydration and persisted Add-to-RFQ handoff, with
+  zero actual network writes. The two initial responsive line-height discrepancies were corrected
+  before release; final comparison uses the new source hash and keeps the failed attempt separate.
+- **Measured Scope:** At 390px the first catalog grid fell from 8,120px to 2,598px (68% less);
+  the entire page fell from 14,466px to 8,944px (about 38% less). These are browser-emulation layout
+  measurements, not physical-phone acceptance, load-time gains or conversion results.
+- **Known Issues:** Exact-product original images and website-use evidence remain pending. Existing
+  reference images and their labels are retained. Homepage featured-product curation remains a
+  separate batch; wider ecosystem evidence gaps are not promoted by this presentation work.
+- **Reusable Knowledge Added:** The dated decision documents opt-in compact catalogs, paired public
+  qualifications, breakpoint image sizing and responsive font-size/line-height restoration.
+- **Deployment:** Candidate is prepared for the existing repository's PR/CI/main/production workflow
+  under continuing owner authorization. Exact CI and live outcomes belong in the release receipt;
+  this entry does not independently assert production completion.
+- **Next Recommended Action:** Obtain the first CT0004 original-image/identity/rights package and
+  complete the existing media workflow before replacing family-reference photos.

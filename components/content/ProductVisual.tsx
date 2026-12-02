@@ -14,6 +14,7 @@ type ProductVisualProps = {
   imageStatus?: ProductImageStatus;
   compact?: boolean;
   denseMobile?: boolean;
+  imageSizes?: string;
 };
 
 export function ProductVisual({
@@ -24,6 +25,7 @@ export function ProductVisual({
   imageStatus,
   compact = false,
   denseMobile = false,
+  imageSizes,
 }: ProductVisualProps) {
   const hasDisplayCandidate = imageStatus === "own_photo" || imageStatus === "supplier_photo";
   const [mainAsset] = hasDisplayCandidate
@@ -50,11 +52,12 @@ export function ProductVisual({
               alt={mainAsset.altText}
               fill
               sizes={
-                denseMobile
+                imageSizes ??
+                (denseMobile
                   ? "(min-width: 1280px) 22vw, (min-width: 640px) 46vw, 46vw"
                   : compact
                     ? "(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 100vw"
-                    : "(min-width: 1024px) 45vw, 100vw"
+                    : "(min-width: 1024px) 45vw, 100vw")
               }
               className={`object-contain transition duration-300 group-hover:scale-[1.02] ${
                 denseMobile ? "p-3 sm:p-5" : "p-4 sm:p-6"
