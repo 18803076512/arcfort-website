@@ -54,7 +54,7 @@ export function ProductVisual({
               sizes={
                 imageSizes ??
                 (denseMobile
-                  ? "(min-width: 1280px) 22vw, (min-width: 640px) 46vw, 46vw"
+                  ? "(min-width: 1280px) 22vw, (min-width: 1024px) 30vw, (min-width: 640px) 46vw, 46vw"
                   : compact
                     ? "(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 100vw"
                     : "(min-width: 1024px) 45vw, 100vw")

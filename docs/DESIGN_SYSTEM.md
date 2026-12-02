@@ -290,6 +290,12 @@ The product image should occupy approximately 65-75% of the card. Default conten
 path. Avoid repeated MIG/TIG labels, multiple badges, long descriptions, technical tables and three
 buttons.
 
+Homepage featured products retain eight distinct existing products. Arrange the first four across
+MIG/MAG, TIG, plasma and equipment, and the first six across all six existing categories. This is a
+browsing order, not a sales, stock or evidence ranking. Preserve canonical titles, SKU identity,
+reference captions and RFQ context. The featured grid uses two columns below 1024px, three from
+1024px and four from 1280px; image `sizes` must reflect those breakpoints without changing framing.
+
 ### Product Detail
 
 Above the fold:
