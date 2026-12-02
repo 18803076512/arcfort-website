@@ -9039,3 +9039,39 @@ retained database and historical report.
   this entry does not independently assert production completion.
 - **Next Recommended Action:** Obtain the first CT0004 original-image/identity/rights package and
   complete the existing media workflow before replacing family-reference photos.
+
+## 2026-12-02 - Improve Homepage Featured Browsing And Image Sizing
+
+- **Task:** Present a broader initial product choice and correct the featured grid's intermediate
+  image-size hint without changing the existing eight-product set.
+- **Files Changed:** `lib/content/featured-products.ts`, `components/content/ProductVisual.tsx`,
+  `docs/DESIGN_SYSTEM.md`, the dated featured-order/image-sizes decision and this log.
+- **Components Changed:** Homepage selection order and the featured-only `denseMobile` image-size
+  branch. Shared card/grid styling, title/SKU typography, image framing and actions are retained.
+- **Data Changed:** No canonical product, technical, compatibility, media, company or commercial
+  record. The same eight active products and source images remain; first four span MIG/MAG, TIG,
+  plasma and equipment, and first six span all six existing categories. This is browsing order,
+  not a sales, availability, evidence or compatibility ranking.
+- **Visual Changes:** Different product processes appear earlier in the mobile and desktop grid.
+  At 1024-1279px the featured image hint is 30vw for three columns, retaining 46vw for two columns
+  and 22vw for four. Padding, aspect ratio, original geometry and reference captions are unchanged.
+- **SEO Impact:** No URL, metadata, schema, sitemap, robots or indexability change; the same eight
+  canonical product links remain. SEO/link/image/snippet checks pass.
+- **Validation:** Production build, lint, full types, image readiness/presentation, product
+  identification, SEO/link/image/snippet audits and performance pass. Saved browser captures cover
+  ten widths including 639/640, 1023/1024 and 1279/1280px plus catalog/category controls. Four focused
+  synthetic interaction groups pass exact metadata for all eight products, RFQ persistence and
+  quantity/reference handoff, independent removal, hero/contact-bar behavior and desktop keyboard
+  access. No real RFQ was submitted; exact candidate, comparison and release gates remain in the
+  private release receipts.
+- **Known Issues:** All featured images retain their existing family-reference state; exact-product
+  originals, identity and website-use evidence remain pending. Browser emulation is not actual
+  phone acceptance or measured conversion/speed improvement. GA4, DMARC and current GSC evidence
+  remain separate existing gaps.
+- **Reusable Knowledge Added:** The dated decision and design-system addition retain broad early
+  category coverage and matching two/three/four-column image hints without weakening evidence.
+- **Deployment:** Candidate uses the existing repository PR/CI/main/production workflow under the
+  owner's continuing authorization. Exact remote CI and live outcomes belong in the release receipt;
+  this entry does not independently claim production completion.
+- **Next Recommended Action:** Complete exact-candidate release QA, PR/main CI and live verification,
+  then obtain the CT0004 first-original/identity/rights package before replacing reference images.

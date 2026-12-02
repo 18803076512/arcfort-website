@@ -2,13 +2,13 @@ import type { Product } from "./schemas";
 
 export const homepageFeaturedProductSlugs = [
   "mig-mag-welding-torch",
-  "mig-swan-neck",
   "tig-ceramic-cup-5",
   "plasma-electrode",
-  "plasma-nozzle",
+  "wire-feeder",
   "electrode-holder",
   "ground-clamp",
-  "wire-feeder",
+  "mig-swan-neck",
+  "plasma-nozzle",
 ] as const;
 
 export function selectHomepageFeaturedProducts(products: readonly Product[]) {
