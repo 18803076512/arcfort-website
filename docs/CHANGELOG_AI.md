@@ -9144,3 +9144,23 @@ retained database and historical report.
   for a nozzle.
 - **Next Recommended Action:** Release this candidate only after the original CT0004 guide is
   verified in production and exact-commit repository and preview checks pass.
+
+## 2026-12-03 — Homepage part search and Product Center finder
+
+- **Task and files:** Updated `components/home/HomeHero.tsx` with a native search form and category
+  shortcut. In `app/(public)/products/page.tsx`, the mobile finder now precedes sourcing help,
+  with a direct link to the existing AF-MIG-CT-0005 fit check. Extended
+  `scripts/test-rfq-form-browser.ts` and recorded the change here.
+- **Data and SEO:** Reused the existing catalog query, category pages, product URL, image and RFQ
+  draft. Search result indexing, canonical tags, sitemap and product records retain their existing behavior.
+- **Validation:** Local production build, lint, full types, search and RFQ identification tests,
+  internal links, SEO, secret scan and performance budgets passed. Chromium at 390px and 1440px
+  followed the home search through the fit check to the populated RFQ, recovered from an empty
+  result and opened the TIG category. Home and Product Center had no horizontal overflow at
+  360, 390, 768, 1024 and 1440px.
+- **Known limits:** Browser emulation only. Production, physical devices, mail delivery and sales
+  follow-up are outside this local acceptance.
+- **Reusable knowledge:** The homepage GET form uses the catalog's existing q parameter and result
+  anchor. The local browser regression checks the SKU inside the RFQ field after navigation.
+- **Next recommended action:** Prioritize catalog terminology and links using verified part evidence
+  and search demand, then test distributor intake and internal quote follow-up.

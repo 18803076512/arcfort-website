@@ -45,6 +45,60 @@ const closed = new Promise<void>((resolve) => {
   server.once("close", finish);
 });
 
+async function verifyHomepagePartSearch(browser: Browser) {
+  const sku = "AF-MIG-CT-0005";
+  for (const width of [390, 1440]) {
+    const context = await browser.newContext({
+      viewport: { width, height: 844 },
+      serviceWorkers: "block",
+    });
+    try {
+      await context.route("**/*", (route) => {
+        const request = route.request();
+        return new URL(request.url()).origin === origin &&
+          ["GET", "HEAD"].includes(request.method())
+          ? route.continue()
+          : route.abort();
+      });
+      const page = await context.newPage();
+      await page.goto(origin);
+      const search = page.getByRole("searchbox", { name: "Search by model, part name or SKU" });
+      await search.fill(sku);
+      await search.press("Tab");
+      assert.equal(await page.locator(":focus").innerText(), "Search");
+      await page.keyboard.press("Enter");
+      const results = page.locator("#product-catalog");
+      const productLink = results.locator('a[href$="/mig-contact-tip-m6-1-0mm"]').first();
+      await productLink.focus();
+      await page.keyboard.press("Enter");
+      await page.getByRole("link", { name: "Fit Check", exact: true }).click();
+      assert.match(
+        await page.locator("#product-fit-check").innerText(),
+        /Three checks before quoting/,
+      );
+      await page.getByRole("link", { name: "Request a Quote", exact: true }).first().click();
+      assert.ok((await page.locator("#productRequirements").inputValue()).includes(sku));
+      await page.goto(origin);
+      await search.fill("unlisted-part-xyz");
+      await search.press("Enter");
+      await results.getByText("No matching products", { exact: true }).waitFor();
+      await results.getByRole("link", { name: "View All Products" }).click();
+      await results.getByText("Showing 1-", { exact: false }).first().waitFor();
+      await page.goto(origin);
+      await page
+        .locator("main")
+        .getByRole("link", { name: "Browse Categories", exact: true })
+        .first()
+        .click();
+      await page.locator('#product-categories a[href="/products/tig-torch-parts"]').click();
+      await page.waitForURL("**/products/tig-torch-parts");
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    } finally {
+      await context.close();
+    }
+  }
+}
+
 async function verifyProductIdentificationDrafts(browser: Browser) {
   const skus = [
     "AF-MIG-CT-0004",
@@ -761,6 +815,7 @@ try {
       ? { executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH }
       : {}),
   });
+  await verifyHomepagePartSearch(browser);
   await verifyProductIdentificationDrafts(browser);
   await verifyPreHydrationGuard(browser);
   await verifyRfqListHydrationGuard(browser);

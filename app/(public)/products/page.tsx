@@ -237,9 +237,31 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
               >
                 Search by product, component or SKU.
               </h2>
+            </div>
+            <div className="lg:col-start-2 lg:row-span-2">
+              <ProductFinderForm
+                key={JSON.stringify([catalog.query, catalog.categorySlug])}
+                categories={categories.map((category) => ({
+                  slug: category.slug,
+                  title: category.title,
+                  count: productsByCategory.get(category.slug)?.length ?? 0,
+                }))}
+                categorySlug={catalog.categorySlug}
+                hasParameters={hasCatalogParameters}
+                productCount={products.length}
+                query={catalog.query}
+              />
+            </div>
+            <div className="lg:col-start-1 lg:row-start-2">
               <p className="mt-3 text-base leading-7 text-slate-600">
                 Search a name or SKU; use a drawing or photo to confirm the part.
               </p>
+              <Link
+                href="/products/mig-mag-torch-parts/mig-contact-tip-m6-1-0mm#product-fit-check"
+                className="inline-flex min-h-11 items-center font-bold text-arc-blue underline"
+              >
+                Compare an old 15AK contact tip (AF-MIG-CT-0005)
+              </Link>
               <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold">
                 <a href={productListEmailHref} className="text-arc-blue hover:text-arc-copper">
                   Email a product list
@@ -249,18 +271,6 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                 </a>
               </div>
             </div>
-            <ProductFinderForm
-              key={JSON.stringify([catalog.query, catalog.categorySlug])}
-              categories={categories.map((category) => ({
-                slug: category.slug,
-                title: category.title,
-                count: productsByCategory.get(category.slug)?.length ?? 0,
-              }))}
-              categorySlug={catalog.categorySlug}
-              hasParameters={hasCatalogParameters}
-              productCount={products.length}
-              query={catalog.query}
-            />
           </div>
         </Container>
       </Section>
