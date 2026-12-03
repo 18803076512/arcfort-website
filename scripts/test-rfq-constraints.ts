@@ -9,6 +9,7 @@ import {
   validateRfqFiles,
   validateRfqTextValues,
 } from "../lib/rfq-constraints.ts";
+import { applyRfqQuickTemplate } from "../lib/rfq-quick-template.ts";
 import { validateRfqFileContents } from "../lib/rfq-file-content.ts";
 import { buildRfqAttachmentMetadata, buildRfqEmailAttachments } from "../lib/rfq-attachments.ts";
 import {
@@ -54,6 +55,33 @@ const validValues: RfqTextValues = {
   quantity: "500 pcs",
   message: "Please confirm packaging and lead time.",
 };
+
+const starter = {
+  productRequirements: "Add the exact replacement part.",
+  quantity: "",
+  message: "Please quote.",
+};
+const originalDraft = {
+  productRequirements: "Product: MIG Contact Tip\nSKU: AF-MIG-CT-0004",
+  quantity: "500 pcs",
+  message: "Keep our note.",
+  contact: "Synthetic fixture",
+};
+const draftWithStarter = applyRfqQuickTemplate(originalDraft, starter);
+assert.deepEqual(draftWithStarter, {
+  ...originalDraft,
+  productRequirements: originalDraft.productRequirements + "\n\n" + starter.productRequirements,
+});
+assert.equal(applyRfqQuickTemplate(draftWithStarter, starter), draftWithStarter);
+const otherStarter = { ...starter, productRequirements: "Add OEM packaging details." };
+const combinedDraft = applyRfqQuickTemplate(draftWithStarter, otherStarter);
+assert.equal(applyRfqQuickTemplate(combinedDraft, starter), combinedDraft);
+assert.equal(combinedDraft.productRequirements.split("\n\n").length, 3);
+const clearedDraft = {
+  ...draftWithStarter,
+  productRequirements: originalDraft.productRequirements,
+};
+assert.deepEqual(applyRfqQuickTemplate(clearedDraft, starter), draftWithStarter);
 
 assert.deepEqual(validateRfqTextValues(validValues), {});
 

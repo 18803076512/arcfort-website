@@ -117,42 +117,51 @@ export default async function RfqPage({ searchParams }: RfqPageProps) {
         </Container>
       </div>
 
-      <section className="bg-arc-midnight text-white">
-        <Container className="grid gap-5 py-6 sm:py-8 lg:grid-cols-[1fr_0.7fr] lg:items-center lg:gap-12">
+      <section className="border-b-2 border-arc-blue bg-arc-midnight text-white">
+        <Container className="grid gap-5 py-5 sm:py-7 lg:grid-cols-[1fr_0.7fr] lg:items-center lg:gap-12">
           <div>
+            <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-slate-300">
+              <span aria-hidden="true" className="h-0.5 w-5 bg-arc-signal" />
+              Product sourcing
+            </div>
             <h1 className="font-display text-3xl font-black leading-tight sm:text-4xl">
               Request a Quote
             </h1>
-            <p className="mt-3 max-w-2xl text-base leading-7 text-slate-300">
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base sm:leading-7">
               Send your product reference, quantity and destination. Add a drawing or photo when
               available.
             </p>
           </div>
-          <div className="hidden flex-wrap items-center gap-x-5 gap-y-1 border-l border-white/20 pl-6 lg:flex">
-            <a
-              href={emailHref}
-              className="inline-flex min-h-11 items-center break-all text-sm font-bold text-white underline-offset-4 hover:underline"
-            >
-              {siteConfig.email}
-            </a>
-            <a
-              href={whatsappHref}
-              className="inline-flex min-h-11 items-center text-sm font-bold text-white underline-offset-4 hover:underline"
-            >
-              WhatsApp {siteConfig.whatsapp}
-            </a>
+          <div className="hidden border-l border-white/20 pl-6 lg:block">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-300">
+              Prefer to contact sales directly?
+            </p>
+            <div className="mt-1 flex flex-wrap items-center gap-x-5">
+              <a
+                href={emailHref}
+                className="inline-flex min-h-11 items-center break-all text-sm font-bold text-white underline-offset-4 hover:underline"
+              >
+                {siteConfig.email}
+              </a>
+              <a
+                href={whatsappHref}
+                className="inline-flex min-h-11 items-center text-sm font-bold text-white underline-offset-4 hover:underline"
+              >
+                WhatsApp {siteConfig.whatsapp}
+              </a>
+            </div>
           </div>
         </Container>
       </section>
 
       <section
         data-disable-sticky-contact-bar
-        className="bg-arc-frost py-6 sm:py-8 lg:py-10"
+        className="bg-arc-frost py-5 sm:py-7 lg:py-9"
         aria-labelledby="rfq-form-title"
       >
         <Container className="grid gap-10 lg:grid-cols-[minmax(0,1.32fr)_minmax(19rem,0.68fr)] lg:items-start lg:gap-12">
           <div className="min-w-0">
-            <div className="mb-4">
+            <div className="mb-4 border-l-2 border-arc-blue pl-3 sm:pl-4">
               <h2
                 id="rfq-form-title"
                 className="font-display text-xl font-black text-arc-midnight sm:text-2xl"
@@ -167,27 +176,29 @@ export default async function RfqPage({ searchParams }: RfqPageProps) {
           </div>
 
           <aside className="lg:sticky lg:top-28">
-            <p className="mb-5 text-sm leading-6 text-slate-600">
-              ArcFort Weld reviews the technical and commercial details before quotation. Use email
-              or WhatsApp for larger files or follow-up on an existing RFQ reference.
-            </p>
-            <h2 className="font-display text-2xl font-black text-arc-midnight">
-              Details that help us quote
-            </h2>
-            <ul className="mt-5 divide-y divide-arc-line border-y border-arc-line">
-              {inquiryChecklist.map((item) => (
-                <li
-                  key={item}
-                  className="grid grid-cols-[1rem_1fr] gap-3 py-4 text-sm leading-6 text-slate-700"
-                >
-                  <span className="font-black text-arc-blue" aria-hidden="true">
-                    +
-                  </span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-7 border-l-4 border-arc-signal bg-white p-5">
+            <div className="border border-arc-line bg-white px-4 pt-4 sm:px-5 sm:pt-5">
+              <h2 className="font-display text-xl font-black text-arc-midnight">
+                Details that help us quote
+              </h2>
+              <p className="mt-2 text-sm leading-6 text-slate-600">
+                ArcFort Weld reviews the technical and commercial details before quotation. Use
+                email or WhatsApp for larger files or follow-up on an existing RFQ reference.
+              </p>
+              <ul className="mt-3 divide-y divide-arc-line border-t border-arc-line">
+                {inquiryChecklist.map((item) => (
+                  <li
+                    key={item}
+                    className="grid grid-cols-[1rem_1fr] gap-3 py-3 text-sm leading-6 text-slate-700"
+                  >
+                    <span className="font-black text-arc-blue" aria-hidden="true">
+                      +
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="mt-4 border-l-2 border-arc-signal px-4 py-2 sm:px-5">
               <h3 className="font-display text-xl font-black text-arc-midnight">
                 Check fit before ordering
               </h3>

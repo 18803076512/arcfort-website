@@ -50,6 +50,7 @@ import {
   type RfqSubmissionAttempt,
 } from "@/lib/rfq-idempotency";
 import { buildRfqQuotationReadiness } from "@/lib/rfq-qualification";
+import { applyRfqQuickTemplate } from "@/lib/rfq-quick-template";
 
 type RfqFormValues = RfqTextValues;
 
@@ -324,18 +325,23 @@ export function RfqForm({
 
   function applyQuickTemplate(template: (typeof rfqQuickTemplates)[number]) {
     trackRfqFormStart("quick_template");
-    setValues((currentValues) => {
-      const currentRequirements = currentValues.productRequirements.trim();
-
-      return {
-        ...currentValues,
-        productRequirements: currentRequirements
-          ? `${currentRequirements}\n\n${template.productRequirements}`
-          : template.productRequirements,
-        quantity: currentValues.quantity.trim() ? currentValues.quantity : template.quantity,
-        message: currentValues.message.trim() ? currentValues.message : template.message,
-      };
-    });
+    const nextValues = applyRfqQuickTemplate(values, template);
+    if (nextValues === values) {
+      return;
+    }
+    if (
+      buildRfqProductRequirements(selectedProducts, nextValues.productRequirements).length >
+      rfqFieldLimits.productRequirements
+    ) {
+      setErrors((currentErrors) => ({
+        ...currentErrors,
+        productRequirements:
+          "This starter would exceed the product requirements limit. Shorten the draft before adding it.",
+      }));
+      focusFirstInvalidField({ productRequirements: "Starter too long." });
+      return;
+    }
+    setValues(nextValues);
     setErrors((currentErrors) => ({
       ...currentErrors,
       productRequirements: undefined,
