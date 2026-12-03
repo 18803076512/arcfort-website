@@ -5,7 +5,7 @@ import {
   type ProductCategory,
   type ProductSeries,
 } from "@/lib/content/schemas";
-import { ContactTipFitChecklist } from "@/components/content/ContactTipFitChecklist";
+import { ProductFitChecklist } from "@/components/content/ProductFitChecklist";
 import { CompatibilityTable } from "@/components/content/CompatibilityTable";
 import { FaqSection } from "@/components/content/FaqSection";
 import { ProductGrid } from "@/components/content/ProductGrid";
@@ -18,6 +18,7 @@ import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { displayConfirmedValue, isLowSignalSpecificationValue } from "@/lib/content/display";
+import { getProductFitCheck } from "@/lib/content/product-fit-check";
 import { getProductBuyingProfile } from "@/lib/content/product-buying-profiles";
 import { getProductIdentificationRfqFields } from "@/lib/content/product-identification-rfq";
 import { getProductOverviewSpecificationRows } from "@/lib/content/product-presentation";
@@ -81,7 +82,7 @@ export function ProductDetailTemplate({
   relatedSeries,
 }: ProductDetailTemplateProps) {
   const buyerGuideLink = getBuyerGuideForProduct(product.slug, category.slug);
-  const showContactTipFitPilot = product.sku === "AF-MIG-CT-0004";
+  const fitCheck = getProductFitCheck(product.sku);
   const buyingProfile = getProductBuyingProfile(product.slug);
   const productRfqFields =
     buyingProfile?.rfqFields ?? getProductIdentificationRfqFields(product.sku);
@@ -141,7 +142,7 @@ export function ProductDetailTemplate({
   const confirmationPrompt = getCategoryConfirmationPrompt(category.slug, product.slug);
   const productPageSections = [
     { href: "#product-specifications", label: "Specifications" },
-    ...(showContactTipFitPilot ? [{ href: "#product-fit-check", label: "Fit Check" }] : []),
+    ...(fitCheck ? [{ href: "#product-fit-check", label: "Fit Check" }] : []),
     ...(buyingProfile ? [{ href: "#product-selection", label: "Selection" }] : []),
     { href: "#product-description", label: "Overview & Delivery" },
     { href: "#product-applications", label: "Applications" },
@@ -277,7 +278,7 @@ export function ProductDetailTemplate({
       ) : null}
 
       <section
-        id={showContactTipFitPilot ? "product-fit-check" : undefined}
+        id={fitCheck ? "product-fit-check" : undefined}
         aria-labelledby="product-buyer-guide-title"
         className="scroll-mt-[calc(var(--header-height)+3.5rem)] border-y border-arc-line bg-white"
       >
@@ -288,21 +289,21 @@ export function ProductDetailTemplate({
               id="product-buyer-guide-title"
               className="mt-3 font-display text-2xl font-black text-arc-midnight"
             >
-              {showContactTipFitPilot
-                ? "Three checks before quoting this contact tip"
+              {fitCheck
+                ? `Three checks before quoting this ${fitCheck.part}`
                 : "Confirm fit details before ordering."}
             </h2>
           </div>
           <Link
             href={buyerGuideLink.href}
-            className={`group border-l-4 border-arc-signal bg-arc-frost p-5 transition hover:bg-slate-100 ${showContactTipFitPilot ? "order-3 lg:order-none" : ""}`}
+            className={`group border-l-4 border-arc-signal bg-arc-frost p-5 transition hover:bg-slate-100 ${fitCheck ? "order-3 lg:order-none" : ""}`}
           >
             <h3 className="font-display text-xl font-black text-arc-midnight group-hover:text-arc-blue">
               {buyerGuideLink.title}
             </h3>
             <p className="mt-2 text-sm leading-6 text-slate-600">{buyerGuideLink.description}</p>
           </Link>
-          {showContactTipFitPilot ? <ContactTipFitChecklist /> : null}
+          {fitCheck ? <ProductFitChecklist profile={fitCheck} /> : null}
         </Container>
       </section>
 
