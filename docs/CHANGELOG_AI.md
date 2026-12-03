@@ -9127,3 +9127,20 @@ retained database and historical report.
   their products but cannot verify an ArcFort Weld SKU or substitute for that product's evidence.
 - **Next Recommended Action:** Validate the scoped UI and maintain exact-product evidence gates for
   any future specification or media changes.
+
+## 2026-12-03 - Extend The 15AK Fit Check To The First Product Batch
+
+- **Task:** Continue the CT0004 buying-guide pattern for the existing AF-MIG-CT-0005 contact tip,
+  AF-MIG-TH-0007 holder and AF-MIG-GN-0008 nozzle without upgrading any product evidence.
+- **Files Changed:** `lib/content/product-fit-check.ts`, a shared product-fit checklist,
+  the ProductDetailTemplate, the existing RFQ browser test, and this log.
+- **Data Changed:** No canonical product, compatibility, image or commercial record changed.
+  The new copy only tells buyers which existing part details to provide.
+- **SEO Impact:** Same URLs, canonical tags, structured data, sitemap and index eligibility.
+- **Known Issues:** Technical facts and media remain at their existing verification levels.
+  CT0006 is outside the four-SKU group and receives no new checklist.
+- **Reusable Knowledge Added:** Keep the common component and choose prompts by exact SKU:
+  wire and thread for a tip, mating ends and seating shape for a holder, and opening/attachment evidence
+  for a nozzle.
+- **Next Recommended Action:** Release this candidate only after the original CT0004 guide is
+  verified in production and exact-commit repository and preview checks pass.

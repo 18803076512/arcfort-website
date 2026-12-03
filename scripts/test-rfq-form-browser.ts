@@ -58,6 +58,12 @@ async function verifyProductIdentificationDrafts(browser: Browser) {
     (product) => skus.includes(product.sku) || controls.includes(product.slug),
   );
   assert.equal(products.length, 7);
+  const expectedFitCheckHeadings = new Map([
+    ["AF-MIG-CT-0004", "Three checks before quoting this contact tip"],
+    ["AF-MIG-CT-0005", "Three checks before quoting this contact tip"],
+    ["AF-MIG-TH-0007", "Three checks before quoting this contact tip holder"],
+    ["AF-MIG-GN-0008", "Three checks before quoting this gas nozzle"],
+  ]);
   for (const width of [390, 1440]) {
     const context = await browser.newContext({
       serviceWorkers: "block",
@@ -85,7 +91,12 @@ async function verifyProductIdentificationDrafts(browser: Browser) {
       );
       assert.equal(response?.status(), 200);
       const fitCheck = page.locator("#product-fit-check");
-      if (product.sku === "AF-MIG-CT-0004") {
+      const expectedFitCheck = expectedFitCheckHeadings.get(product.sku);
+      if (expectedFitCheck) {
+        assert.equal(
+          await fitCheck.getByRole("heading", { name: expectedFitCheck, exact: true }).count(),
+          1,
+        );
         const fitCheckLink = page.getByRole("link", { name: "Fit Check", exact: true });
         assert.equal(await fitCheckLink.getAttribute("href"), "#product-fit-check");
         await fitCheckLink.click();
