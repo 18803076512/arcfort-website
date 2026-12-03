@@ -9112,3 +9112,18 @@ retained database and historical report.
 - **Known Issues:** Browser emulation is not acceptance on an actual buyer phone; no live RFQ was sent.
 - **Deployment:** Local candidate only.
 - **Next Recommended Action:** Verify and approve this scoped batch through the normal PR and CI workflow.
+
+## 2026-12-03 - Add A Buyer Fit Check To The Existing CT0004 Page
+
+- **Task:** Help buyers identify an installed contact tip before requesting a quote on the existing
+  CT0004 listing. This is a buying guide change, not publication of a new or newly verified SKU.
+- **Files Changed:** Contact-tip-fit checklist component, shared product template, RFQ browser test,
+  and this changelog. The checklist is selected by the exact CT0004 SKU only.
+- **Data Changed:** None. The existing product family photo stays labelled as reference. No new
+  dimensions, material grades, cross-references, price, lead time, stock or fit claims.
+- **SEO Impact:** No public URL, canonical, sitemap, structured-data or metadata change.
+- **Reusable Knowledge Added:** Ask for wire identification, a view and dimensions of the actual tip,
+  and the installed torch or holder reference separately. Manufacturer parts lists can document
+  their products but cannot verify an ArcFort Weld SKU or substitute for that product's evidence.
+- **Next Recommended Action:** Validate the scoped UI and maintain exact-product evidence gates for
+  any future specification or media changes.

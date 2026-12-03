@@ -5,6 +5,7 @@ import {
   type ProductCategory,
   type ProductSeries,
 } from "@/lib/content/schemas";
+import { ContactTipFitChecklist } from "@/components/content/ContactTipFitChecklist";
 import { CompatibilityTable } from "@/components/content/CompatibilityTable";
 import { FaqSection } from "@/components/content/FaqSection";
 import { ProductGrid } from "@/components/content/ProductGrid";
@@ -80,6 +81,7 @@ export function ProductDetailTemplate({
   relatedSeries,
 }: ProductDetailTemplateProps) {
   const buyerGuideLink = getBuyerGuideForProduct(product.slug, category.slug);
+  const showContactTipFitPilot = product.sku === "AF-MIG-CT-0004";
   const buyingProfile = getProductBuyingProfile(product.slug);
   const productRfqFields =
     buyingProfile?.rfqFields ?? getProductIdentificationRfqFields(product.sku);
@@ -139,6 +141,7 @@ export function ProductDetailTemplate({
   const confirmationPrompt = getCategoryConfirmationPrompt(category.slug, product.slug);
   const productPageSections = [
     { href: "#product-specifications", label: "Specifications" },
+    ...(showContactTipFitPilot ? [{ href: "#product-fit-check", label: "Fit Check" }] : []),
     ...(buyingProfile ? [{ href: "#product-selection", label: "Selection" }] : []),
     { href: "#product-description", label: "Overview & Delivery" },
     { href: "#product-applications", label: "Applications" },
@@ -273,23 +276,33 @@ export function ProductDetailTemplate({
         </Section>
       ) : null}
 
-      <section className="border-y border-arc-line bg-white">
+      <section
+        id={showContactTipFitPilot ? "product-fit-check" : undefined}
+        aria-labelledby="product-buyer-guide-title"
+        className="scroll-mt-[calc(var(--header-height)+3.5rem)] border-y border-arc-line bg-white"
+      >
         <Container className="grid gap-6 py-8 lg:grid-cols-[0.72fr_1.28fr] lg:items-center">
           <div>
             <p className="section-eyebrow">Product Buyer Guide</p>
-            <h2 className="mt-3 font-display text-2xl font-black text-arc-midnight">
-              Confirm fit details before ordering.
+            <h2
+              id="product-buyer-guide-title"
+              className="mt-3 font-display text-2xl font-black text-arc-midnight"
+            >
+              {showContactTipFitPilot
+                ? "Three checks before quoting this contact tip"
+                : "Confirm fit details before ordering."}
             </h2>
           </div>
           <Link
             href={buyerGuideLink.href}
-            className="group border-l-4 border-arc-signal bg-arc-frost p-5 transition hover:bg-slate-100"
+            className={`group border-l-4 border-arc-signal bg-arc-frost p-5 transition hover:bg-slate-100 ${showContactTipFitPilot ? "order-3 lg:order-none" : ""}`}
           >
             <h3 className="font-display text-xl font-black text-arc-midnight group-hover:text-arc-blue">
               {buyerGuideLink.title}
             </h3>
             <p className="mt-2 text-sm leading-6 text-slate-600">{buyerGuideLink.description}</p>
           </Link>
+          {showContactTipFitPilot ? <ContactTipFitChecklist /> : null}
         </Container>
       </section>
 

@@ -84,6 +84,17 @@ async function verifyProductIdentificationDrafts(browser: Browser) {
         { waitUntil: "networkidle" },
       );
       assert.equal(response?.status(), 200);
+      const fitCheck = page.locator("#product-fit-check");
+      if (product.sku === "AF-MIG-CT-0004") {
+        const fitCheckLink = page.getByRole("link", { name: "Fit Check", exact: true });
+        assert.equal(await fitCheckLink.getAttribute("href"), "#product-fit-check");
+        await fitCheckLink.click();
+        assert.equal(new URL(page.url()).hash, "#product-fit-check");
+        assert.equal(await fitCheck.locator("ol > li").count(), 3);
+        assert.match(await fitCheck.innerText(), /do not confirm fit/);
+      } else {
+        assert.equal(await fitCheck.count(), 0, "Fit-check pilot must remain on the exact SKU.");
+      }
       const quoteLink = page.getByRole("link", { name: "Request a Quote", exact: true }).first();
       const href = await quoteLink.getAttribute("href");
       assert.ok(href);
