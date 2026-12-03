@@ -9075,3 +9075,40 @@ retained database and historical report.
   this entry does not independently claim production completion.
 - **Next Recommended Action:** Complete exact-candidate release QA, PR/main CI and live verification,
   then obtain the CT0004 first-original/identity/rights package before replacing reference images.
+
+## 2026-12-03 - Preserve RFQ Drafts When Applying Quick Starters
+
+- **Task:** Keep repeat starter taps from duplicating requirements and prevent a starter from
+  pushing the combined product requirements over the existing submission limit.
+- **Files Changed:** `app/(public)/rfq/RfqForm.tsx`, `lib/rfq-quick-template.ts`,
+  `scripts/test-rfq-constraints.ts`, `scripts/test-rfq-form-browser.ts` and this log.
+- **Components Changed:** Shared RFQ form used by RFQ, Contact and Distributor Supply. Existing
+  product/SKU text, entered quantity and notes remain editable. The existing field error explains
+  a capacity rejection without modifying the draft.
+- **Data Changed:** No product, compatibility, customer, provider or other production data.
+- **SEO Impact:** No change to public URLs, metadata, canonical tags, sitemap or structured data.
+- **Reusable Knowledge Added:** A starter is an idempotent editable paragraph, not a replacement
+  for buyer text; measure its proposed addition against the combined requirements including selected
+  product lines.
+- **Validation:** Production build, typecheck, targeted lint, RFQ unit tests, SEO and internal
+  link audits, and isolated 390px/1440px browser checks passed. Browser checks blocked all POSTs.
+- **Known Issues:** No real RFQ or inbox placement was tested by this change.
+- **Deployment:** Local release candidate only; no push, merge or deployment by this work.
+- **Next Recommended Action:** Review and, once approved, run repository CI before release;
+  after release, verify the same buyer interaction on mobile without sending an inquiry.
+
+## 2026-12-03 - Refine The Dedicated RFQ Page Hierarchy
+
+- **Task:** Make the dedicated public inquiry page easier to scan on mobile and desktop.
+- **Files Changed:** `app/(public)/rfq/page.tsx` and this log.
+- **Visual Changes:** Compact industrial-brand introduction, clearer form heading, a grouped buyer
+  checklist, and labelled desktop contact alternatives. The form remains the main action.
+- **Data Changed:** No product records, technical claims, commercial terms, form fields or lead data.
+- **SEO Impact:** No route, heading identity, canonical metadata, sitemap or structured-data change.
+- **Reusable Knowledge Added:** Keep page-level visual hierarchy separate from shared form hydration and
+  submission behavior; benchmark the position of the first field across widths.
+- **Validation:** Production build and targeted lint passed. A local buyer path at 320, 390, 768 and
+  1440px preserved product and quantity prefill, with no overflow, script error or POST.
+- **Known Issues:** Browser emulation is not acceptance on an actual buyer phone; no live RFQ was sent.
+- **Deployment:** Local candidate only.
+- **Next Recommended Action:** Verify and approve this scoped batch through the normal PR and CI workflow.

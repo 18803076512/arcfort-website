@@ -760,6 +760,36 @@ try {
     return route.continue();
   });
 
+  for (const width of [390, 1440]) {
+    const draftPage = await context.newPage();
+    await draftPage.setViewportSize({ width, height: 900 });
+    const product = "Product: MIG Contact Tip\nSKU: AF-MIG-CT-0004";
+    const query = new URLSearchParams({ product, quantity: "500 pcs" });
+    assert.equal((await draftPage.goto(`${origin}/rfq?${query}`))?.status(), 200);
+    await draftPage.locator("#message").fill("Keep this buyer note.");
+    await draftPage.getByText("Quick RFQ starters", { exact: true }).click();
+    const starter = draftPage.getByRole("button", { name: /Mixed consumables list/ });
+    await starter.click();
+    const requirements = draftPage.locator("#productRequirements");
+    const once = await requirements.inputValue();
+    assert.ok(once.startsWith(product + "\n\n"));
+    assert.ok(once.includes("Mixed welding consumables inquiry"));
+    await starter.click();
+    assert.equal(await requirements.inputValue(), once);
+    assert.equal(await draftPage.locator("#quantity").inputValue(), "500 pcs");
+    assert.equal(await draftPage.locator("#message").inputValue(), "Keep this buyer note.");
+    const longDraft = "A".repeat(7998);
+    await requirements.fill(longDraft);
+    await starter.click();
+    assert.equal(await requirements.inputValue(), longDraft);
+    assert.match(
+      (await draftPage.locator("#productRequirements-error").textContent()) ?? "",
+      /would exceed/,
+    );
+    assert.equal(postCount, 0, "Applying a starter must not submit a real RFQ.");
+    await draftPage.close();
+  }
+
   const preflightPage = await context.newPage();
   preflightPage.on("pageerror", (error) => pageErrors.push(error.message));
   assert.equal(
