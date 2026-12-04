@@ -99,6 +99,28 @@ async function verifyHomepagePartSearch(browser: Browser) {
   }
 }
 
+async function verifyHolderSearch(page: Page) {
+  const results = page.locator("#product-catalog");
+  for (const [query, matchesHolder] of [
+    ["MIG tip adaptors", true],
+    ["15AK tip adaptor", true],
+    ["MB15 tip adaptor", true],
+    ["TIG tip adaptor", false],
+    ["1.2mm tip adaptor", false],
+    ["gas diffuser adaptor", false],
+  ] as const) {
+    await page.goto(origin + "/products");
+    await page.locator("#product-finder-search").fill(query);
+    await page.getByRole("button", { name: "Search Products", exact: true }).click();
+    await results
+      .getByText(matchesHolder ? "Showing 1-1 of 1 products" : "No matching products", {
+        exact: true,
+      })
+      .waitFor();
+    if (matchesHolder) await results.getByText("AF-MIG-TH-0007", { exact: true }).waitFor();
+  }
+}
+
 async function verifyProductIdentificationDrafts(browser: Browser) {
   const skus = [
     "AF-MIG-CT-0004",
@@ -134,6 +156,7 @@ async function verifyProductIdentificationDrafts(browser: Browser) {
     });
     const page = await context.newPage();
     page.on("pageerror", (error) => pageErrors.push(error.message));
+    await verifyHolderSearch(page);
     for (const product of products) {
       const fields =
         getProductBuyingProfile(product.slug)?.rfqFields ??
