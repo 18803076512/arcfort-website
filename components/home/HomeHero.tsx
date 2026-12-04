@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Container } from "@/components/ui/Container";
 
@@ -25,8 +26,8 @@ export function HomeHero() {
         aria-hidden="true"
       />
 
-      <Container className="flex min-h-[34rem] items-center py-12 sm:min-h-[36rem] sm:py-16 lg:min-h-[38rem]">
-        <div className="max-w-3xl">
+      <Container className="flex items-center pb-14 pt-7 sm:min-h-[36rem] sm:py-16 lg:min-h-[38rem]">
+        <div className="w-full max-w-3xl">
           <p className="text-sm font-bold uppercase text-slate-200">
             ArcFort Weld | Welding & Cutting
           </p>
@@ -34,23 +35,39 @@ export function HomeHero() {
             id="home-hero-title"
             className="mt-5 text-balance font-display text-[2.5rem] font-extrabold leading-[1.06] text-white sm:text-5xl lg:text-[4rem]"
           >
-            Engineered for Welding.
-            <span className="mt-2 block">Built for Industry.</span>
+            Find welding equipment and replacement parts.
           </h1>
-          <p className="mt-6 max-w-2xl text-base leading-7 text-slate-200 sm:text-xl sm:leading-8">
+          <p className="mt-3 max-w-2xl text-base leading-7 text-slate-200 sm:text-xl sm:leading-8">
             Welding equipment, torch parts and consumables for industrial buyers, distributors and
             OEM partners.
           </p>
-          <div
-            data-hide-sticky-contact-when-visible
-            className="mt-8 flex flex-col gap-3 sm:flex-row"
-          >
-            <ButtonLink href="/products" className="w-full sm:w-auto">
-              Explore Products
-            </ButtonLink>
-            <ButtonLink href="/rfq" variant="onDark" className="w-full sm:w-auto">
-              Request a Quote
-            </ButtonLink>
+          <div data-hide-sticky-contact-when-visible className="mt-5 max-w-xl">
+            <form action="/products#product-catalog" method="get" role="search">
+              <label htmlFor="home-part-search" className="font-bold text-white">
+                Search by model, part name or SKU
+              </label>
+              <div className="mt-2 flex">
+                <input
+                  id="home-part-search"
+                  name="q"
+                  type="search"
+                  maxLength={100}
+                  placeholder="e.g. AF-MIG-CT-0005"
+                  className="min-h-12 min-w-0 flex-1 bg-white text-base text-arc-midnight"
+                />
+                <button type="submit" className="button-base bg-arc-blue px-4 text-white">
+                  Search
+                </button>
+              </div>
+            </form>
+            <div className="mt-2 flex flex-wrap items-center gap-x-5">
+              <ButtonLink href="/products#product-categories" variant="onDark">
+                Browse Categories
+              </ButtonLink>
+              <Link href="/rfq" className="inline-flex min-h-11 items-center font-bold underline">
+                Request a Quote
+              </Link>
+            </div>
           </div>
         </div>
       </Container>
