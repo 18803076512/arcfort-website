@@ -1,6 +1,10 @@
+import { buildInquiryEmailHtml, buildInquiryEmailText } from "../lib/rfq-email.ts";
+import { createRfqReferenceFromSubmissionToken } from "../lib/rfq-idempotency.ts";
+import { emptySourceAttribution } from "../lib/source-attribution.ts";
+import { buildRfqAttachmentMetadata } from "../lib/rfq-attachments.ts";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import type { Browser, Page } from "./console/browser-runtime/node_modules/playwright/index.js";
 import { assertNoRuntimeEnvFiles, assertPortAvailable } from "./console/browser-server.ts";
@@ -589,7 +593,9 @@ async function verifyAttachmentErrorDescription(browser: Browser) {
     buffer: Buffer.from("Synthetic invalid attachment"),
   });
   await page.getByRole("button", { name: "Submit RFQ" }).click();
-  const error = page.getByText("Allowed files: PDF, Excel, CSV, Word, JPG and PNG.");
+  const error = page.locator("#attachments-error").filter({
+    hasText: "Allowed files: PDF, Excel, CSV, Word, JPG and PNG.",
+  });
   await error.waitFor();
   assert.equal(await input.getAttribute("aria-invalid"), "true");
   assert.equal(await error.getAttribute("id"), "attachments-error");
@@ -618,7 +624,12 @@ type IntegrityMock = {
   payload?: {
     email: string;
     company: string;
+    quantity: string;
+    country: string;
+    token: string;
+    files: { name: string; size: number; type: string }[];
     requirements: string;
+    message: string;
     attachmentNames: string[];
   };
   resolve?: (response: Response) => void;
@@ -638,7 +649,15 @@ async function installIntegrityMock(page: Page) {
         mock.payload = {
           email: String(init.body.get("email")),
           company: String(init.body.get("company")),
+          quantity: String(init.body.get("quantity")),
+          country: String(init.body.get("country")),
+          token: String(init.body.get("submissionToken")),
+          files: init.body
+            .getAll("attachments")
+            .filter((f): f is File => f instanceof File)
+            .map(({ name, size, type }) => ({ name, size, type })),
           requirements: String(init.body.get("productRequirements")),
+          message: String(init.body.get("message")),
           attachmentNames: init.body
             .getAll("attachments")
             .map((file) => (file instanceof File ? file.name : "unexpected")),
@@ -652,6 +671,173 @@ async function installIntegrityMock(page: Page) {
   });
 }
 
+async function verifyAttachmentCountRecovery(browser: Browser) {
+  const fixtures = new URL("./fixtures/rfq-attachments/", import.meta.url);
+  const [jpg, xlsx, pdf] = await Promise.all(
+    ["placeholder.jpg", "synthetic-rfq.xlsx", "numbered-photos.pdf"].map((name) =>
+      readFile(new URL(name, fixtures)),
+    ),
+  );
+  const workbook = {
+    name: "synthetic-rfq.xlsx",
+    mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    buffer: xlsx,
+  };
+  const photos = Array.from({ length: 7 }, (_, i) => ({
+    name: `synthetic-photo-${i + 1}.jpg`,
+    mimeType: "image/jpeg",
+    buffer: jpg,
+  }));
+  const bundle = { name: "numbered-photos.pdf", mimeType: "application/pdf", buffer: pdf };
+  assert.ok(workbook.buffer.length + jpg.length * photos.length < 4 * 1024 * 1024);
+  const rows = [
+    "TEST-A17 | 26 pcs requested | Catalog candidate TEST-X17 pending | numbered-photos.pdf p.2",
+    "TEST-B24 | quantity see attached list | Fit pending | numbered-photos.pdf p.7",
+  ];
+  for (const path of ["/rfq", "/distributor-supply"]) {
+    for (const width of [390, 1440]) {
+      const context = await browser.newContext({
+        viewport: { width, height: 900 },
+        serviceWorkers: "block",
+      });
+      let blockedPosts = 0;
+      try {
+        await context.route("**/*", (route) => {
+          const request = route.request();
+          if (request.method() === "POST" && new URL(request.url()).pathname === "/api/rfq")
+            blockedPosts++;
+          return new URL(request.url()).origin === origin &&
+            ["GET", "HEAD"].includes(request.method())
+            ? route.continue()
+            : route.abort();
+        });
+        const page = await context.newPage();
+        page.on("pageerror", (error) => pageErrors.push(error.message));
+        assert.equal((await page.goto(origin + path))?.status(), 200);
+        const attachmentInput = page.locator("#attachments");
+        const submit = page.getByRole("button", { name: "Submit RFQ", exact: true });
+        await page.waitForFunction(() => {
+          const field = document.querySelector<HTMLInputElement>("#email");
+          return field && !field.matches(":disabled");
+        });
+        await fillValidForm(page);
+        const values = {
+          name: "Synthetic Buyer",
+          email: "buyer@example.com",
+          company: "Synthetic Distributor",
+          country: "United States",
+          quantity: "26 pcs plus a line for review",
+          productRequirements: rows.join("\n"),
+          message: "Match the workbook rows to the labeled photo PDF pages.",
+        };
+        for (const [field, value] of Object.entries(values))
+          await page.locator("#" + field).fill(value);
+        const checkDraft = async () => {
+          for (const [field, value] of Object.entries(values)) {
+            assert.equal(await page.locator("#" + field).inputValue(), value, field);
+          }
+        };
+        await installIntegrityMock(page);
+        const mockState = () =>
+          page.evaluate(() => {
+            const mock = (window as IntegrityWindow).__rfqIntegrity;
+            return { count: mock?.count, payload: mock?.payload };
+          });
+        const validFiles = [workbook, ...photos.slice(0, 4)];
+        await attachmentInput.setInputFiles(validFiles);
+        await submit.click();
+        await page.waitForFunction(() => (window as IntegrityWindow).__rfqIntegrity?.count === 1);
+        assert.deepEqual(
+          (await mockState()).payload?.attachmentNames,
+          validFiles.map(({ name }) => name),
+        );
+        await page.evaluate(() => {
+          (window as IntegrityWindow).__rfqIntegrity?.resolve?.(
+            new Response(JSON.stringify({ ok: false, message: "Synthetic control stop." }), {
+              status: 400,
+              headers: { "Content-Type": "application/json" },
+            }),
+          );
+        });
+        await page.getByText("Synthetic control stop.", { exact: true }).waitFor();
+        await checkDraft();
+
+        await attachmentInput.setInputFiles([workbook, ...photos.slice(0, 5)]);
+        await submit.click();
+        const error = page.locator("#attachments-error");
+        await error.getByText("Please upload no more than 5 files.", { exact: true }).waitFor();
+        assert.equal(await attachmentInput.getAttribute("aria-invalid"), "true");
+        assert.match(
+          (await attachmentInput.getAttribute("aria-describedby")) ?? "",
+          /attachments-error/,
+        );
+        await page.waitForFunction(() => document.activeElement?.id === "attachments");
+        assert.equal(
+          (await mockState()).count,
+          1,
+          "The six-file attempt must not invoke the mock POST.",
+        );
+        await checkDraft();
+        assert.match(await error.innerText(), /numbered PDF/i);
+        assert.ok(await error.isVisible());
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        assert.match(
+          (await error.getByRole("link", { name: "email" }).getAttribute("href")) ?? "",
+          /^mailto:/,
+        );
+        assert.match(
+          (await error.getByRole("link", { name: "WhatsApp" }).getAttribute("href")) ?? "",
+          /^https:\/\/wa\.me\//,
+        );
+
+        await attachmentInput.setInputFiles([workbook, bundle]);
+        await error.waitFor({ state: "detached" });
+        await checkDraft();
+        await submit.click();
+        await page.waitForFunction(() => (window as IntegrityWindow).__rfqIntegrity?.count === 2);
+        const { payload } = await mockState();
+        assert.ok(payload);
+        assert.deepEqual(payload.attachmentNames, [workbook.name, bundle.name]);
+        assert.deepEqual(
+          payload.files,
+          [workbook, bundle].map(({ name, mimeType, buffer }) => ({
+            name,
+            size: buffer.length,
+            type: mimeType,
+          })),
+        );
+        assert.equal(payload.requirements, values.productRequirements);
+        assert.equal(payload.message, values.message);
+        const reference = createRfqReferenceFromSubmissionToken(payload.token);
+        assert.ok(reference);
+        const emailPayload = {
+          ...values,
+          productRequirements: payload.requirements,
+          message: payload.message,
+          whatsapp: "",
+          sourcePath: path,
+          sourceAttribution: emptySourceAttribution(),
+        };
+        for (const render of [buildInquiryEmailText, buildInquiryEmailHtml]) {
+          const body = render(emailPayload, buildRfqAttachmentMetadata(payload.files), reference, {
+            referrer: origin + path,
+            userAgent: "Local browser test",
+          });
+          for (const item of [...rows, "1-synthetic-rfq.xlsx", "2-numbered-photos.pdf"]) {
+            assert.ok(body.includes(item), `Missing sales evidence: ${item}`);
+          }
+        }
+        assert.equal(blockedPosts, 0, "No real write may reach the network.");
+        console.log(
+          `RFQ attachment count, recovery and sales photo references: ${path} at ${width}px passed.`,
+        );
+      } finally {
+        await context.close();
+      }
+    }
+  }
+}
+
 async function verifyPendingSubmissionIntegrity(browser: Browser) {
   const storageKey = "arcfort-rfq-products-v1";
   const originalItem = {
@@ -661,13 +847,32 @@ async function verifyPendingSubmissionIntegrity(browser: Browser) {
     categorySlug: "mig-mag-torch-parts",
     slug: "mig-contact-tip-m6-1-0mm",
     requestedQuantity: "125 pcs",
-    buyerReference: "Synthetic original drawing",
+    buyerReference: "Model A - wire label photo pending",
   };
+  const requestedItems = [
+    originalItem,
+    {
+      ...originalItem,
+      sku: "AF-MIG-TH-0007",
+      name: "Synthetic tip holder",
+      slug: "mig-tip-holder-for-mb15",
+      requestedQuantity: "-2 pcs",
+      buyerReference: "Model B - confirm quantity and holder connection",
+    },
+    {
+      ...originalItem,
+      sku: "AF-MIG-GN-0008",
+      name: "Synthetic gas nozzle",
+      slug: "mig-gas-nozzle-for-mb15",
+      requestedQuantity: "See attached list",
+      buyerReference: "Model C - confirm quantity and unit",
+    },
+  ];
   const laterItem = {
     ...originalItem,
-    sku: "AF-MIG-GN-0008",
-    name: "Synthetic later nozzle",
-    slug: "mig-gas-nozzle-for-mb15",
+    sku: "AF-MIG-CT-0004",
+    name: "Synthetic later tip",
+    slug: "mig-contact-tip-m6-0-8mm",
     requestedQuantity: "300 pcs",
   };
   const context = await browser.newContext({
@@ -687,14 +892,15 @@ async function verifyPendingSubmissionIntegrity(browser: Browser) {
   page.on("pageerror", (error) => pageErrors.push(error.message));
   await page.goto(`${origin}/rfq`, { waitUntil: "networkidle" });
   await page.evaluate(
-    ({ key, item }) => {
-      localStorage.setItem(key, JSON.stringify([item]));
+    ({ key, items }) => {
+      localStorage.setItem(key, JSON.stringify(items));
       window.dispatchEvent(new Event("arcfort:rfq-list-changed"));
     },
-    { key: storageKey, item: originalItem },
+    { key: storageKey, items: requestedItems },
   );
   await page.getByText(originalItem.name, { exact: true }).waitFor();
   await fillValidForm(page);
+  await page.locator("#quantity").fill("");
   await page.locator("#attachments").setInputFiles({
     name: "submitted.pdf",
     mimeType: "application/pdf",
@@ -714,6 +920,43 @@ async function verifyPendingSubmissionIntegrity(browser: Browser) {
   assert.ok(sentRequest);
   assert.equal(sentRequest.email, "buyer@example.com");
   assert.equal(sentRequest.company, "Synthetic Distributor");
+  const reference = createRfqReferenceFromSubmissionToken(sentRequest.token);
+  assert.ok(reference && pendingReference.includes(reference));
+  assert.equal(sentRequest.quantity, "See selected product line quantities");
+  const emailPayload = {
+    name: "Synthetic Buyer",
+    company: sentRequest.company,
+    email: sentRequest.email,
+    country: sentRequest.country,
+    quantity: sentRequest.quantity,
+    productRequirements: sentRequest.requirements,
+    whatsapp: "",
+    message: "",
+    sourcePath: "/rfq",
+    sourceAttribution: emptySourceAttribution(),
+  };
+  const attachments = buildRfqAttachmentMetadata(sentRequest.files);
+  for (const render of [buildInquiryEmailText, buildInquiryEmailHtml]) {
+    const body = render(emailPayload, attachments, reference, {
+      referrer: origin + "/rfq",
+      userAgent: "Local browser test",
+    });
+    for (const item of requestedItems) {
+      assert.ok(
+        body.includes(
+          `SKU: ${item.sku} | Category: ${item.category} | Requested quantity: ${item.requestedQuantity} | Buyer reference: ${item.buyerReference}`,
+        ),
+      );
+    }
+    for (const required of [
+      reference,
+      "Technical details needed",
+      "Verify compatibility",
+      "submitted.pdf",
+    ])
+      assert.ok(body.includes(required), required);
+  }
+  console.log("Offline sales handoff:", reference, "three linked SKU lines in text and HTML.");
   assert.deepEqual(sentRequest.attachmentNames, ["submitted.pdf"]);
   assert.ok(sentRequest.requirements.includes("Requested quantity: 125 pcs"));
   assert.equal(
@@ -750,7 +993,7 @@ async function verifyPendingSubmissionIntegrity(browser: Browser) {
         },
       ),
     );
-  }, serverReference);
+  }, reference);
   await page.getByText("Inquiry Submitted", { exact: true }).waitFor();
   const submittedText = await page.locator("body").innerText();
   assert.ok(submittedText.includes("Synthetic Distributor"));
@@ -841,6 +1084,7 @@ try {
       ? { executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH }
       : {}),
   });
+  await verifyAttachmentCountRecovery(browser);
   await verifyHomepagePartSearch(browser);
   await verifyProductIdentificationDrafts(browser);
   await verifyPreHydrationGuard(browser);

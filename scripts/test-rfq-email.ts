@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import assert from "node:assert/strict";
+import { buildRfqProductRequirements } from "../lib/rfq-list.ts";
 import {
   buildBuyerConfirmationEmailHtml,
   buildBuyerConfirmationEmailText,
@@ -140,6 +141,7 @@ for (const [quantity, expectedStatus] of [
   ["500", "ready_for_sales_review"],
   ["500 pcs", "ready_for_sales_review"],
   ["Trial order", "ready_for_sales_review"],
+  ["500 pcs / mixed order", "ready_for_sales_review"],
   ["Please advise MOQ for 15AK", "technical_details_needed"],
   ["Please advise MOQ for a trial order", "technical_details_needed"],
 ] as const) {
@@ -193,6 +195,61 @@ const missingSelectedLineQuantity = buildRfqQuotationReadiness(
   [],
 );
 assert.equal(missingSelectedLineQuantity.status, "technical_details_needed");
+
+// Exercise the actual list formatter and sales email, without invoking a provider.
+for (const [amount, label] of [
+  ["0 pcs", "Technical details needed"],
+  ["−2 pcs", "Technical details needed"],
+  ["-2 pcs", "Technical details needed"],
+  ["0", "Technical details needed"],
+  ["as needed", "Technical details needed"],
+  ["Quantity per attachment", "Technical details needed"],
+  ["10–20 pcs", "Technical details needed"],
+  ["2 cartons / 40 pcs", "Technical details needed"],
+  ["2 pcs per box; quantity see attachment", "Technical details needed"],
+  ["+2 pcs", "Ready for sales review"],
+  ["2 pcs", "Ready for sales review"],
+  ["0.5 kg", "Ready for sales review"],
+  ["1,200 pcs", "Ready for sales review"],
+] as const) {
+  const category = { category: "MIG/MAG Torch Parts", categorySlug: "mig-mag-torch-parts" };
+  const productRequirements = buildRfqProductRequirements(
+    [
+      {
+        ...category,
+        name: "Contact tip",
+        slug: "mig-contact-tip-m6-1-0mm",
+        sku: "AF-MIG-CT-0005",
+        requestedQuantity: "500 pcs",
+        buyerReference: "Model A",
+      },
+      {
+        ...category,
+        name: "Tip holder",
+        slug: "mig-tip-holder-for-mb15",
+        sku: "AF-MIG-TH-0007",
+        requestedQuantity: amount,
+        buyerReference: "Model B, photo pending",
+      },
+    ],
+    "Confirm the holder connection before quotation.",
+  );
+  const inquiry = {
+    ...payload,
+    productRequirements,
+    quantity: "See selected product line quantities",
+  };
+  const review = buildRfqQuotationReadiness(inquiry, []);
+  assert.equal(review.label, label, amount);
+  for (const render of [buildInquiryEmailText, buildInquiryEmailHtml]) {
+    const email = render(inquiry, [], reference, requestMeta);
+    for (const line of productRequirements.split("\n").filter(Boolean))
+      assert.ok(email.includes(line), line);
+    assert.ok(email.includes(label));
+    assert.ok(email.includes(reference));
+    assert.ok(email.includes("Verify compatibility"));
+  }
+}
 
 const missingCommercialDetailsReadiness = buildRfqQuotationReadiness(
   {

@@ -34,6 +34,7 @@ export const rfqAllowedFileExtensions = [
 ] as const;
 
 export const rfqMaxFiles = 5;
+export const rfqAttachmentCountError = `Please upload no more than ${rfqMaxFiles} files.`;
 export const rfqMaxFileSize = 4 * 1024 * 1024;
 export const rfqMaxTotalFileSize = 4 * 1024 * 1024;
 export const rfqMaxRequestBodySize = rfqMaxTotalFileSize + 256 * 1024;
@@ -80,7 +81,7 @@ export function validateRfqTextValues(values: RfqTextValues, requiredFields = rf
 
 export function validateRfqFiles(files: RfqFileLike[]) {
   if (files.length > rfqMaxFiles) {
-    return `Please upload no more than ${rfqMaxFiles} files.`;
+    return rfqAttachmentCountError;
   }
 
   if (getRfqTotalFileSize(files) > rfqMaxTotalFileSize) {

@@ -33,6 +33,7 @@ import {
 } from "@/lib/source-attribution";
 import {
   rfqAllowedFileExtensions,
+  rfqAttachmentCountError,
   rfqFieldLimits,
   type RfqTextValues,
   validateRfqFiles,
@@ -1188,13 +1189,32 @@ export function RfqForm({
           </label>
           <p id="attachments-help" className="mt-2 text-xs leading-5 text-slate-500">
             Accepted: PDF, Excel, CSV, Word, JPG and PNG. Maximum 5 files and 4 MB total. File type,
-            size and content signature are checked before delivery. Send larger files by email or
-            WhatsApp.
+            size and content signature are checked before delivery. If you have too many photos,
+            combine them in one numbered PDF and match each item to its page.
           </p>
           {errors.attachments ? (
-            <p id="attachments-error" className="mt-2 text-sm font-semibold text-red-700">
-              {errors.attachments}
-            </p>
+            <div id="attachments-error" className="mt-2 text-sm leading-6">
+              <p className="font-semibold text-red-700">{errors.attachments}</p>
+              {errors.attachments === rfqAttachmentCountError ? (
+                <p className="text-slate-700">
+                  Keep your workbook and combine the photos into one numbered PDF. List the photo
+                  page for each item in your workbook or in the form. Or send the files by{" "}
+                  <a href={siteConfig.emailHref} className="font-semibold text-arc-blue underline">
+                    email
+                  </a>{" "}
+                  or{" "}
+                  <a
+                    href={siteConfig.whatsappHref}
+                    className="font-semibold text-arc-blue underline"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    WhatsApp
+                  </a>
+                  .
+                </p>
+              ) : null}
+            </div>
           ) : null}
           {attachments.length > 0 ? (
             <div className="mt-3 border border-slate-100 bg-slate-50 p-3 text-sm leading-6 text-slate-700">
