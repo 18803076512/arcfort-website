@@ -27,6 +27,7 @@ assert.doesNotMatch(prompt, /MIG\/MAG torch parts, MIG\/MAG torch parts/);
 assert.match(prompt, /OEM services requested: Logo printing, Private label packaging/);
 assert.match(prompt, /Buyer evidence available: Product list or SKU sheet, Logo artwork/);
 assert.match(prompt, /Destination region: European Union/);
+assert.match(prompt, /Packing approach: Private label individual packaging/);
 assert.match(prompt, /Files to review:/);
 assert.match(prompt, /before quotation/);
 
@@ -64,6 +65,8 @@ const fallbackPrompt = buildOemRfqPrompt({
   destinationMarket: "",
   packing: "",
 });
+assert.match(fallbackPrompt, /Packing approach: Packing format requires supplier review/);
+assert.match(buildOemRfqPrompt({ ...input, packing: "Standard export packing" }), /Packing approach: Standard export packing/);
 assert.match(fallbackPrompt, /Please help define the product range/);
 assert.match(fallbackPrompt, /Please advise available OEM options/);
 assert.match(fallbackPrompt, /Exact quantity will be entered on the RFQ form/);

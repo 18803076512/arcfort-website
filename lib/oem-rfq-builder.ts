@@ -34,11 +34,11 @@ export const oemProjectStageOptions = [
 ] as const;
 
 export const oemPackingOptions = [
+  "Packing format requires supplier review",
   "Standard export packing",
   "Private label individual packaging",
   "Customized inner box and export carton",
   "Mixed product shipment",
-  "Packing format requires supplier review",
 ] as const;
 
 export const oemDestinationRegionOptions = [
