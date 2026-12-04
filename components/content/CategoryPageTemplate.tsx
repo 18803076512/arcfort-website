@@ -292,6 +292,17 @@ export function CategoryPageTemplate({
                                 family.name
                               )}
                             </h4>
+                            {!family.seriesSlug &&
+                            (family.evidenceId === "mig-series-24kd" ||
+                              family.evidenceId === "mig-series-36kd") ? (
+                              <Link
+                                href={`/rfq?product=${encodeURIComponent(family.name)}`}
+                                className="inline-flex min-h-11 items-center text-sm font-bold text-arc-blue underline"
+                              >
+                                Ask about this reference
+                                <span className="sr-only">: {family.name}</span>
+                              </Link>
+                            ) : null}
                           </div>
                           <p className="text-sm font-semibold leading-6 text-slate-700 md:border-l md:border-arc-line md:p-4">
                             {family.documentedComponents.join(", ")}
