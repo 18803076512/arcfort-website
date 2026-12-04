@@ -421,9 +421,9 @@ async function verifyRfqListHydrationGuard(browser: Browser) {
       );
       assert.ok(itemName, `${path} must identify the pending product`);
       assert.ok((await page.locator(fallback).count()) > 0, `${path} fallback link`);
-      await page.waitForLoadState("networkidle");
-      assert.ok(delayedModules > 0, `${path} must exercise delayed scripts`);
       const readyButton = page.getByRole("button", { name: `Add ${itemName} to RFQ list` }).first();
+      await readyButton.waitFor({ state: "attached" });
+      assert.ok(delayedModules > 0, `${path} must exercise delayed scripts`);
       assert.equal(await readyButton.isEnabled(), true, `${path} ready at ${width}px`);
       await readyButton.evaluate((element) => element.scrollIntoView({ block: "center" }));
       if (path === "/products/mig-mag-torch-parts") {
@@ -490,7 +490,10 @@ async function verifyBuilderHydrationGuard(browser: Browser) {
       await form.getByRole("link", { name: "Open direct RFQ form" }).getAttribute("href"),
       "/rfq",
     );
-    await page.waitForLoadState("networkidle");
+    // The builder can be ready while unrelated catalog requests are still running.
+    await form.getByRole("status").filter({ hasText: "RFQ builder ready." }).waitFor({
+      state: "visible",
+    });
     assert.ok(delayedModules > 0, `${path} must exercise delayed scripts`);
     assert.equal(await input.isEnabled(), true, `${path} hydrated input`);
     assert.equal(await form.locator('button[type="submit"]').isEnabled(), true, path);
