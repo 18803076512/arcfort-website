@@ -22,17 +22,23 @@ const deliveryPattern =
 
 const quantityPlanPattern =
   /\b(?:trial|sample|initial|repeat|annual|monthly|quarterly|mixed)\s+(?:order|program)\b/i;
-const quantityWithUnitPattern =
-  /\b(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?\s*(?:pcs?|pieces?|units?|sets?|pairs?|kg|tonnes?|tons?|rolls?|cartons?|boxes?|containers?|pallets?)\b/i;
-const bareQuantityPattern =
-  /^\s*(?:~\s*|about\s+|around\s+|approx(?:imately)?\.?\s+)?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?\s*$/i;
+// Only a complete amount can establish a count. A pack size or a range
+// embedded in a buyer note still needs a salesperson to interpret it.
+const directQuantityPattern =
+  /^\s*(?:~\s*|about\s+|around\s+|approx(?:imately)?\.?\s+)?([+−-]?\s*(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+))\s*(?:pcs?|pieces?|units?|sets?|pairs?|kg|tonnes?|tons?|rolls?|cartons?|boxes?|containers?|pallets?)?\s*$/i;
 
 function hasDirectQuantityEvidence(value: string) {
-  const hasExplicitCount = quantityWithUnitPattern.test(value) || bareQuantityPattern.test(value);
-
-  if (hasExplicitCount) {
-    return true;
+  // The RFQ form also suggests "500 pcs / mixed order".
+  const parts = value.split("/").map((part) => part.trim());
+  const planIndex = parts.findIndex((part) => part.match(quantityPlanPattern)?.[0] === part);
+  const amountText = parts.length === 2 && planIndex >= 0 ? parts[1 - planIndex] : value;
+  const count = directQuantityPattern.exec(amountText);
+  if (count) {
+    const amount = Number(count[1].replace(/[,\s]/g, "").replace("−", "-"));
+    return Number.isFinite(amount) && amount > 0;
   }
+
+  if (/\d/.test(value)) return false;
 
   if (/\b(?:moq|minimum order quantity)\b/i.test(value)) {
     return false;
