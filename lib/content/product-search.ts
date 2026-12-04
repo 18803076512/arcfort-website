@@ -92,8 +92,16 @@ function scoreProduct(
   const title = normalizeSearchText(product.title);
   const sku = normalizeSearchText(product.sku);
   const categoryTitle = normalizeSearchText(category.title);
+  const normalizedQuery = normalizeSearchText(query);
+  // The MIG front-end buyer guide records "tip adaptor" as a market name.
+  // Limit this lookup to the named holder and keep every other query term active.
+  const holderLookup =
+    product.sku === "AF-MIG-TH-0007" && /\btip adaptors?\b/.test(normalizedQuery)
+      ? "tip adaptor tip adaptors"
+      : "";
   const searchableText = normalizeSearchText(
     [
+      holderLookup,
       product.title,
       product.sku,
       category.title,
@@ -106,7 +114,6 @@ function scoreProduct(
     ].join(" "),
   );
 
-  const normalizedQuery = normalizeSearchText(query);
   const compactQuery = normalizeCompactText(query);
   const matchesExactSku =
     compactQuery.length > 0 && compactQuery === normalizeCompactText(product.sku);
