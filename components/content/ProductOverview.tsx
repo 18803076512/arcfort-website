@@ -9,6 +9,7 @@ import { siteConfig } from "@/lib/content/site";
 import type { RfqListItem } from "@/lib/rfq-list";
 
 type ProductOverviewProps = {
+  guided: boolean;
   product: Product;
   category: ProductCategory;
   keySpecifications: SpecRow[];
@@ -23,6 +24,7 @@ type ProductOverviewProps = {
 };
 
 export function ProductOverview({
+  guided,
   product,
   category,
   keySpecifications,
@@ -39,8 +41,39 @@ export function ProductOverview({
     (value, index, values) => value && values.indexOf(value) === index,
   );
 
+  const specifications = (
+    <div className={guided ? "mb-5 mt-0 lg:mt-5" : "mt-7"}>
+      <h2 className="font-display text-xl font-black text-arc-midnight">
+        Key specifications
+      </h2>
+      {keySpecifications.length > 0 ? (
+        <dl className="mt-4 border-t border-arc-line">
+          {keySpecifications.map((row) => (
+            <div
+              key={row.label}
+              className="grid gap-1 border-b border-arc-line py-3 sm:grid-cols-[9rem_1fr] sm:gap-5"
+            >
+              <dt className="text-sm font-semibold text-slate-500">{row.label}</dt>
+              <dd className="break-words text-sm font-bold leading-6 text-arc-midnight">
+                {row.value}
+                {row.note ? (
+                  <span className="ml-2 font-normal text-slate-500">{row.note}</span>
+                ) : null}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <p className="mt-3 text-sm leading-6 text-slate-600">
+          Exact technical values are reviewed against the requested model, drawing or sample
+          before quotation.
+        </p>
+      )}
+    </div>
+  );
+
   return (
-    <section className="bg-white py-8 sm:py-12 lg:py-16">
+    <section className={guided ? "bg-white py-4 sm:py-8 lg:py-10" : "bg-white py-8 sm:py-12 lg:py-16"}>
       <Container>
         <Breadcrumbs
           items={[
@@ -57,12 +90,20 @@ export function ProductOverview({
             <h1 className="mt-3 break-words font-display text-4xl font-black leading-[1.1] text-arc-midnight sm:text-5xl">
               {product.title}
             </h1>
-            <dl className="mt-3 text-sm">
+            <dl className={guided ? "mt-3 border-l-4 border-arc-bright bg-arc-midnight px-4 py-2.5 text-sm" : "mt-3 text-sm"}>
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <dt className="font-semibold text-slate-500">Model / SKU</dt>
-                <dd className="break-words font-bold text-arc-midnight">{product.sku}</dd>
+                <dt className={guided ? "font-semibold text-slate-200" : "font-semibold text-slate-500"}>Model / SKU</dt>
+                <dd className={guided ? "break-words font-mono text-base font-bold text-white" : "break-words font-bold text-arc-midnight"}>{product.sku}</dd>
               </div>
             </dl>
+            {guided && (
+              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1">
+                <ButtonLink href={rfqHref}>Request a Quote</ButtonLink>
+                <a href="#product-fit-check" className="inline-flex min-h-11 items-center font-bold text-arc-blue underline">
+                  Check your part
+                </a>
+              </div>
+            )}
           </div>
 
           <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:row-span-2">
@@ -70,6 +111,7 @@ export function ProductOverview({
           </div>
 
           <div className="min-w-0 lg:col-start-2 lg:row-start-2">
+            {guided && specifications}
             <p className="max-w-2xl text-lg leading-8 text-slate-600 lg:mt-5">
               {product.shortDescription}
             </p>
@@ -86,9 +128,11 @@ export function ProductOverview({
             </dl>
 
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <ButtonLink href={rfqHref} className="w-full sm:w-auto">
-                Request a Quote
-              </ButtonLink>
+              {!guided && (
+                <ButtonLink href={rfqHref} className="w-full sm:w-auto">
+                  Request a Quote
+                </ButtonLink>
+              )}
               <AddToRfqButton item={rfqListItem} />
               <a
                 href={whatsappProductHref}
@@ -108,34 +152,7 @@ export function ProductOverview({
               </a>
             </div>
 
-            <div className="mt-7">
-              <h2 className="font-display text-xl font-black text-arc-midnight">
-                Key specifications
-              </h2>
-              {keySpecifications.length > 0 ? (
-                <dl className="mt-4 border-t border-arc-line">
-                  {keySpecifications.map((row) => (
-                    <div
-                      key={row.label}
-                      className="grid gap-1 border-b border-arc-line py-3 sm:grid-cols-[9rem_1fr] sm:gap-5"
-                    >
-                      <dt className="text-sm font-semibold text-slate-500">{row.label}</dt>
-                      <dd className="break-words text-sm font-bold leading-6 text-arc-midnight">
-                        {row.value}
-                        {row.note ? (
-                          <span className="ml-2 font-normal text-slate-500">{row.note}</span>
-                        ) : null}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              ) : (
-                <p className="mt-3 text-sm leading-6 text-slate-600">
-                  Exact technical values are reviewed against the requested model, drawing or sample
-                  before quotation.
-                </p>
-              )}
-            </div>
+            {!guided && specifications}
 
             {technicalDetailsToConfirm.length > 0 ? (
               <details className="mt-5 border-y border-arc-line py-4">
