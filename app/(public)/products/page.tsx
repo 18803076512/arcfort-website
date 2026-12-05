@@ -203,77 +203,63 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       </div>
 
       <section className="bg-arc-midnight text-white">
-        <Container className="py-6 sm:py-8 lg:py-10">
-          <h1 className="max-w-5xl font-display text-3xl font-black leading-tight sm:text-4xl lg:text-5xl">
-            Welding Torch Parts, Cutting Consumables & Equipment
-          </h1>
-          <p className="mt-3 max-w-3xl text-base leading-7 text-slate-300">
-            MIG/MAG and TIG torch parts, plasma consumables and welding equipment for industrial,
-            distributor and OEM sourcing.
-          </p>
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
-            <ButtonLink href="#product-finder">Find Products</ButtonLink>
-            <a
-              href="#product-catalog"
-              className="inline-flex min-h-11 items-center text-sm font-bold text-white underline-offset-4 hover:underline"
+        <Container className="grid gap-4 py-5 sm:py-8 lg:grid-cols-2 lg:items-start lg:gap-x-12">
+          <div>
+            <h1 className="max-w-5xl font-display text-2xl font-black leading-tight sm:text-4xl lg:text-5xl">
+              Welding Torch Parts, Cutting Consumables & Equipment
+            </h1>
+            <p className="mt-3 max-w-3xl text-base leading-7 text-slate-300">
+              MIG/MAG and TIG torch parts, plasma consumables and welding equipment for industrial,
+              distributor and OEM sourcing.
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
+              <ButtonLink href="#product-finder">Find Products</ButtonLink>
+              <a
+                href="#product-catalog"
+                className="inline-flex min-h-11 items-center text-sm font-bold text-white underline-offset-4 hover:underline"
+              >
+                View product catalog &rarr;
+              </a>
+            </div>
+          </div>
+          <section id="product-finder" aria-labelledby="product-finder-title" className="scroll-mt-24 rounded-panel border-t-4 border-arc-bright bg-white p-4 text-arc-midnight sm:p-6 lg:row-span-2">
+            <h2 id="product-finder-title" className="mb-3 font-display text-xl font-bold">
+              Search by product, component or SKU.
+            </h2>
+            <ProductFinderForm
+              key={JSON.stringify([catalog.query, catalog.categorySlug])}
+              categories={categories.map((category) => ({
+                slug: category.slug,
+                title: category.title,
+                count: productsByCategory.get(category.slug)?.length ?? 0,
+              }))}
+              categorySlug={catalog.categorySlug}
+              hasParameters={hasCatalogParameters}
+              productCount={products.length}
+              query={catalog.query}
+            />
+          </section>
+          <div className="lg:col-start-1">
+            <p className="mt-3 text-base leading-7 text-slate-200">
+              Search a name or SKU; use a drawing or photo to confirm the part.
+            </p>
+            <Link
+              href="/products/mig-mag-torch-parts/mig-contact-tip-m6-1-0mm#product-fit-check"
+              className="inline-flex min-h-11 items-center font-bold text-white underline"
             >
-              View product catalog &rarr;
-            </a>
+              Compare an old 15AK contact tip (AF-MIG-CT-0005)
+            </Link>
+            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold">
+              <a href={productListEmailHref} className="text-white hover:underline">
+                Email a product list
+              </a>
+              <a href={productListWhatsAppHref} className="text-white hover:underline">
+                Send by WhatsApp
+              </a>
+            </div>
           </div>
         </Container>
       </section>
-
-      <Section
-        id="product-finder"
-        labelledBy="product-finder-title"
-        className="scroll-mt-24 bg-white !py-8 lg:!py-12"
-      >
-        <Container>
-          <div className="grid gap-5 lg:grid-cols-[0.82fr_1.18fr] lg:items-start">
-            <div>
-              <h2
-                id="product-finder-title"
-                className="font-display text-2xl font-black text-arc-midnight lg:text-3xl"
-              >
-                Search by product, component or SKU.
-              </h2>
-            </div>
-            <div className="lg:col-start-2 lg:row-span-2">
-              <ProductFinderForm
-                key={JSON.stringify([catalog.query, catalog.categorySlug])}
-                categories={categories.map((category) => ({
-                  slug: category.slug,
-                  title: category.title,
-                  count: productsByCategory.get(category.slug)?.length ?? 0,
-                }))}
-                categorySlug={catalog.categorySlug}
-                hasParameters={hasCatalogParameters}
-                productCount={products.length}
-                query={catalog.query}
-              />
-            </div>
-            <div className="lg:col-start-1 lg:row-start-2">
-              <p className="mt-3 text-base leading-7 text-slate-600">
-                Search a name or SKU; use a drawing or photo to confirm the part.
-              </p>
-              <Link
-                href="/products/mig-mag-torch-parts/mig-contact-tip-m6-1-0mm#product-fit-check"
-                className="inline-flex min-h-11 items-center font-bold text-arc-blue underline"
-              >
-                Compare an old 15AK contact tip (AF-MIG-CT-0005)
-              </Link>
-              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold">
-                <a href={productListEmailHref} className="text-arc-blue hover:text-arc-copper">
-                  Email a product list
-                </a>
-                <a href={productListWhatsAppHref} className="text-arc-blue hover:text-arc-copper">
-                  Send by WhatsApp
-                </a>
-              </div>
-            </div>
-          </div>
-        </Container>
-      </Section>
 
       <Section
         id="product-categories"
@@ -329,7 +315,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
             </ButtonLink>
           </div>
 
-          <div className="mt-8 flex flex-col gap-3 border-y border-arc-line py-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="mt-5 flex flex-col gap-1 border-l-4 border-arc-blue bg-arc-frost px-4 py-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="font-bold text-arc-midnight">
                 {catalog.totalMatches === 0
@@ -351,7 +337,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
           </div>
 
           {catalog.items.length > 0 ? (
-            <ProductGrid items={catalog.items} variant="catalogCompact" className="mt-8" />
+            <ProductGrid items={catalog.items} variant="catalogCompact" className="mt-4" />
           ) : (
             <div className="mt-8 border-l-4 border-arc-signal bg-arc-frost p-6 sm:p-8">
               <h3 className="font-display text-2xl font-black text-arc-midnight">
