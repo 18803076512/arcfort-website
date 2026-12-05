@@ -153,6 +153,7 @@ export function ProductDetailTemplate({
   return (
     <>
       <ProductOverview
+        guided={Boolean(fitCheck)}
         product={product}
         category={category}
         keySpecifications={overviewSpecifications}
