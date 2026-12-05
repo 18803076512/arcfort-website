@@ -59,13 +59,13 @@ export function ProductCard({ product, category, variant = "catalog" }: ProductC
           </Link>
         </h3>
 
-        <dl className="mt-3 border-t border-arc-line pt-3">
+        <dl className={variant === "catalogCompact" ? "my-3 rounded-control bg-arc-frost px-2 py-2" : "mt-3 border-t border-arc-line pt-3"}>
           <div
             className={`flex min-w-0 text-xs ${denseMobile ? "flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3" : "items-center justify-between gap-3"}`}
           >
             <dt className="shrink-0 font-semibold text-slate-500">SKU</dt>
             <dd
-              className={`break-words font-bold leading-5 text-arc-midnight${variant === "catalogCompact" ? " text-sm sm:text-xs sm:leading-5" : ""}`}
+              className={`break-words font-bold leading-5 text-arc-midnight${variant === "catalogCompact" ? " font-mono text-sm sm:leading-5" : ""}`}
             >
               {product.sku}
             </dd>
@@ -91,7 +91,7 @@ export function ProductCard({ product, category, variant = "catalog" }: ProductC
           <Link
             href={href}
             aria-label={`View Product: ${product.title}`}
-            className="inline-flex min-h-11 min-w-11 items-center text-sm font-bold text-arc-blue transition hover:text-arc-copper"
+            className={`inline-flex min-h-11 min-w-11 items-center text-sm font-bold text-arc-blue transition hover:text-arc-copper${variant === "catalogCompact" ? " underline underline-offset-4" : ""}`}
           >
             <span className={denseMobile ? "sm:hidden" : "hidden"}>View</span>
             <span className={denseMobile ? "hidden sm:inline" : "inline"}>View Product</span>

@@ -50,9 +50,9 @@ export function ProductFinderForm({
       action="/products#product-catalog"
       method="get"
       onSubmit={handleSubmit}
-      className="grid gap-4 border border-arc-line bg-arc-frost p-5 sm:p-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(13rem,0.75fr)]"
+      className="grid gap-3 sm:grid-cols-2"
     >
-      <div>
+      <div className="sm:col-span-2">
         <label
           htmlFor="product-finder-search"
           className="block text-xs font-bold uppercase text-slate-600"
@@ -66,10 +66,10 @@ export function ProductFinderForm({
           defaultValue={query}
           maxLength={100}
           placeholder="Plasma nozzle, TIG gun parts or AF-MIG-CT-0005"
-          className="mt-2 block min-h-12 w-full border-slate-300 bg-white text-sm text-arc-midnight placeholder:text-slate-400 focus:border-arc-blue focus:ring-arc-blue"
+          className="mt-1 block min-h-12 w-full border-slate-300 bg-arc-frost text-base text-arc-midnight placeholder:text-slate-400 focus:border-arc-blue focus:ring-arc-blue"
         />
       </div>
-      <div>
+      <div className="sm:col-span-2">
         <label
           htmlFor="product-finder-category"
           className="block text-xs font-bold uppercase text-slate-600"
@@ -80,7 +80,7 @@ export function ProductFinderForm({
           id="product-finder-category"
           name="category"
           defaultValue={categorySlug}
-          className="mt-2 block min-h-12 w-full border-slate-300 bg-white text-sm font-semibold text-arc-midnight focus:border-arc-blue focus:ring-arc-blue"
+          className="mt-1 block min-h-12 w-full border-slate-300 bg-white text-sm font-semibold text-arc-midnight focus:border-arc-blue focus:ring-arc-blue"
         >
           <option value="">All categories ({productCount})</option>
           {categories.map((category) => (
@@ -90,7 +90,7 @@ export function ProductFinderForm({
           ))}
         </select>
       </div>
-      <div className="flex flex-col gap-2 sm:flex-row lg:col-span-2">
+      <div className="flex flex-wrap items-end gap-2 sm:col-span-2">
         <button
           type="submit"
           className="button-base bg-arc-blue text-white hover:bg-arc-midnight sm:w-auto"
