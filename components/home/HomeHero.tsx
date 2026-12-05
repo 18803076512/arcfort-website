@@ -65,10 +65,9 @@ export function HomeHero() {
           className="object-cover object-[68%_65%]"
         />
         <figcaption
-          data-nosnippet
           className="absolute bottom-0 right-0 border-l-2 border-sky-400 bg-arc-midnight/95 px-3 py-1.5 text-xs leading-5 text-white"
         >
-          Representative industrial product visual
+          <span data-nosnippet>Representative industrial product visual</span>
         </figcaption>
       </figure>
     </section>
