@@ -71,21 +71,19 @@ export default function Home() {
       <Section
         id="product-systems"
         labelledBy="product-systems-title"
-        className="bg-white !py-12 lg:!py-20"
+        className="bg-arc-frost !py-8 lg:!py-12"
       >
         <Container>
-          <div className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
             <SectionHeading
               id="product-systems-title"
-              eyebrow="Product Systems"
               title="Welding & cutting product systems."
-              description="Browse equipment, torch assemblies, front-end parts, cutting consumables and workshop accessories by process."
             />
-            <ButtonLink href="/products" variant="secondary" className="w-full lg:w-auto">
+            <ButtonLink href="/products" variant="secondary" className="w-fit">
               View Product Center
             </ButtonLink>
           </div>
-          <div className="mt-7 grid gap-3 md:grid-cols-2 md:gap-6 xl:grid-cols-3">
+          <div className="mt-5 grid gap-2.5 md:grid-cols-2 lg:gap-4">
             {homepageProductSystems.map((system) => {
               const category = categoryMap.get(system.categorySlug);
 
@@ -95,6 +93,7 @@ export default function Home() {
 
               return (
                 <ProductSystemCard
+                  homepage
                   key={system.categorySlug}
                   href={`/products/${system.categorySlug}`}
                   title={system.systemName}

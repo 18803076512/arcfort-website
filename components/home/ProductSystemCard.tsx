@@ -8,6 +8,7 @@ type ProductSystemCardProps = {
   image: string;
   alt: string;
   compact?: boolean;
+  homepage?: boolean;
 };
 
 export function ProductSystemCard({
@@ -17,7 +18,42 @@ export function ProductSystemCard({
   image,
   alt,
   compact = false,
+  homepage = false,
 }: ProductSystemCardProps) {
+  if (homepage) {
+    return (
+      <article className="h-full">
+        <Link
+          href={href}
+          className="group grid h-full grid-cols-[5.5rem_minmax(0,1fr)_1.5rem] items-center gap-3 rounded-panel border border-arc-line bg-white p-3 transition-colors hover:border-arc-bright focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arc-blue sm:grid-cols-[7rem_minmax(0,1fr)_2rem] lg:grid-cols-[9.5rem_minmax(0,1fr)_2rem] lg:gap-5 lg:p-4"
+        >
+          <div className="relative aspect-square rounded-control bg-arc-frost">
+            <Image
+              src={image}
+              alt={alt}
+              fill
+              sizes="(min-width: 1024px) 152px, (min-width: 640px) 112px, 88px"
+              className="object-contain p-1.5 mix-blend-multiply"
+            />
+          </div>
+          <div>
+            <h3 className="font-display text-lg font-bold leading-tight text-arc-midnight group-hover:text-arc-blue lg:text-2xl">
+              {title}
+            </h3>
+            <p className="mt-1.5 text-sm leading-5 text-slate-600 lg:text-base lg:leading-6">
+              {range}
+            </p>
+          </div>
+          <span
+            aria-hidden="true"
+            className="grid aspect-square place-items-center rounded-full bg-arc-mist text-arc-blue group-hover:bg-arc-blue group-hover:text-white"
+          >
+            &rarr;
+          </span>
+        </Link>
+      </article>
+    );
+  }
   return (
     <article className="group h-full overflow-hidden rounded-md border border-arc-line bg-white transition hover:border-slate-300 hover:shadow-industrial">
       <Link
