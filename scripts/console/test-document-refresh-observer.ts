@@ -214,6 +214,164 @@ for (const [headers, expected] of [
   await observer.stop();
 }
 
+// Next's rejected-refresh log is an exact allowlist entry on the shared observer clock.
+{
+  let now = 100;
+  const page = new EventEmitter();
+  const observer = observeDocumentRefresh(page, origin, pathname, () => now);
+  now = 102.2;
+  page.emit("console", consoleMessage("log", "REFRESH FAILED"));
+  const captured = observer.snapshot();
+  assert.deepEqual(captured.browserEvents, [
+    { event: "console", elapsedMs: 2, category: "router_refresh_rejected" },
+  ]);
+  assert.equal(captured.browserEventsOmitted, 0);
+  assert.equal(JSON.stringify(captured).includes("REFRESH FAILED"), false);
+  await observer.stop();
+}
+
+// Near matches and private prefixes/suffixes never widen the log allowlist.
+{
+  const page = new EventEmitter();
+  const observer = observeDocumentRefresh(page, origin, pathname, () => 0);
+  for (const text of [
+    privateMarker,
+    "refresh failed",
+    "REFRESH FAILED.",
+    "REFRESH FAIL",
+    " REFRESH FAILED",
+    "REFRESH FAILED ",
+    "REFRESH FAILED\n",
+    `${privateMarker}REFRESH FAILED`,
+    `REFRESH FAILED${privateMarker}`,
+    `${origin}${pathname}?${privateMarker} REFRESH FAILED`,
+  ])
+    page.emit("console", consoleMessage("log", text));
+  for (const type of ["info", "debug", "trace", "LOG"])
+    page.emit("console", consoleMessage(type, "REFRESH FAILED"));
+  assert.deepEqual(observer.snapshot().browserEvents, []);
+  assert.equal(observer.traffic.browserEventsOmitted, 0);
+
+  // Existing error/warning categories remain independent of the log-only router signal.
+  page.emit("console", consoleMessage("error", "REFRESH FAILED"));
+  page.emit("console", consoleMessage("warning", "REFRESH FAILED"));
+  const captured = observer.snapshot();
+  assert.deepEqual(captured.browserEvents, [
+    { event: "console", elapsedMs: 0, category: "console_error" },
+    { event: "console", elapsedMs: 0, category: "console_warning" },
+  ]);
+  for (const privateText of [privateMarker, pathname, origin, "REFRESH FAILED"])
+    assert.equal(JSON.stringify(captured).includes(privateText), false);
+  await observer.stop();
+}
+
+// Unavailable console metadata is inert and cannot replace the original functional failure.
+{
+  const page = new EventEmitter();
+  const observer = observeDocumentRefresh(page, origin, pathname, () => 0);
+  let textReads = 0;
+  const unavailableText = {
+    type: () => "log",
+    text: () => {
+      textReads++;
+      throw new Error(privateMarker);
+    },
+  };
+  const before = JSON.stringify(observer.snapshot());
+  assert.doesNotThrow(() => page.emit("console", unavailableText));
+  assert.equal(textReads, 1);
+  assert.equal(JSON.stringify(observer.snapshot()), before);
+  for (const type of ["info", "debug"])
+    assert.doesNotThrow(() => page.emit("console", { ...unavailableText, type: () => type }));
+  assert.equal(textReads, 1);
+  assert.doesNotThrow(() =>
+    page.emit("console", {
+      ...unavailableText,
+      type: () => {
+        throw new Error(privateMarker);
+      },
+    }),
+  );
+  assert.equal(JSON.stringify(observer.snapshot()), before);
+  const functionalFailure = new Error("Original synthetic locator failure.");
+  assert.throws(
+    () => {
+      try {
+        throw functionalFailure;
+      } finally {
+        page.emit("console", unavailableText);
+      }
+    },
+    (failure) => failure === functionalFailure,
+  );
+  assert.equal(JSON.stringify(observer.snapshot()), before);
+  page.emit("console", consoleMessage("log", "REFRESH FAILED"));
+  assert.equal(observer.snapshot().browserEvents[0].category, "router_refresh_rejected");
+  await observer.stop();
+}
+
+// Rejected-refresh signals share the eight-event cap; ignored logs do not consume it.
+{
+  const page = new EventEmitter();
+  const observer = observeDocumentRefresh(page, origin, pathname, () => 0);
+  const retainedConsoleListener = page.listeners("console")[0];
+  for (let index = 0; index < 12; index++) {
+    page.emit("console", consoleMessage("log", `${privateMarker} REFRESH FAILED`));
+    page.emit("console", consoleMessage("log", "REFRESH FAILED"));
+  }
+  const captured = observer.snapshot();
+  assert.equal(captured.browserEvents.length, 8);
+  assert.equal(captured.browserEventsOmitted, 4);
+  assert.ok(captured.browserEvents.every((event) => event.category === "router_refresh_rejected"));
+  assert.equal(JSON.stringify(captured).includes(privateMarker), false);
+  const beforeStop = JSON.stringify(observer.traffic);
+  await observer.stop();
+  assert.equal(page.listenerCount("console"), 0);
+  page.emit("console", consoleMessage("log", "REFRESH FAILED"));
+  retainedConsoleListener(consoleMessage("log", "REFRESH FAILED"));
+  assert.equal(JSON.stringify(observer.traffic), beforeStop);
+}
+
+// Frozen rejection membership separates an already-observed signal from later diagnostics.
+{
+  let now = 100;
+  const page = new EventEmitter();
+  const observer = observeDocumentRefresh(page, origin, pathname, () => now);
+  const beforeSignal = observer.snapshot();
+  now = 103;
+  page.emit("console", consoleMessage("log", "REFRESH FAILED"));
+  now = 105;
+  const rejected = observer.snapshot();
+  const rejectionBytes = JSON.stringify(rejected);
+  await Promise.resolve().then(() => {
+    now = 117;
+    page.emit("console", consoleMessage("log", "REFRESH FAILED"));
+  });
+  const diagnosed = observer.snapshot();
+  assert.deepEqual(beforeSignal.browserEvents, []);
+  assert.equal(rejected.capturedElapsedMs, 5);
+  assert.deepEqual(rejected.browserEvents, [
+    { event: "console", elapsedMs: 3, category: "router_refresh_rejected" },
+  ]);
+  assert.equal(diagnosed.browserEvents.length, 2);
+  assert.deepEqual(diagnosed.browserEvents[1], {
+    event: "console",
+    elapsedMs: 17,
+    category: "router_refresh_rejected",
+  });
+  assert.equal(JSON.stringify(rejected), rejectionBytes);
+  assert.ok(Object.isFrozen(rejected));
+  assert.ok(Object.isFrozen(rejected.browserEvents));
+  assert.ok(Object.isFrozen(rejected.browserEvents[0]));
+  assert.equal(Reflect.set(rejected.browserEvents[0], "category", "console_error"), false);
+  await observer.stop();
+  const stopped = JSON.stringify(observer.traffic);
+  now = 125;
+  page.emit("console", consoleMessage("log", "REFRESH FAILED"));
+  assert.equal(JSON.stringify(observer.traffic), stopped);
+  assert.equal(JSON.stringify(rejected), rejectionBytes);
+}
+
 // Header presence is independent of its value; an unavailable header lookup remains explicit.
 {
   const page = new EventEmitter();

@@ -374,3 +374,23 @@ capabilities remain unavailable, and no listener/script injection ships. An empt
 not prove lifecycle absence. Preserve these limits and any failed observations when interpreting
 future native evidence; the original refresh cause remains open. The
 [dated decision](../decisions/2026-11-27-document-reference-refresh-evidence.md) owns the contract.
+
+## December 8 Framework Refresh-Rejection Signal
+
+The locked Next.js refresh reducer reports a rejected non-root Flight patch through an exact
+log-level `REFRESH FAILED` message before retaining its previous state. Earlier observer versions
+ignored log-level messages. The test-only observer now records only that exact signature as
+`router_refresh_rejected`, preserving category-only privacy, bounded events, frozen snapshots and
+cleanup. The signal is page/window-level, not a request correlation identifier.
+
+A pinned Chromium 151 / Next 15.5.22 local controlled response fault retained the old document table
+through the unchanged 15-second assertion and demonstrated that the new category was captured
+where the baseline reported none. Healthy controls remained healthy. This deliberate non-root
+response is mechanism evidence, not proof that a historical native failure followed the same path.
+Six upstream response reads are separate from three measured second-refresh browser terminal
+outcomes (two finished, one aborted); do not infer unmeasured first-reference terminal outcomes.
+
+The [dated signal decision](../decisions/2026-12-08-document-refresh-rejected-signal.md) records the
+exact boundary and interpretation. Preserve the December 2 first failure and successful bounded
+retry separately. The real cancellation/refresh cause remains unresolved until a native failure
+provides the newly distinguishable evidence; no runtime repair, reload or relaxed assertion ships.

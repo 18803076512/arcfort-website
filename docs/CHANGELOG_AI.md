@@ -9164,3 +9164,48 @@ retained database and historical report.
   anchor. The local browser regression checks the SKU inside the RFQ field after navigation.
 - **Next recommended action:** Prioritize catalog terminology and links using verified part evidence
   and search demand, then test distributor intake and internal quote follow-up.
+
+## 2026-12-08 - Capture The Framework Refresh-Rejection Signal
+
+- **Task:** Repair a test-diagnostic blind spot while retaining the unresolved private Console
+  document refresh issue as a separate application investigation.
+- **Files Changed:** `scripts/console/document-refresh-observer.ts`, its focused regression test,
+  `knowledge-base/technical/console-validation-reproducibility.md`, the dated signal decision and
+  this append-only log. **Components Changed:** No application component; test-side category only.
+- **Data Changed:** No canonical, hosted, product, technical, compatibility, rights or company
+  record. No provider/account, runtime dependency, schema, application navigation or public route
+  change. Synthetic persisted-file references remain in a disposable local fixture.
+- **Visual Changes / SEO Impact:** None. Existing public and private application sources, image
+  bytes, metadata/schema, RFQ behavior and publication gates are preserved.
+- **Observed Boundary:** Locked Next 15.5.22 logs exact `REFRESH FAILED` at log level when it rejects
+  a non-root Flight patch and retains prior state. The old observer ignored that level. Capture
+  only the exact signature as `router_refresh_rejected`; ordinary logs and private text remain
+  excluded. The eight-event cap, omission counts, frozen snapshots and stop/cleanup behavior stay.
+- **Validation:** The unchanged observer's counterexample fails as expected; focused regressions
+  pass exact/near-match, private prefix/suffix, unavailable metadata, cap, freeze and stop checks.
+  The controlled production fixture uses unchanged actual document form/hook/session/parser,
+  Playwright 1.62.1 and pinned Chromium 151.0.7922.34. Healthy and independent fresh healthy controls
+  show the second row. One deliberate non-root response retains the old table through the unchanged
+  15-second row wait (15,001 ms observed), emits the real framework marker and is captured only by
+  the patched observer. Root build, lint, types and acceptance/authority guards pass; final exact
+  command, performance, formatting and secret evidence belongs to the private candidate receipt.
+- **Evidence Limits:** Six upstream RSC200 body reads are separate from three observed second-
+  refresh browser terminal outcomes: two finished, one aborted. First-reference terminal outcomes
+  were not collected. The corrected initial summary and preliminary/setup attempts are retained.
+  Generated fixture sources were moved outside the application check scope, with source archives
+  and hashes preserved; no check exclusions were added. An initial guard process was blocked by
+  sandbox child-process permission and passed with the required execution permission, unchanged.
+- **Known Issues:** This is a controlled mechanism and diagnostic repair, not a reproduction of the
+  historical native cause or a runtime refresh fix. Native Auth/RLS/Storage and full-workflow
+  acceptance remain separate. Marker presence is page/window-level, not a request identifier;
+  absence does not prove a healthy refresh. Original photo, current acquisition measurement and
+  broader Console/public-data readiness gaps retain their existing status.
+- **Reusable Knowledge Added:** The dated decision and reproducibility addition retain the exact
+  log signature, bounded interpretation, actual framework/browser proof and callback/transport
+  limitations. No row assertion, deadline, command/write sequence or reload workaround is changed.
+- **Deployment:** Candidate targets the existing repository's PR/CI/main workflow under continuing
+  owner authorization. Exact native CI and existing production deployment results are recorded
+  separately; this entry does not claim release completion or application repair.
+- **Next Recommended Action:** Validate the exact diagnostic candidate in the existing complete
+  native workflow, then use any future correlated failure to locate the server-patch/reducer
+  boundary before changing application refresh behavior.
