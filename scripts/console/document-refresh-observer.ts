@@ -81,6 +81,7 @@ type BrowserEvent = {
   elapsedMs: number;
   category:
     | "router_rsc_fetch_failure"
+    | "router_refresh_rejected"
     | "console_error"
     | "console_warning"
     | "uncaught"
@@ -263,6 +264,12 @@ export function observeDocumentRefresh(
   const onConsole: ConsoleListener = (message) => {
     try {
       const type = message.type();
+      if (type === "log") {
+        // Next's refresh reducer emits this exact signal when it rejects a non-root patch.
+        if (message.text() === "REFRESH FAILED")
+          browserEvent({ event: "console", category: "router_refresh_rejected" });
+        return;
+      }
       if (type !== "error" && type !== "warning") return;
       let category: BrowserEvent["category"] =
         type === "error" ? "console_error" : "console_warning";
