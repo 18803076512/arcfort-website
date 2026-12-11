@@ -205,7 +205,7 @@ export default function Home() {
                 className="object-cover"
               />
             </div>
-            <figcaption className="mt-3 text-xs leading-5 text-slate-500">
+            <figcaption className="mt-3 text-xs leading-5 text-slate-600">
               <span data-nosnippet>
                 Representative product preparation visual. Order controls depend on the confirmed
                 product and requirement.

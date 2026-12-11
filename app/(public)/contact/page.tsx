@@ -12,7 +12,7 @@ import { breadcrumbJsonLd, webPageJsonLd } from "@/lib/content/jsonld";
 import { buildMetadata } from "@/lib/content/seo";
 import { buildEmailHref, buildWhatsAppHref, siteConfig } from "@/lib/content/site";
 
-const contactItems = [
+const contactChannels = [
   {
     label: "Business Email",
     value: siteConfig.email,
@@ -25,16 +25,17 @@ const contactItems = [
     href: buildWhatsAppHref(),
     note: "Product photos, model references and quotation follow-up.",
   },
+] as const;
+
+const companyDetails = [
   {
     label: "Legal Company",
     value: siteConfig.legalName,
-    href: undefined,
     note: siteConfig.chineseName,
   },
   {
     label: "Business Location",
     value: siteConfig.address,
-    href: undefined,
     note: `Main export port: ${siteConfig.mainPort}.`,
   },
 ] as const;
@@ -140,40 +141,45 @@ export default function ContactPage() {
       </div>
 
       <section id="contact-channels" className="scroll-mt-32 bg-arc-midnight text-white">
-        <Container className="grid gap-10 py-14 sm:py-16 lg:grid-cols-[1fr_0.82fr] lg:items-end lg:gap-16 lg:py-20">
-          <div>
-            <p className="section-eyebrow !text-arc-signal">Company Contact</p>
-            <h1 className="mt-4 max-w-4xl font-display text-4xl font-black leading-tight sm:text-5xl lg:text-6xl">
-              Contact ArcFort Weld for welding and cutting product sourcing.
+        <Container className="grid gap-5 py-8 sm:py-12 lg:grid-cols-[1fr_0.82fr] lg:gap-x-16 lg:py-20">
+          <div className="lg:col-start-1 lg:row-start-1">
+            <h1 className="font-display text-4xl font-black leading-tight sm:text-5xl lg:text-6xl">
+              Contact ArcFort Weld
             </h1>
-            <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-300">
-              Send the product reference, quantity, destination and available drawing, photo or
-              sample evidence. The inquiry will be reviewed under {siteConfig.legalName}.
+            <p className="mt-3 max-w-2xl text-base leading-7 text-slate-300 sm:mt-5 sm:text-lg">
+              For welding and cutting quotes, share the product reference, quantity and destination.
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <ButtonLink href="#contact-inquiry-form">Send Product Inquiry</ButtonLink>
-              <ButtonLink href="/products" variant="onDark">
-                Browse Product Systems
-              </ButtonLink>
-            </div>
           </div>
-          <dl className="divide-y divide-white/15 border-y border-white/20">
-            {contactItems.map((item) => (
+          <dl className="divide-y divide-white/15 border-y border-white/20 lg:col-start-2 lg:row-start-1">
+            {contactChannels.map((item) => (
+              <div key={item.label} className="py-2">
+                <dt className="text-xs font-bold uppercase text-slate-300">{item.label}</dt>
+                <dd>
+                  <a
+                    href={item.href}
+                    className="inline-flex min-h-11 items-center break-words font-bold text-white underline decoration-slate-400 underline-offset-4 transition hover:decoration-white"
+                  >
+                    {item.value}
+                  </a>
+                  <p className="text-xs leading-5 text-slate-300">{item.note}</p>
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <div className="flex flex-wrap items-start gap-3 lg:col-start-1 lg:row-start-2">
+            <ButtonLink href="#contact-inquiry-form">Send Product Inquiry</ButtonLink>
+            <ButtonLink href="/products" variant="onDark">
+              Browse Product Systems
+            </ButtonLink>
+          </div>
+          <dl className="divide-y divide-white/15 border-y border-white/20 lg:col-start-2 lg:row-start-2">
+            {companyDetails.map((item) => (
               <div key={item.label} className="py-4">
                 <dt className="text-xs font-bold uppercase text-slate-400">{item.label}</dt>
                 <dd className="mt-2">
-                  {item.href ? (
-                    <a
-                      href={item.href}
-                      className="break-words text-base font-bold leading-7 text-white transition hover:text-arc-signal"
-                    >
-                      {item.value}
-                    </a>
-                  ) : (
-                    <span className="break-words text-base font-bold leading-7 text-white">
-                      {item.value}
-                    </span>
-                  )}
+                  <span className="break-words text-base font-bold leading-7 text-white">
+                    {item.value}
+                  </span>
                   <span className="mt-1 block text-xs leading-5 text-slate-400">{item.note}</span>
                 </dd>
               </div>
@@ -210,7 +216,7 @@ export default function ContactPage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-5 text-xs leading-5 text-slate-500">
+            <p className="mt-5 text-xs leading-5 text-slate-600">
               Technical details and compatibility are confirmed against the exact requested product;
               the form does not treat a family name as proof of fit.
             </p>

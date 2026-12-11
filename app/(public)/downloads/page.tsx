@@ -220,7 +220,7 @@ export default function DownloadsPage() {
       <section className="bg-arc-midnight text-white">
         <Container className="grid gap-10 py-14 sm:py-16 lg:grid-cols-[1fr_0.72fr] lg:items-end lg:py-20">
           <div>
-            <p className="section-eyebrow !text-arc-signal">Technical Resource Center</p>
+            <p className="section-eyebrow !text-slate-300">Technical Resource Center</p>
             <h1 className="mt-4 max-w-4xl font-display text-4xl font-black leading-tight sm:text-5xl lg:text-6xl">
               Catalogs and RFQ files for welding product sourcing.
             </h1>

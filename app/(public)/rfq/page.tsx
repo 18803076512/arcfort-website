@@ -6,6 +6,7 @@ import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { breadcrumbJsonLd, webPageJsonLd } from "@/lib/content/jsonld";
+import { getAllProducts } from "@/lib/content/products";
 import { buildMetadata } from "@/lib/content/seo";
 import { buildEmailHref, buildWhatsAppHref, siteConfig } from "@/lib/content/site";
 import { RfqForm } from "./RfqForm";
@@ -91,6 +92,13 @@ export default async function RfqPage({ searchParams }: RfqPageProps) {
   const params = await searchParams;
   const initialProduct = typeof params.product === "string" ? params.product : "";
   const initialQuantity = typeof params.quantity === "string" ? params.quantity : "";
+  const [productLine, skuLine] = initialProduct.split(/\r?\n/, 2);
+  const directProduct = skuLine
+    ? getAllProducts().find(
+        (product) =>
+          productLine === `Product: ${product.title}` && skuLine === `SKU: ${product.sku}`,
+      )
+    : undefined;
   const emailHref = buildEmailHref({ subject: "ArcFort Weld RFQ by email" });
   const whatsappHref = buildWhatsAppHref();
 
@@ -172,7 +180,13 @@ export default async function RfqPage({ searchParams }: RfqPageProps) {
                 Use selected products, enter a requirement or upload your product list.
               </p>
             </div>
-            <RfqForm initialProduct={initialProduct} initialQuantity={initialQuantity} />
+            <RfqForm
+              initialProduct={initialProduct}
+              initialQuantity={initialQuantity}
+              productReference={
+                directProduct ? { title: directProduct.title, sku: directProduct.sku } : undefined
+              }
+            />
           </div>
 
           <aside className="lg:sticky lg:top-28">

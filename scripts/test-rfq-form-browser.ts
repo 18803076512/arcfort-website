@@ -193,28 +193,28 @@ async function verifyProductIdentificationDrafts(browser: Browser) {
       const draft = new URL(href, origin).searchParams.get("product");
       assert.ok(draft);
       assert.ok(draft.includes(`SKU: ${product.sku}`));
-      const productReference = `SKU: ${product.sku}`;
+      const productReferenceSku = `SKU: ${product.sku}`;
       const webDrafts = (
         await page
           .locator('a[href^="/rfq?product="]')
           .evaluateAll((links) => links.map((link) => link.getAttribute("href") || ""))
       )
         .map((link) => new URL(link, origin).searchParams.get("product") ?? "")
-        .filter((text) => text.includes(productReference));
+        .filter((text) => text.includes(productReferenceSku));
       const emailDrafts = (
         await page
           .locator('a[href^="mailto:"][href*="body="]')
           .evaluateAll((links) => links.map((link) => link.getAttribute("href") || ""))
       )
         .map((link) => new URL(link).searchParams.get("body") ?? "")
-        .filter((text) => text.includes(productReference));
+        .filter((text) => text.includes(productReferenceSku));
       const chatDrafts = (
         await page
           .locator('a[href*="wa.me/"][href*="text="]')
           .evaluateAll((links) => links.map((link) => link.getAttribute("href") || ""))
       )
         .map((link) => new URL(link).searchParams.get("text") ?? "")
-        .filter((text) => text.includes(productReference));
+        .filter((text) => text.includes(productReferenceSku));
       assert.ok(
         webDrafts.length >= 2 && emailDrafts.length >= 2 && chatDrafts.length >= 2,
         "Cover the overview and lower product CTA.",
@@ -245,6 +245,14 @@ async function verifyProductIdentificationDrafts(browser: Browser) {
       await quoteLink.click();
       await page.waitForURL(/\/rfq\?product=/);
       await page.waitForLoadState("networkidle");
+      const productReference = page.locator("[data-rfq-product-reference]");
+      assert.equal(await productReference.isVisible(), true);
+      assert.equal(await productReference.getByText(product.name, { exact: true }).count(), 1);
+      assert.equal(
+        await productReference.getByText(productReferenceSku, { exact: true }).count(),
+        1,
+      );
+      assert.equal(await page.locator("#selected-products").isVisible(), false);
       assert.equal(await page.locator("#productRequirements").inputValue(), draft);
       assert.equal(await page.locator("#quantity").inputValue(), "");
       assert.equal(await page.locator("#country").inputValue(), "");
@@ -259,6 +267,23 @@ async function verifyProductIdentificationDrafts(browser: Browser) {
           path: `outputs/product-identification-rfq-browser/${product.sku}-${width}.png`,
           fullPage: true,
         });
+      }
+      if (product.sku === "AF-MIG-CT-0005") {
+        await page.goto(`${origin}/products/${product.categorySlug}/${product.slug}`);
+        await page
+          .getByRole("button", { name: `Add ${product.name} to RFQ list` })
+          .first()
+          .click();
+        await page.getByRole("link", { name: "Request a Quote", exact: true }).first().click();
+        await page.waitForURL(/\/rfq\?product=/);
+        const selectedProducts = page.locator("#selected-products");
+        await selectedProducts.waitFor({ state: "visible" });
+        assert.equal(await page.locator("#selected-products-title + span").innerText(), "1");
+        assert.equal(await productReference.isVisible(), true);
+        assert.equal(await page.locator("#productRequirements").inputValue(), draft);
+        await selectedProducts.getByRole("button", { name: "Clear List" }).click();
+        await selectedProducts.waitFor({ state: "hidden" });
+        assert.equal(await productReference.isVisible(), true);
       }
       console.log(`Product RFQ identification: ${product.sku} at ${width}px passed`);
     }
@@ -1113,6 +1138,8 @@ try {
     const product = "Product: MIG Contact Tip\nSKU: AF-MIG-CT-0004";
     const query = new URLSearchParams({ product, quantity: "500 pcs" });
     assert.equal((await draftPage.goto(`${origin}/rfq?${query}`))?.status(), 200);
+    assert.equal(await draftPage.locator("[data-rfq-product-reference]").count(), 0);
+    assert.equal(await draftPage.locator("#selected-products").isVisible(), true);
     await draftPage.locator("#message").fill("Keep this buyer note.");
     await draftPage.getByText("Quick RFQ starters", { exact: true }).click();
     const starter = draftPage.getByRole("button", { name: /Mixed consumables list/ });

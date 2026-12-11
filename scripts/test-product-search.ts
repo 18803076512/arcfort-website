@@ -114,6 +114,25 @@ assert.deepEqual(search("plasma electrodes"), ["plasma-electrode"]);
 assert.deepEqual(search("plasma electrode suppliers"), ["plasma-electrode"]);
 assert.deepEqual(search("OEM TIG torch parts"), ["tig-ceramic-cup"]);
 
+// Recognized Chinese names narrow the public catalog; unknown text stays part of the query.
+const contactTipResults = ["general-contact-tip-test-fixture", "mig-contact-tip"];
+assert.deepEqual(search("导电嘴"), contactTipResults);
+assert.deepEqual(search("导电咀"), contactTipResults);
+assert.deepEqual(search("導電嘴"), contactTipResults);
+assert.deepEqual(search("陶瓷杯"), ["tig-ceramic-cup"]);
+assert.deepEqual(search("等离子 电极"), ["plasma-electrode"]);
+assert.deepEqual(search("导电嘴", "tig-torch-parts"), []);
+assert.deepEqual(search("未知零件"), []);
+assert.deepEqual(search("未知零件 AF-MIG-CT-0005"), []);
+assert.deepEqual(search("未知零件 contact tip"), []);
+assert.deepEqual(search("导电嘴 AFMIGCT0005"), ["mig-contact-tip"]);
+assert.deepEqual(search("ＡＦ－ＭＩＧ－ＣＴ－０００５导电嘴"), ["mig-contact-tip"]);
+assert.deepEqual(search("导电嘴 AF-PLA-EL-0007"), []);
+assert.deepEqual(search("15AK导电嘴"), ["mig-contact-tip"]);
+assert.deepEqual(search("！！！"), []);
+assert.deepEqual(search("constructor"), []);
+assert.equal(search("").length, products.length);
+
 // Neither model appears in the reference product's title, SKU, descriptions or applications.
 assert.deepEqual(search("15AK"), ["mig-contact-tip"]);
 assert.deepEqual(search("MB15 contact tip"), ["mig-contact-tip"]);

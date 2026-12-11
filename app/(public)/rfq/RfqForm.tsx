@@ -180,12 +180,14 @@ function getStoredSourceAttribution(): SourceAttribution {
 type RfqFormProps = {
   initialProduct?: string;
   initialQuantity?: string;
+  productReference?: { title: string; sku: string };
   formPlacement?: "rfq_page" | "distributor_landing" | "contact_page";
 };
 
 export function RfqForm({
   initialProduct = "",
   initialQuantity = "",
+  productReference,
   formPlacement = "rfq_page",
 }: RfqFormProps) {
   const [values, setValues] = useState<RfqFormValues>({
@@ -792,6 +794,20 @@ export function RfqForm({
       data-rfq-form-placement={formPlacement}
       className="border border-slate-200 bg-white p-4 sm:p-6 lg:p-8"
     >
+      {productReference ? (
+        <div
+          data-rfq-product-reference
+          className="mb-2 border-b border-arc-line pb-3 text-sm leading-6 text-arc-midnight"
+        >
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-slate-600">
+            Product reference from catalog
+          </p>
+          <p className="mt-1 flex flex-wrap gap-x-3">
+            <strong className="break-words">{productReference.title}</strong>
+            <span className="break-words text-slate-600">SKU: {productReference.sku}</span>
+          </p>
+        </div>
+      ) : null}
       <div id="rfq-load-status" role="status" className="mb-2 text-sm text-slate-600">
         <p className="sr-only">
           {isInteractive ? "Inquiry form ready." : "Preparing the inquiry form."}
@@ -890,6 +906,7 @@ export function RfqForm({
         ) : null}
         <section
           id="selected-products"
+          hidden={Boolean(productReference) && selectedProducts.length === 0 && !listMutationError}
           className={`scroll-mt-32 ${selectedProducts.length > 0 ? "mb-4 border border-arc-midnight bg-arc-midnight p-3 text-white sm:p-4" : "mb-2 border-b border-arc-line pb-2 text-arc-midnight"}`}
           aria-labelledby="selected-products-title"
         >
