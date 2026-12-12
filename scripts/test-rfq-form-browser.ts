@@ -10,7 +10,7 @@ import type { Browser, Page } from "./console/browser-runtime/node_modules/playw
 import { assertNoRuntimeEnvFiles, assertPortAvailable } from "./console/browser-server.ts";
 import { getProductBuyingProfile } from "../lib/content/product-buying-profiles.ts";
 import { getProductIdentificationRfqFields } from "../lib/content/product-identification-rfq.ts";
-import { arcfortProducts } from "../lib/data/products.ts";
+import { arcfortProducts, type ArcfortProductData } from "../lib/data/products.ts";
 
 const { chromium } = createRequire(import.meta.url)(
   "./console/browser-runtime/node_modules/playwright",
@@ -125,14 +125,81 @@ async function verifyHolderSearch(page: Page) {
   }
 }
 
+const tipSkus = ["AF-MIG-CT-0004", "AF-MIG-CT-0005", "AF-MIG-CT-0006"];
+const tips = arcfortProducts.filter(({ sku }) => tipSkus.includes(sku));
+
+async function verifyContactTipCards(page: Page) {
+  assert.equal(tips.length, tipSkus.length);
+  await page.goto(`${origin}/products?q=导电嘴#product-catalog`);
+  const catalog = page.locator("#product-catalog");
+  for (const tip of tips) {
+    const card = catalog.locator("article").filter({
+      has: page.getByText(tip.sku, { exact: true }),
+    });
+    const sku = card.getByText(tip.sku, { exact: true });
+    const title = card.getByRole("heading", { level: 3, name: tip.name, exact: true });
+    assert.equal(await sku.count(), 1, tip.sku);
+    assert.equal(await card.locator("h3").count(), 1, tip.sku);
+    for (const identity of [title, sku]) {
+      assert.ok(await identity.isVisible(), tip.sku);
+      assert.ok(
+        await identity.evaluate((element) => {
+          const figure = element.closest("article")?.querySelector("figure");
+          return (
+            figure && element.getBoundingClientRect().bottom <= figure.getBoundingClientRect().top
+          );
+        }),
+        `${tip.sku} title and SKU must precede the reference image`,
+      );
+    }
+    assert.equal(
+      await title.locator("a").getAttribute("href"),
+      `/products/${tip.categorySlug}/${tip.slug}`,
+    );
+    assert.ok(await card.locator("figcaption").isVisible(), tip.sku);
+    assert.equal(await card.locator("figcaption").innerText(), "Family reference image");
+  }
+}
+
+async function verifyContactTipNavigation(page: Page, product: ArcfortProductData) {
+  const comparison = page.getByRole("navigation", {
+    name: "Compare contact tip catalog references",
+  });
+  assert.equal(await comparison.locator("a").count(), 2);
+  for (const tip of tips) {
+    const current = tip.sku === product.sku;
+    const item = current
+      ? comparison.locator('[aria-current="page"]')
+      : comparison.getByRole("link", { name: tip.name, exact: true });
+    assert.ok(await item.isVisible(), tip.sku);
+    assert.equal(await item.innerText(), tip.name.replace(/^MIG Contact Tip /, ""));
+    if (!current) {
+      assert.equal(await item.getAttribute("href"), `/products/${tip.categorySlug}/${tip.slug}`);
+    }
+  }
+  const sections = page.getByRole("navigation", { name: `${product.name} page sections` });
+  assert.ok(
+    await sections.evaluate((nav) => {
+      const bounds = nav.getBoundingClientRect();
+      const links = Array.from(nav.querySelectorAll("a"));
+      if (nav.scrollWidth > nav.clientWidth || links.length < 5) return false;
+      return links.every((link) => {
+        const rect = link.getBoundingClientRect();
+        return (
+          rect.left >= bounds.left &&
+          rect.right <= bounds.right &&
+          rect.height >= 44 &&
+          link.tabIndex >= 0 &&
+          document.getElementById(link.hash.slice(1))
+        );
+      });
+    }),
+    `${product.sku} section links must fit without scrolling and reach existing targets`,
+  );
+}
+
 async function verifyProductIdentificationDrafts(browser: Browser) {
-  const skus = [
-    "AF-MIG-CT-0004",
-    "AF-MIG-CT-0005",
-    "AF-MIG-CT-0006",
-    "AF-MIG-TH-0007",
-    "AF-MIG-GN-0008",
-  ];
+  const skus = [...tipSkus, "AF-MIG-TH-0007", "AF-MIG-GN-0008"];
   const controls = ["robot-welding-torch", "wire-feeder"];
   const products = arcfortProducts.filter(
     (product) => skus.includes(product.sku) || controls.includes(product.slug),
@@ -161,6 +228,7 @@ async function verifyProductIdentificationDrafts(browser: Browser) {
     const page = await context.newPage();
     page.on("pageerror", (error) => pageErrors.push(error.message));
     await verifyHolderSearch(page);
+    await verifyContactTipCards(page);
     for (const product of products) {
       const fields =
         getProductBuyingProfile(product.slug)?.rfqFields ??
@@ -171,6 +239,7 @@ async function verifyProductIdentificationDrafts(browser: Browser) {
         { waitUntil: "networkidle" },
       );
       assert.equal(response?.status(), 200);
+      if (tipSkus.includes(product.sku)) await verifyContactTipNavigation(page, product);
       const fitCheck = page.locator("#product-fit-check");
       const expectedFitCheck = expectedFitCheckHeadings.get(product.sku);
       if (expectedFitCheck) {

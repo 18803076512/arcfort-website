@@ -3,6 +3,18 @@ import type { Product, SpecRow } from "@/lib/content/schemas";
 
 const identitySpecificationLabels = new Set(["product name", "sku", "category", "image name"]);
 
+// Navigation between existing catalog entries only. These are not interchangeable parts:
+// CT0006 has a separate fit and evidence review from the other two.
+const contactTipReferences = new Set(["AF-MIG-CT-0004", "AF-MIG-CT-0005", "AF-MIG-CT-0006"]);
+
+export function getContactTipReference(product: Product) {
+  if (!contactTipReferences.has(product.sku)) return null;
+
+  // Keep both pieces verbatim from the published name. Never infer a size from a photo or spec.
+  const parts = /^(MIG Contact Tip) (M6 \d+(?:\.\d+)?mm)$/.exec(product.title);
+  return parts ? { name: parts[1], label: parts[2] } : null;
+}
+
 const fallbackFamilyByCategory: Record<string, string> = {
   "mig-mag-torch-parts": "Torch Parts",
   "tig-torch-parts": "Torch Parts",

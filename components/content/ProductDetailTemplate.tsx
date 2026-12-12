@@ -38,6 +38,10 @@ type ProductDetailTemplateProps = {
   relatedSeries: ProductSeries[];
 };
 
+// Clear the sticky header and the two-row mobile or single-row desktop section bar.
+const sectionOffset =
+  "scroll-mt-[calc(var(--header-height)+6rem)] lg:scroll-mt-[calc(var(--header-height)+4rem)]";
+
 function isPublicDetailRow(row: { label: string; value: string }) {
   return row.label !== "Image Name" && !isLowSignalSpecificationValue(row.value);
 }
@@ -174,12 +178,12 @@ export function ProductDetailTemplate({
         className="sticky top-[var(--header-height)] z-20 border-b border-arc-line bg-white/95 backdrop-blur"
       >
         <Container>
-          <ol className="flex min-h-14 items-center gap-6 overflow-x-auto">
+          <ol className="flex flex-wrap lg:items-center lg:gap-x-6">
             {productPageSections.map((section) => (
-              <li key={section.href} className="shrink-0">
+              <li key={section.href} className="min-w-0 flex-[1_0_33.333%] lg:flex-none">
                 <a
                   href={section.href}
-                  className="flex min-h-14 items-center text-xs font-bold uppercase tracking-[0.1em] text-arc-midnight transition hover:text-arc-blue"
+                  className="flex min-h-11 items-center justify-center px-1 text-center text-xs font-bold leading-4 text-arc-midnight transition hover:bg-arc-frost hover:text-arc-blue focus-visible:-outline-offset-2 lg:min-h-14 lg:px-0 lg:uppercase lg:tracking-[0.1em]"
                 >
                   {section.label}
                 </a>
@@ -189,7 +193,7 @@ export function ProductDetailTemplate({
         </Container>
       </nav>
 
-      <Section id="product-specifications" className="bg-arc-frost">
+      <Section id="product-specifications" className={`${sectionOffset} bg-arc-frost`}>
         <Container>
           <div className="grid items-start gap-6 lg:grid-cols-[1.08fr_0.92fr]">
             <SpecificationTable rows={publicSpecifications} />
@@ -199,7 +203,11 @@ export function ProductDetailTemplate({
       </Section>
 
       {buyingProfile ? (
-        <Section id="product-selection" labelledBy="product-selection-title" className="bg-white">
+        <Section
+          id="product-selection"
+          labelledBy="product-selection-title"
+          className={`${sectionOffset} bg-white`}
+        >
           <Container>
             <div className="grid gap-10 lg:grid-cols-[1.08fr_0.92fr]">
               <div>
@@ -281,7 +289,7 @@ export function ProductDetailTemplate({
       <section
         id={fitCheck ? "product-fit-check" : undefined}
         aria-labelledby="product-buyer-guide-title"
-        className="scroll-mt-[calc(var(--header-height)+3.5rem)] border-y border-arc-line bg-white"
+        className={`${sectionOffset} border-y border-arc-line bg-white`}
       >
         <Container className="grid gap-6 py-8 lg:grid-cols-[0.72fr_1.28fr] lg:items-center">
           <div>
@@ -308,7 +316,11 @@ export function ProductDetailTemplate({
         </Container>
       </section>
 
-      <Section id="product-description" labelledBy="product-description-title" className="bg-white">
+      <Section
+        id="product-description"
+        labelledBy="product-description-title"
+        className={`${sectionOffset} bg-white`}
+      >
         <Container>
           <div className="grid gap-12 lg:grid-cols-2">
             <article>
@@ -398,7 +410,7 @@ export function ProductDetailTemplate({
       <Section
         id="product-applications"
         labelledBy="product-applications-title"
-        className="bg-arc-frost"
+        className={`${sectionOffset} bg-arc-frost`}
       >
         <Container>
           <div className="grid gap-10 lg:grid-cols-[0.68fr_1.32fr]">
@@ -440,7 +452,7 @@ export function ProductDetailTemplate({
         </Container>
       </Section>
 
-      <Section id="product-faq" className="bg-white">
+      <Section id="product-faq" className={`${sectionOffset} bg-white`}>
         <Container>
           <div className="grid gap-10 lg:grid-cols-[1.08fr_0.92fr]">
             <FaqSection items={product.faq} title="Product FAQ" />
@@ -459,7 +471,11 @@ export function ProductDetailTemplate({
       </Section>
 
       {relatedProducts.length > 0 ? (
-        <Section id="related-products" labelledBy="related-products-title" className="bg-arc-frost">
+        <Section
+          id="related-products"
+          labelledBy="related-products-title"
+          className={`${sectionOffset} bg-arc-frost`}
+        >
           <Container>
             <SectionHeading
               id="related-products-title"
