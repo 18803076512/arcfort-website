@@ -381,7 +381,7 @@ export function CategoryPageTemplate({
                           key={item}
                           className="grid grid-cols-[2.5rem_1fr] gap-3 border-b border-white/15 py-4"
                         >
-                          <span className="font-display font-black text-arc-signal">
+                          <span className="font-display font-black text-slate-300">
                             {String(index + 1).padStart(2, "0")}
                           </span>
                           <span className="text-sm leading-6 text-slate-300">{item}</span>
@@ -390,7 +390,7 @@ export function CategoryPageTemplate({
                     </ol>
                     <Link
                       href={buyerGuideLink.href}
-                      className="mt-6 inline-flex min-h-11 items-center font-bold text-arc-signal hover:text-white"
+                      className="mt-6 inline-flex min-h-11 items-center font-bold text-slate-200 underline underline-offset-4 hover:text-white"
                     >
                       Read identification guide{" "}
                       <span className="ml-2" aria-hidden="true">
@@ -530,7 +530,7 @@ export function CategoryPageTemplate({
                       <Link
                         key={application.slug}
                         href={`/applications/${application.slug}`}
-                        className="text-sm font-bold text-arc-signal hover:text-white"
+                        className="text-sm font-bold text-slate-200 underline underline-offset-4 hover:text-white"
                       >
                         {application.title} <span aria-hidden="true">&rarr;</span>
                       </Link>
@@ -547,7 +547,7 @@ export function CategoryPageTemplate({
                   <a
                     href={category.buyerTool.href}
                     download
-                    className="mt-5 inline-flex min-h-11 items-center font-bold text-arc-signal hover:text-white"
+                    className="mt-5 inline-flex min-h-11 items-center font-bold text-slate-200 underline underline-offset-4 hover:text-white"
                   >
                     {category.buyerTool.buttonLabel}{" "}
                     <span className="ml-2" aria-hidden="true">

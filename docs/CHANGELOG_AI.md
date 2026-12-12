@@ -4,6 +4,30 @@ This append-only log records substantial Codex work so future sessions can under
 why it changed and which risks remain. Add the newest entry at the top, below this introduction. Do
 not include secrets, buyer PII, private prospect data or unconfirmed claims.
 
+## 2026-12-11 - Fix The First Public Website Audit Findings
+
+- **Task:** Correct Chinese catalog queries, improve mobile contact and distributor actions, and
+  show the referenced catalog product when a buyer starts a direct quote.
+- **Files Changed:** Catalog search, finder, product and resource presentation components, selected
+  public pages, RFQ presentation, search and browser regressions, and this log.
+- **Data Changed:** Search aliases recognize common Chinese purchasing terms against existing
+  public product records. Unknown terms stay active as search constraints. Canonical product,
+  specification, photo, compatibility and commercial records retain their evidence states.
+- **Visual Changes:** The distributor caption follows the buttons in the layout. Contact channels
+  appear earlier on phones. Small text uses stronger contrast. Direct product RFQs show a canonical
+  model and SKU above the form, with the selected-list state shown when it applies.
+- **SEO Impact:** Existing page paths, canonical and indexing policies remain in place. Search
+  filters and pagination keep their existing URLs.
+- **Validation:** Focused search/RFQ regressions, production build, lint, types, responsive and
+  contrast checks, SEO/performance/secrets, and separate PR, main and production read-back.
+- **Known Issues:** Exact-product image evidence and current acquisition measurements still need
+  their own inputs. This batch verifies inquiry presentation and keeps the existing delivery path.
+- **Reusable Knowledge Added:** Keep unrecognized Chinese terms as search constraints, and return an
+  empty result for a non-empty query with no supported characters. The direct-request product
+  reference and optional multi-product list are separate UI states.
+- **Next Recommended Action:** Use exact-product M6 originals to pilot product-card, detail and
+  ordering improvements for a single, traceable SKU before extending the treatment.
+
 ## 2026-11-27 - Observe Document Reference Refresh At Its Failure Boundary
 
 - **Task:** Continue the unresolved native document-reference refresh investigation with bounded

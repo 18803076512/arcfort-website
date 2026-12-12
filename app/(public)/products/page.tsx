@@ -222,7 +222,12 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
               </a>
             </div>
           </div>
-          <section id="product-finder" aria-labelledby="product-finder-title" className="scroll-mt-24 rounded-panel border-t-4 border-arc-bright bg-white p-4 text-arc-midnight sm:p-6 lg:row-span-2">
+          <section
+            id="product-finder"
+            aria-labelledby="product-finder-title"
+            data-hide-sticky-contact-when-visible
+            className="scroll-mt-24 rounded-panel border-t-4 border-arc-bright bg-white p-4 text-arc-midnight sm:p-6 lg:row-span-2"
+          >
             <h2 id="product-finder-title" className="mb-3 font-display text-xl font-bold">
               Search by product, component or SKU.
             </h2>
@@ -323,7 +328,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                   : `Showing ${catalog.startIndex}-${catalog.endIndex} of ${catalog.totalMatches} products`}
               </p>
               {catalog.query || catalog.selectedCategory ? (
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-slate-600">
                   {catalog.query ? `Search: “${catalog.query}”` : "All product names"}
                   {catalog.selectedCategory
                     ? ` | Category: ${catalog.selectedCategory.title}`

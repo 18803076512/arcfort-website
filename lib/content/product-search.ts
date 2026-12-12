@@ -12,7 +12,7 @@ function getFirstValue(value: string | string[] | undefined) {
 function normalizeSearchText(value: string) {
   return value
     .toLowerCase()
-    .replace(/[^a-z0-9.#+]+/g, " ")
+    .replace(/[^a-z0-9.#+\p{Script=Han}]+/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -68,14 +68,39 @@ const searchTermAliases: Record<string, readonly string[]> = {
   torch: ["torch", "gun"],
   welder: ["welder", "welding"],
   welding: ["welding", "welder"],
+  // Query aliases for public product names and categories, independent of fit and specifications.
+  导电嘴: ["contact tip"],
+  导电咀: ["contact tip"],
+  導電嘴: ["contact tip"],
+  導電咀: ["contact tip"],
+  喷嘴: ["nozzle"],
+  噴嘴: ["nozzle"],
+  焊枪: ["torch", "gun"],
+  焊槍: ["torch", "gun"],
+  等离子: ["plasma"],
+  等離子: ["plasma"],
+  电极: ["electrode"],
+  電極: ["electrode"],
+  陶瓷杯: ["ceramic cup"],
 };
 
-function getSearchTermGroups(query: string) {
-  return normalizeSearchText(query)
-    .split(" ")
-    .filter(Boolean)
+const hanCharacters = /\p{Script=Han}/u;
+// Recognize known names in unspaced queries such as 等离子电极. Keep unrecognized Han text.
+const searchTermPattern = new RegExp(
+  [
+    ...Object.keys(searchTermAliases)
+      .filter((term) => /^\p{Script=Han}+$/u.test(term))
+      .sort((left, right) => right.length - left.length),
+    "[a-z0-9.#+]+",
+    "\\p{Script=Han}+",
+  ].join("|"),
+  "gu",
+);
+
+function getSearchTermGroups(normalizedQuery: string) {
+  return (normalizedQuery.match(searchTermPattern) ?? [])
     .filter((term) => !ignoredSearchTerms.has(term))
-    .map((term) => searchTermAliases[term] ?? [term]);
+    .map((term) => (Object.hasOwn(searchTermAliases, term) ? searchTermAliases[term] : [term]));
 }
 
 function parsePage(value: string | undefined) {
@@ -86,13 +111,12 @@ function parsePage(value: string | undefined) {
 function scoreProduct(
   product: Product,
   category: ProductCategory,
-  query: string,
+  normalizedQuery: string,
   termGroups: readonly (readonly string[])[],
 ) {
   const title = normalizeSearchText(product.title);
   const sku = normalizeSearchText(product.sku);
   const categoryTitle = normalizeSearchText(category.title);
-  const normalizedQuery = normalizeSearchText(query);
   // The MIG front-end buyer guide records "tip adaptor" as a market name.
   // Limit this lookup to the named holder and keep every other query term active.
   const holderLookup =
@@ -114,14 +138,15 @@ function scoreProduct(
     ].join(" "),
   );
 
-  const compactQuery = normalizeCompactText(query);
-  const matchesExactSku =
-    compactQuery.length > 0 && compactQuery === normalizeCompactText(product.sku);
+  const compactQuery = normalizeCompactText(normalizedQuery);
+  const compactSku = normalizeCompactText(product.sku);
+  const queryHasHan = hanCharacters.test(normalizedQuery);
+  // A compact SKU within a mixed query identifies the SKU without dropping the other terms.
+  const matchesExactSku = !queryHasHan && compactQuery.length > 0 && compactQuery === compactSku;
+  const matchesTerm = (term: string) =>
+    searchableText.includes(term) || (queryHasHan && term === compactSku);
 
-  if (
-    !matchesExactSku &&
-    !termGroups.every((terms) => terms.some((term) => searchableText.includes(term)))
-  ) {
+  if (!matchesExactSku && !termGroups.every((terms) => terms.some(matchesTerm))) {
     return null;
   }
 
@@ -184,18 +209,21 @@ export function getProductCatalogPage({
   const query = rawQuery.trim().replace(/\s+/g, " ").slice(0, 100);
   const requestedCategorySlug = getFirstValue(searchParams.category) ?? "";
   const categorySlug = categoryMap.has(requestedCategorySlug) ? requestedCategorySlug : "";
-  const termGroups = getSearchTermGroups(query);
+  const normalizedQuery = normalizeSearchText(query.normalize("NFKC"));
+  const termGroups = getSearchTermGroups(normalizedQuery);
+  const hasUnsupportedQuery = query.length > 0 && normalizedQuery.length === 0;
 
   const matchingProducts = products
     .filter((product) => !categorySlug || product.categorySlug === categorySlug)
     .map((product) => {
       const category = categoryMap.get(product.categorySlug);
 
-      if (!category) {
+      if (!category || hasUnsupportedQuery) {
         return null;
       }
 
-      const score = termGroups.length > 0 ? scoreProduct(product, category, query, termGroups) : 0;
+      const score =
+        termGroups.length > 0 ? scoreProduct(product, category, normalizedQuery, termGroups) : 0;
 
       if (score === null) {
         return null;

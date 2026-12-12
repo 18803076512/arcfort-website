@@ -63,7 +63,7 @@ export function ProductCard({ product, category, variant = "catalog" }: ProductC
           <div
             className={`flex min-w-0 text-xs ${denseMobile ? "flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3" : "items-center justify-between gap-3"}`}
           >
-            <dt className="shrink-0 font-semibold text-slate-500">SKU</dt>
+            <dt className="shrink-0 font-semibold text-slate-600">SKU</dt>
             <dd
               className={`break-words font-bold leading-5 text-arc-midnight${variant === "catalogCompact" ? " font-mono text-sm sm:leading-5" : ""}`}
             >

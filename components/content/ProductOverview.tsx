@@ -169,11 +169,11 @@ export function ProductOverview({
 
             <dl className="mt-7 border-l-2 border-arc-midnight bg-arc-frost px-5 py-4 text-sm">
               <div className="grid gap-1 sm:grid-cols-[9rem_1fr] sm:gap-5">
-                <dt className="font-semibold text-slate-500">Technical data</dt>
+                <dt className="font-semibold text-slate-600">Technical data</dt>
                 <dd className="font-bold text-arc-midnight">{technicalDataStatus}</dd>
               </div>
               <div className="mt-3 grid gap-1 sm:grid-cols-[9rem_1fr] sm:gap-5">
-                <dt className="font-semibold text-slate-500">Compatibility</dt>
+                <dt className="font-semibold text-slate-600">Compatibility</dt>
                 <dd className="font-bold text-arc-midnight">{compatibilityStatus}</dd>
               </div>
             </dl>

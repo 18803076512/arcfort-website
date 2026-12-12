@@ -65,8 +65,8 @@ export function ProductFinderForm({
           type="search"
           defaultValue={query}
           maxLength={100}
-          placeholder="Plasma nozzle, TIG gun parts or AF-MIG-CT-0005"
-          className="mt-1 block min-h-12 w-full border-slate-300 bg-arc-frost text-base text-arc-midnight placeholder:text-slate-400 focus:border-arc-blue focus:ring-arc-blue"
+          placeholder="导电嘴, AF-MIG-CT-0005"
+          className="mt-1 block min-h-12 w-full border-slate-300 bg-arc-frost text-base text-arc-midnight placeholder:text-slate-600 focus:border-arc-blue focus:ring-arc-blue"
         />
       </div>
       <div className="sm:col-span-2">

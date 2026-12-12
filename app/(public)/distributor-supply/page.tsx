@@ -256,6 +256,7 @@ export default function DistributorSupplyPage() {
         <Image
           src="/images/site/arcfort-oem-consumables-workbench.png"
           alt="Representative welding product references for distributor sourcing"
+          aria-describedby="distributor-hero-image-note"
           fill
           priority
           sizes="100vw"
@@ -263,21 +264,24 @@ export default function DistributorSupplyPage() {
           quality={90}
         />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(11,31,51,0.98)_0%,rgba(11,31,51,0.92)_48%,rgba(11,31,51,0.55)_100%)]" />
-        <Container className="flex min-h-[650px] flex-col justify-center py-14 sm:py-16 lg:py-20">
+        <Container className="flex flex-col justify-center py-8 sm:min-h-[650px] sm:py-16 lg:py-20">
           <Breadcrumbs
             items={[{ label: "Home", href: "/" }, { label: "Distributor Supply" }]}
             inverse
           />
-          <div className="mt-10 max-w-4xl">
+          <div className="mt-6 max-w-4xl sm:mt-10">
             <p className="section-eyebrow !text-slate-300">Distributor & Importer Supply</p>
             <h1 className="mt-5 max-w-4xl font-display text-4xl font-black leading-[1.06] text-white sm:text-5xl lg:text-6xl">
               Build a welding product range for resale and repeat purchasing.
             </h1>
-            <p className="body-large mt-6 max-w-3xl text-slate-200">
+            <p className="body-large mt-4 max-w-3xl text-slate-200 sm:mt-6">
               Prepare mixed MIG/MAG, TIG, plasma cutting, welding consumable, machine and accessory
               inquiries with traceable item references, quantities and packing requirements.
             </p>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+            <div
+              data-hide-sticky-contact-when-visible
+              className="mt-6 flex flex-col gap-3 sm:mt-9 sm:flex-row"
+            >
               <ButtonLink href="#distributor-rfq-builder">Start a Sourcing Brief</ButtonLink>
               <a
                 href="/downloads/arcfort-distributor-sourcing-guide.pdf"
@@ -288,13 +292,14 @@ export default function DistributorSupplyPage() {
               </a>
             </div>
           </div>
+          <p
+            id="distributor-hero-image-note"
+            data-nosnippet
+            className="mt-6 max-w-xs bg-arc-midnight/85 px-3 py-2 text-xs font-semibold text-slate-200 sm:self-end sm:text-right"
+          >
+            Representative product sourcing visual; exact products require line-item review
+          </p>
         </Container>
-        <p
-          data-nosnippet
-          className="absolute bottom-4 right-4 max-w-xs bg-arc-midnight/85 px-3 py-2 text-right text-xs font-semibold text-slate-200 sm:bottom-6 sm:right-6"
-        >
-          Representative product sourcing visual; exact products require line-item review
-        </p>
       </section>
 
       <PageSectionNav ariaLabel="Distributor supply page sections" items={sectionLinks} />

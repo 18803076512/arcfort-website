@@ -28,7 +28,7 @@ export function DownloadCard({
           {title}
         </h3>
         <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600">{description}</p>
-        <p className="mt-3 text-xs font-semibold leading-5 text-slate-500">{note}</p>
+        <p className="mt-3 text-xs font-semibold leading-5 text-slate-600">{note}</p>
       </div>
       <a
         href={href}
