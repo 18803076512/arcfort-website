@@ -4,6 +4,29 @@ This append-only log records substantial Codex work so future sessions can under
 why it changed and which risks remain. Add the newest entry at the top, below this introduction. Do
 not include secrets, buyer PII, private prospect data or unconfirmed claims.
 
+## 2026-12-12 - Make Contact Tip Catalog References Easier To Compare
+
+- **Task:** Let buyers identify a catalog entry before looking at its family photo, compare the
+  three existing M6 contact tips and reach the correct product inquiry on a phone.
+- **Files Changed:** ProductCard, ProductOverview, ProductDetailTemplate, the shared ProductName
+  component, the product presentation adapter, RFQ browser regressions and this log.
+- **Visual Changes:** Cards lead with a single title and SKU, with full material qualifications
+  when displayed and an always-visible list action. The three contact tip pages link to one
+  another, show the quote action early and retain their separate fit checks. Product section
+  links wrap on small screens and anchor offsets allow for both sticky bars.
+- **Data Changed:** None. The display uses existing public titles and references only. CT0006
+  remains outside the 15AK review. There are no new technical, compatibility or image approvals.
+- **SEO Impact:** Added direct navigation among three existing canonical URLs. Publication,
+  metadata, structured data, search indexing rules and image eligibility remain unchanged.
+- **Validation:** Check the responsive cards, captions, keyboard navigation, section targets,
+  contact tip switching and inquiry drafts alongside the production build and release checks.
+- **Known Issues:** The three products still share family imagery. No new email delivery or
+  analytics measurement is inferred from navigation tests.
+- **Reusable Knowledge Added:** A catalog title can distinguish similar entries before photography
+  is available. Keep reference navigation independent of the fit checklist and RFQ evidence.
+- **Next Recommended Action:** Review the five CT0004 originals and their website-use basis when
+  provided, then assess CT0005 and CT0006 independently.
+
 ## 2026-12-11 - Fix The First Public Website Audit Findings
 
 - **Task:** Correct Chinese catalog queries, improve mobile contact and distributor actions, and
