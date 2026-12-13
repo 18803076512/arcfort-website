@@ -4,6 +4,29 @@ This append-only log records substantial Codex work so future sessions can under
 why it changed and which risks remain. Add the newest entry at the top, below this introduction. Do
 not include secrets, buyer PII, private prospect data or unconfirmed claims.
 
+## 2026-12-13 - Make Distributor And OEM Briefs Easier To Start
+
+- **Task** — Bring the first requested input into view after the buyer chooses a guided
+  purchasing brief or a direct inquiry on a phone.
+- **Files changed** — Distributor and OEM pages and their two brief components, PageSectionNav,
+  site dates, sitemap, SEO audit, RFQ browser checks and this log.
+- **Visual changes** — Remove the repeated distributor introduction, shorten the OEM hero and
+  give both builders a compact readiness display with brighter text. Keep five section links
+  available on small screens and preserve their descriptive names for assistive technology.
+- **Data changed** — Retain product references, review conditions, files, commercial terms,
+  inquiry inputs, readiness logic and the separate handoff to the RFQ form.
+- **SEO impact** — Preserve page titles, canonical paths and existing anchors. Update the two
+  page dates in schema and sitemap. Keep the unchanged distributor workbook on its own date.
+- **Validation** — Check hero actions, section navigation, first controls and direct inquiry
+  access at phone and desktop sizes. Exercise delayed and disabled scripts, draft handoff,
+  SEO parity, performance, code quality and release checks.
+- **Known issues** — A visible form does not establish completed email delivery. Measurements
+  use browser emulation. File and product approvals continue through the existing processes.
+- **Reusable knowledge added** — Check the first editable control after each jump. A visible
+  section heading alone can conceal the amount of scrolling needed to begin.
+- **Next recommended action** — Verify these paths on physical buyer devices and compare
+  completed, qualified inquiries once consent-aware measurement is available.
+
 ## 2026-12-13 - Shorten Category And Download Access
 
 - **Task** — Take buyers straight to the six home categories and put common files first.

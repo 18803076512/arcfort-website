@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/content/Breadcrumbs";
 import { BuyerPathList } from "@/components/content/BuyerPathList";
 import { FaqSection } from "@/components/content/FaqSection";
-import { PageSectionNav } from "@/components/content/PageSectionNav";
+import { briefSectionOffset as sectionOffset, PageSectionNav } from "@/components/content/PageSectionNav";
 import { ProcessSteps } from "@/components/content/ProcessSteps";
 import { RfqCta } from "@/components/content/RfqCta";
 import { StructuredData } from "@/components/content/StructuredData";
@@ -128,10 +128,10 @@ const faq = [
 ] as const;
 
 const sectionLinks = [
-  { href: "#oem-scope", label: "OEM Scope" },
-  { href: "#oem-process", label: "Approval Process" },
-  { href: "#oem-rfq-builder", label: "RFQ Builder" },
-  { href: "#oem-project-files", label: "Project Files" },
+  { href: "#oem-scope", label: "OEM Scope", shortLabel: "Scope" },
+  { href: "#oem-process", label: "Approval Process", shortLabel: "Process" },
+  { href: "#oem-rfq-builder", label: "OEM Brief", shortLabel: "Brief" },
+  { href: "#oem-project-files", label: "Project Files", shortLabel: "Files" },
   { href: "#oem-faq", label: "FAQ" },
 ] as const;
 
@@ -170,28 +170,25 @@ export default function OemServicePage() {
         ]}
       />
 
-      <div className="border-b border-arc-line bg-white py-4">
-        <Container>
-          <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "OEM / ODM" }]} />
-        </Container>
-      </div>
-
       <section className="bg-arc-midnight text-white">
-        <Container className="grid min-h-[620px] gap-10 py-14 sm:py-16 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:py-20">
+        <Container className="pt-3 sm:pt-5">
+          <Breadcrumbs inverse items={[{ label: "Home", href: "/" }, { label: "OEM / ODM" }]} />
+        </Container>
+        <Container className="grid gap-6 pb-6 pt-4 sm:gap-10 sm:pb-12 sm:pt-8 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:pb-16">
           <div>
-            <p className="section-eyebrow !text-slate-300">OEM / ODM Welding Products</p>
-            <h1 className="mt-5 max-w-3xl font-display text-4xl font-black leading-[1.06] text-white sm:text-5xl lg:text-6xl">
-              Build a welding product range around an approved reference.
+            <p className="section-eyebrow !text-slate-300">OEM / ODM services</p>
+            <h1 className="mt-3 max-w-3xl text-balance font-display text-3xl font-extrabold leading-[1.08] text-white min-[375px]:text-4xl sm:text-5xl lg:text-6xl">
+              Private-label welding products
             </h1>
-            <p className="body-large mt-6 max-w-2xl text-slate-200">
-              ArcFort Weld supports product customization, logo application, private-label packing
-              and carton development for distributors, importers and OEM buyers.
+            <p className="mt-4 max-w-2xl text-base leading-6 text-slate-200 sm:text-lg sm:leading-7">
+              Start with a sample or drawing. Tell us which model changes, logo placement and
+              carton design you need.
             </p>
-            <p className="mt-5 max-w-2xl text-sm leading-7 text-slate-300">
-              Feasibility, MOQ and timing depend on the product, evidence, artwork, quantity and
-              packing scope reviewed for the project.
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">
+              We review the product reference, artwork, quantity and packaging before confirming
+              feasibility, MOQ and lead time.
             </p>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+            <div data-hide-sticky-contact-when-visible className="mt-5 flex flex-col gap-3 sm:flex-row lg:mt-8">
               <ButtonLink href="#oem-rfq-builder">Build an OEM Brief</ButtonLink>
               <a href={oemProjectBriefHref} download className="button-base button-on-dark">
                 Download Project Brief
@@ -221,9 +218,9 @@ export default function OemServicePage() {
         </Container>
       </section>
 
-      <PageSectionNav ariaLabel="OEM service page sections" items={sectionLinks} />
+      <PageSectionNav ariaLabel="OEM service page sections" items={sectionLinks} compact />
 
-      <Section id="oem-scope" labelledBy="oem-scope-title" className="scroll-mt-32 bg-white">
+      <Section id="oem-scope" labelledBy="oem-scope-title" className={`${sectionOffset} bg-white`}>
         <Container>
           <div className="grid gap-10 lg:grid-cols-[0.68fr_1.32fr]">
             <SectionHeading
@@ -267,7 +264,7 @@ export default function OemServicePage() {
       <Section
         id="oem-process"
         labelledBy="oem-process-title"
-        className="scroll-mt-32 border-y border-arc-line bg-arc-frost"
+        className={`${sectionOffset} border-y border-arc-line bg-arc-frost`}
       >
         <Container className="grid gap-10 lg:grid-cols-[0.68fr_1.32fr]">
           <SectionHeading
@@ -280,7 +277,11 @@ export default function OemServicePage() {
         </Container>
       </Section>
 
-      <Section id="oem-rfq-builder" className="scroll-mt-32 bg-white">
+      <Section
+        id="oem-rfq-builder"
+        labelledBy="oem-brief-title"
+        className={`${sectionOffset} bg-white !pt-4 sm:!pt-8 lg:!pt-12`}
+      >
         <Container>
           <OemRfqBuilder />
         </Container>
@@ -289,7 +290,7 @@ export default function OemServicePage() {
       <Section
         id="oem-project-files"
         labelledBy="oem-project-files-title"
-        className="scroll-mt-32 border-y border-arc-line bg-arc-frost"
+        className={`${sectionOffset} border-y border-arc-line bg-arc-frost`}
       >
         <Container>
           <div className="grid overflow-hidden border border-arc-line lg:grid-cols-[1.18fr_0.82fr]">
@@ -337,7 +338,7 @@ export default function OemServicePage() {
         </Container>
       </Section>
 
-      <Section id="oem-faq" className="scroll-mt-32 bg-white">
+      <Section id="oem-faq" className={`${sectionOffset} bg-white`}>
         <Container className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
           <FaqSection items={[...faq]} title="OEM / ODM FAQ" />
           <RfqCta

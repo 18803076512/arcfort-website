@@ -4,7 +4,7 @@ import { RfqForm } from "@/app/(public)/rfq/RfqForm";
 import { Breadcrumbs } from "@/components/content/Breadcrumbs";
 import { BuyerPathList } from "@/components/content/BuyerPathList";
 import { FaqSection } from "@/components/content/FaqSection";
-import { PageSectionNav } from "@/components/content/PageSectionNav";
+import { briefSectionOffset as sectionOffset, PageSectionNav } from "@/components/content/PageSectionNav";
 import { ProcessSteps } from "@/components/content/ProcessSteps";
 import { RfqCta } from "@/components/content/RfqCta";
 import { StructuredData } from "@/components/content/StructuredData";
@@ -168,10 +168,10 @@ const faq = [
 ] as const;
 
 const sectionLinks = [
-  { href: "#product-families", label: "Product Range" },
-  { href: "#distributor-rfq-builder", label: "Sourcing Brief" },
-  { href: "#distributor-rfq", label: "Direct Inquiry" },
-  { href: "#program-support", label: "Program Support" },
+  { href: "#product-families", label: "Product Range", shortLabel: "Range" },
+  { href: "#distributor-rfq-builder", label: "Sourcing Brief", shortLabel: "Brief" },
+  { href: "#distributor-rfq", label: "Direct Inquiry", shortLabel: "Inquiry" },
+  { href: "#program-support", label: "Program Support", shortLabel: "Support" },
   { href: "#distributor-faq", label: "FAQ" },
 ] as const;
 
@@ -302,12 +302,12 @@ export default function DistributorSupplyPage() {
         </Container>
       </section>
 
-      <PageSectionNav ariaLabel="Distributor supply page sections" items={sectionLinks} />
+      <PageSectionNav ariaLabel="Distributor supply page sections" items={sectionLinks} compact />
 
       <Section
         id="product-families"
         labelledBy="product-families-title"
-        className="scroll-mt-32 bg-white"
+        className={`${sectionOffset} bg-white`}
       >
         <Container>
           <div className="grid gap-10 lg:grid-cols-[0.68fr_1.32fr]">
@@ -354,16 +354,9 @@ export default function DistributorSupplyPage() {
       <Section
         id="distributor-rfq-builder"
         labelledBy="sourcing-brief-title"
-        className="scroll-mt-32 border-y border-arc-line bg-arc-frost"
+        className={`${sectionOffset} border-y border-arc-line bg-arc-frost !pt-4 sm:!pt-8 lg:!pt-12`}
       >
         <Container>
-          <SectionHeading
-            id="sourcing-brief-title"
-            eyebrow="Sourcing Brief"
-            title="Organize the commercial scope before sending line items."
-            description="Use the guided brief for a fast inquiry, or use the distributor workbook when the product list contains many SKUs and reference files."
-            className="mb-9 max-w-4xl"
-          />
           <DistributorRfqBuilder />
         </Container>
       </Section>
@@ -371,32 +364,36 @@ export default function DistributorSupplyPage() {
       <Section
         id="distributor-rfq"
         labelledBy="distributor-rfq-title"
-        className="scroll-mt-32 bg-white"
+        className={`${sectionOffset} bg-white !pt-4 sm:!pt-8 lg:!pt-12`}
       >
-        <Container className="grid gap-10 lg:grid-cols-[0.68fr_1.32fr] lg:items-start">
+        <Container className="grid gap-4 lg:grid-cols-[0.68fr_1.32fr] lg:items-start lg:gap-10">
           <div className="lg:sticky lg:top-36">
-            <SectionHeading
+            <h2
               id="distributor-rfq-title"
-              eyebrow="Direct Inquiry"
-              title="Send one product group or a mixed sourcing list."
-              description="Attach drawings, product lists or clear current-part photos when dimensions or compatibility require review."
-            />
-            <div className="mt-7 border-t border-arc-line pt-5 text-sm leading-7 text-slate-600">
+              className="font-display text-2xl font-bold leading-tight text-arc-midnight sm:text-3xl lg:text-4xl"
+            >
+              Direct inquiry
+            </h2>
+            <p className="mt-2 max-w-xl text-sm leading-5 text-slate-700 sm:text-base sm:leading-6">
+              Send one product or a mixed list. Attach drawings or part photos to check dimensions
+              and fit.
+            </p>
+            <div className="mt-2 flex flex-wrap gap-x-6 text-sm text-arc-blue lg:mt-5 lg:flex-col lg:items-start lg:border-t lg:border-arc-line lg:pt-3">
               <a
                 href={distributorEmailHref}
-                className="block break-words font-bold text-arc-blue hover:text-arc-midnight"
+                className="inline-flex min-h-11 items-center font-bold hover:underline"
               >
                 {siteConfig.email}
               </a>
               <a
                 href={distributorWhatsAppHref}
-                className="mt-1 block font-bold text-arc-blue hover:text-arc-midnight"
+                className="inline-flex min-h-11 items-center font-bold hover:underline"
               >
                 WhatsApp {siteConfig.whatsapp}
               </a>
             </div>
           </div>
-          <div id="distributor-rfq-form" className="scroll-mt-32">
+          <div id="distributor-rfq-form" className="scroll-mt-36">
             <RfqForm
               initialProduct="Distributor mixed welding and cutting product inquiry"
               formPlacement="distributor_landing"
@@ -408,7 +405,7 @@ export default function DistributorSupplyPage() {
       <Section
         id="program-support"
         labelledBy="program-support-title"
-        className="scroll-mt-32 border-y border-arc-line bg-arc-frost"
+        className={`${sectionOffset} border-y border-arc-line bg-arc-frost`}
       >
         <Container>
           <div className="grid gap-10 lg:grid-cols-[0.68fr_1.32fr]">
@@ -497,7 +494,7 @@ export default function DistributorSupplyPage() {
         </Container>
       </Section>
 
-      <Section id="distributor-faq" className="scroll-mt-32 bg-white">
+      <Section id="distributor-faq" className={`${sectionOffset} bg-white`}>
         <Container className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
           <FaqSection items={[...faq]} title="Distributor Supply FAQ" />
           <RfqCta

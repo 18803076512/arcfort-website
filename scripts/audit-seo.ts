@@ -144,6 +144,8 @@ for (const [label, value] of [
   ["contentLastModified", siteConfig.contentLastModified],
   ["homeLastModified", siteConfig.homeLastModified],
   ["downloadsLastModified", siteConfig.downloadsLastModified],
+  ["oemLastModified", siteConfig.oemLastModified],
+  ["distributorWorkbookLastModified", siteConfig.distributorWorkbookLastModified],
   ["aboutLastModified", siteConfig.aboutLastModified],
   ["distributorLandingLastModified", siteConfig.distributorLandingLastModified],
   ["contactLastModified", siteConfig.contactLastModified],

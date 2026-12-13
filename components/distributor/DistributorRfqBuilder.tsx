@@ -96,27 +96,33 @@ export function DistributorRfqBuilder() {
       data-hide-sticky-contact-when-visible
       className="border border-slate-200 bg-white shadow-industrial"
     >
-      <div className="grid gap-5 border-b border-slate-200 bg-arc-midnight p-5 text-white sm:p-6 lg:grid-cols-[1fr_auto] lg:items-end">
+      <div className="grid gap-3 border-b border-slate-200 bg-arc-midnight p-4 text-white sm:gap-5 sm:p-6 lg:grid-cols-[1fr_auto] lg:items-center">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-arc-signal">
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-sky-200">
             Distributor RFQ Builder
           </p>
-          <h2 className="mt-3 font-display text-3xl font-black leading-tight">
-            Prepare a mixed-product sourcing brief.
+          <h2
+            id="sourcing-brief-title"
+            className="mt-2 font-display text-2xl font-bold leading-tight sm:text-3xl"
+          >
+            Mixed-product sourcing brief
           </h2>
-          <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-300">
-            Organize a trial order, repeat purchasing program or private-label range before entering
-            contact details and uploading the full SKU list.
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-200">
+            Plan a trial order, repeat purchase or private-label range. Add contact details and
+            attach your SKU workbook in the RFQ.
           </p>
         </div>
-        <div aria-live="polite" className="min-w-52 border-l-4 border-arc-signal bg-white/10 p-4">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-300">
+        <div
+          aria-live="polite"
+          className="border-l-4 border-arc-signal bg-white/10 px-3 py-2 sm:px-4 sm:py-3 lg:max-w-xs"
+        >
+          <p className="flex flex-wrap items-center justify-between gap-x-3 text-xs font-bold uppercase tracking-[0.12em] text-slate-200">
             Brief readiness
+            <span className="font-display text-lg font-bold tracking-normal text-white">
+              {readiness.completeCount}/{readiness.totalCount}
+            </span>
           </p>
-          <p className="mt-2 font-display text-3xl font-black text-white">
-            {readiness.completeCount}/{readiness.totalCount}
-          </p>
-          <p className="mt-1 max-w-64 text-xs leading-5 text-slate-300">
+          <p className="mt-1 text-xs leading-5 text-slate-200">
             {readiness.isComplete
               ? "Core purchasing inputs are organized. Product details still require review."
               : `Add ${readiness.missingKeys.map((key) => readinessLabels[key]).join(", ")}.`}
@@ -205,7 +211,7 @@ export function DistributorRfqBuilder() {
               value={trialQuantity}
               onChange={(event) => setTrialQuantity(event.target.value)}
               placeholder="Example: mixed trial order; line quantities in attached workbook"
-              className="mt-3 block min-h-12 w-full border-slate-300 bg-white text-sm text-arc-midnight placeholder:text-slate-400 focus:border-arc-blue focus:ring-arc-blue"
+              className="mt-3 block min-h-12 w-full border-slate-300 bg-white text-sm text-arc-midnight placeholder:text-slate-600 focus:border-arc-blue focus:ring-arc-blue"
             />
           </label>
 
@@ -220,7 +226,7 @@ export function DistributorRfqBuilder() {
               value={repeatPlan}
               onChange={(event) => setRepeatPlan(event.target.value)}
               placeholder="Example: quarterly restocking after sample approval"
-              className="mt-3 block min-h-12 w-full border-slate-300 bg-white text-sm text-arc-midnight placeholder:text-slate-400 focus:border-arc-blue focus:ring-arc-blue"
+              className="mt-3 block min-h-12 w-full border-slate-300 bg-white text-sm text-arc-midnight placeholder:text-slate-600 focus:border-arc-blue focus:ring-arc-blue"
             />
           </label>
 
@@ -235,7 +241,7 @@ export function DistributorRfqBuilder() {
               value={destination}
               onChange={(event) => setDestination(event.target.value)}
               placeholder="Destination country or regional market"
-              className="mt-3 block min-h-12 w-full border-slate-300 bg-white text-sm text-arc-midnight placeholder:text-slate-400 focus:border-arc-blue focus:ring-arc-blue"
+              className="mt-3 block min-h-12 w-full border-slate-300 bg-white text-sm text-arc-midnight placeholder:text-slate-600 focus:border-arc-blue focus:ring-arc-blue"
             />
           </label>
 
@@ -293,7 +299,7 @@ export function DistributorRfqBuilder() {
               value={currentReferences}
               onChange={(event) => setCurrentReferences(event.target.value)}
               placeholder="Add current supplier references, torch or machine models, target items, or note that details are in an attached list"
-              className="mt-3 block w-full border-slate-300 bg-white text-sm text-arc-midnight placeholder:text-slate-400 focus:border-arc-blue focus:ring-arc-blue"
+              className="mt-3 block w-full border-slate-300 bg-white text-sm text-arc-midnight placeholder:text-slate-600 focus:border-arc-blue focus:ring-arc-blue"
             />
           </label>
         </div>
