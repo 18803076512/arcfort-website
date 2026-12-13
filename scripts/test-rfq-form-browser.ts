@@ -637,6 +637,58 @@ async function verifyRfqListHydrationGuard(browser: Browser) {
   }
 }
 
+async function verifyMobileBriefAccess(browser: Browser) {
+  const pages = [
+    { path: "/distributor-supply", anchor: "#distributor-rfq-builder", first: "#distributor-buyer-profile" },
+    { path: "/oem-service", anchor: "#oem-rfq-builder", first: '#oem-rfq-builder input[type="checkbox"]' },
+  ];
+  for (const viewport of [{ width: 320, height: 700 }, { width: 390, height: 844 }]) {
+    const context = await browser.newContext({ viewport, serviceWorkers: "block", reducedMotion: "reduce" });
+    try {
+      await context.route("**/*", (route) => {
+        const request = route.request();
+        return request.method() === "GET" && new URL(request.url()).origin === origin
+          ? route.continue()
+          : route.abort();
+      });
+      const page = await context.newPage();
+      const waitUntilClear = (selector: string) =>
+        page.waitForFunction((target) => {
+          const node = document.querySelector(target);
+          if (!node) return false;
+          const box = node.getBoundingClientRect();
+          return [box.top + 2, box.bottom - 2].every((y) =>
+            node.contains(document.elementFromPoint(box.left + box.width / 2, y)),
+          );
+        }, selector);
+      for (const { path, anchor, first } of pages) {
+        await page.goto(origin + path);
+        await page.locator(first).first().and(page.locator(":enabled")).waitFor();
+        const hero = `main section a[href="${anchor}"]`;
+        await waitUntilClear(hero);
+        await page.locator(hero).first().click();
+        await page.waitForURL(origin + path + anchor);
+        await waitUntilClear(first);
+        const links = page.locator('nav[aria-label$="page sections"] a');
+        assert.equal(await links.count(), 5);
+        assert.ok(await links.evaluateAll((items) => items.every((item) => {
+          const box = item.getBoundingClientRect();
+          return box.left >= 0 && box.right <= innerWidth && box.height >= 44;
+        })));
+        if (path === "/distributor-supply") {
+          await page.locator('nav a[href="#distributor-rfq"]').click();
+          await page.waitForURL(origin + path + "#distributor-rfq");
+          await waitUntilClear("#distributor-rfq #name");
+        }
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        console.log(`Mobile brief access: ${path} at ${viewport.width}px passed.`);
+      }
+    } finally {
+      await context.close();
+    }
+  }
+}
+
 async function verifyBuilderHydrationGuard(browser: Browser) {
   const cases = [
     { path: "/distributor-supply", selector: "#distributor-trial-quantity" },
@@ -1252,6 +1304,7 @@ try {
   await verifyProductIdentificationDrafts(browser);
   await verifyPreHydrationGuard(browser);
   await verifyRfqListHydrationGuard(browser);
+  await verifyMobileBriefAccess(browser);
   await verifyBuilderHydrationGuard(browser);
   await verifyAttachmentErrorDescription(browser);
   await verifyPendingSubmissionIntegrity(browser);

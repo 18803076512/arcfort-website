@@ -106,27 +106,27 @@ export function OemRfqBuilder() {
       onChange={trackStart}
       className="border border-slate-200 bg-white shadow-industrial"
     >
-      <div className="grid gap-5 border-b border-slate-200 bg-arc-midnight p-5 text-white sm:p-6 lg:grid-cols-[1fr_auto] lg:items-end">
+      <div className="grid gap-3 border-b border-slate-200 bg-arc-midnight p-4 text-white sm:gap-5 sm:p-6 lg:grid-cols-[1fr_auto] lg:items-center">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-arc-signal">
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-sky-200">
             OEM RFQ Builder
           </p>
-          <h2 className="mt-3 font-display text-3xl font-black leading-tight">
-            Organize your private-label project.
+          <h2 id="oem-brief-title" className="mt-2 font-display text-2xl font-bold leading-tight sm:text-3xl">
+            Build your OEM brief
           </h2>
-          <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-300">
-            Select only what is known now. Upload product lists, drawings, samples and artwork on
-            the RFQ form for technical and commercial review.
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-200">
+            Select what you know. Attach product lists, drawings, sample photos and artwork on
+            the RFQ form for review.
           </p>
         </div>
-        <div aria-live="polite" className="min-w-52 border-l-4 border-arc-signal bg-white/10 p-4">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-300">
-            RFQ preparation
+        <div aria-live="polite" className="border-l-4 border-arc-signal bg-white/10 px-3 py-2 sm:px-4 sm:py-3 lg:max-w-xs">
+          <p className="flex flex-wrap items-center justify-between gap-x-3 text-xs font-bold uppercase tracking-[0.12em] text-slate-200">
+            RFQ preparation{" "}
+            <span className="font-display text-lg font-bold tracking-normal text-white">
+              {readiness.completeCount}/{readiness.totalCount}
+            </span>
           </p>
-          <p className="mt-2 font-display text-3xl font-black text-white">
-            {readiness.completeCount}/{readiness.totalCount}
-          </p>
-          <p className="mt-1 text-xs leading-5 text-slate-300">
+          <p className="mt-1 text-xs leading-5 text-slate-200">
             {readiness.isComplete
               ? "Key buyer inputs are organized. Files still require review."
               : `Add ${readiness.missingKeys.map((key) => readinessLabels[key]).join(", ")}.`}
@@ -135,15 +135,15 @@ export function OemRfqBuilder() {
       </div>
 
       <RfqBuilderHydrationGuard>
-        <div className="grid gap-8 p-5 sm:p-6 lg:grid-cols-2">
+        <div className="grid gap-8 p-4 sm:p-6 lg:grid-cols-2">
           <fieldset>
             <legend className="text-xs font-bold uppercase tracking-[0.14em] text-arc-blue">
               1. Product scope
             </legend>
-            <p className="mt-2 text-xs leading-5 text-slate-600">
-              Select one family or build a mixed distributor range.
+            <p className="mt-2 text-sm leading-5 text-slate-600">
+              Select one or more product families.
             </p>
-            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
               {oemProductScopeOptions.map((option) => (
                 <label
                   key={option}
