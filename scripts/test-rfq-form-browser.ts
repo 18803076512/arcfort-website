@@ -49,6 +49,28 @@ const closed = new Promise<void>((resolve) => {
   server.once("close", finish);
 });
 
+async function verifyDownloadFocus(page: Page) {
+  // Following the actual tab order catches controls hidden behind either sticky bar.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const rows = page.locator("#catalogs :is(summary,a), #rfq-files :is(summary,a)");
+  const count = await rows.count();
+  await page.locator('a[href="#download-faq"]').focus();
+  for (const key of ["Tab", "Shift+Tab"]) {
+    for (let i = 0; i < (key === "Tab" ? count : count - 1); i++) {
+      await page.keyboard.press(key);
+      const current = rows.nth(key === "Tab" ? i : count - 2 - i);
+      assert.ok(
+        await current.evaluate((item) => {
+          const rect = item.getBoundingClientRect();
+          const center = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+          return document.activeElement === item && item.contains(center);
+        }),
+        `Download control obscured or skipped on ${key} at step ${i + 1}`,
+      );
+    }
+  }
+}
+
 async function verifyHomepagePartSearch(browser: Browser) {
   const sku = "AF-MIG-CT-0005";
   for (const width of [390, 1440]) {
@@ -66,6 +88,11 @@ async function verifyHomepagePartSearch(browser: Browser) {
       });
       const page = await context.newPage();
       await page.goto(origin);
+      if (width === 390) {
+        const firstCategory = page.locator("#product-systems article a").first();
+        await page.locator("[data-sticky-contact-bar]").waitFor({ state: "hidden" });
+        assert.ok(await firstCategory.evaluate((link) => link.getBoundingClientRect().bottom <= innerHeight));
+      }
       const search = page.getByRole("searchbox", { name: "Search by model, part name or SKU" });
       await search.fill(sku);
       await search.press("Tab");
@@ -94,9 +121,51 @@ async function verifyHomepagePartSearch(browser: Browser) {
         .getByRole("link", { name: "Browse Categories", exact: true })
         .first()
         .click();
-      await page.locator('#product-categories a[href="/products/tig-torch-parts"]').click();
+      await page.waitForURL(`${origin}/#product-systems`);
+      await page.waitForFunction(() => {
+        const title = document.querySelector("#product-systems-title")?.getBoundingClientRect();
+        const header = document.querySelector("header")?.getBoundingClientRect();
+        return title && header && title.top >= header.bottom && title.bottom < innerHeight;
+      });
+      const categories = page.locator('#product-systems a[href^="/products/"]');
+      const paths = await categories.evaluateAll((links) =>
+        links.map((link) => link.getAttribute("href")),
+      );
+      assert.equal(paths.length, 6);
+      assert.equal(new Set(paths).size, 6);
+      await page.locator('#product-systems a[href="/products/tig-torch-parts"]').click();
       await page.waitForURL("**/products/tig-torch-parts");
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+
+      await page.goto(`${origin}/downloads`);
+      const files = page.locator("main a[download]");
+      const downloads = await files.evaluateAll((links) =>
+        links.map((link) => link.getAttribute("href")),
+      );
+      assert.equal(downloads.length, 9);
+      assert.equal(new Set(downloads).size, 9);
+      assert.equal(downloads[0], "/downloads/renqiu-ailesen-welding-catalog.pdf");
+      const worksheet = page.locator("#rfq-files a[download]").first();
+      assert.equal(await worksheet.getAttribute("href"), "/downloads/arcfort-rfq-template.csv");
+      assert.ok(await worksheet.evaluate((link) => {
+        const box = link.getBoundingClientRect();
+        return box.bottom <= innerHeight &&
+          link.contains(document.elementFromPoint(box.left + box.width / 2, box.bottom - 1));
+      }));
+      await verifyDownloadFocus(page);
+      await page.locator('a[href="#rfq-files"]').click();
+      await page.waitForURL(`${origin}/downloads#rfq-files`);
+      await page.waitForFunction(() => {
+        const top = document.querySelector('a[href="#rfq-files"]')
+          ?.closest("nav")?.getBoundingClientRect();
+        const title = document.querySelector("#rfq-files-title")?.getBoundingClientRect();
+        const form = document.querySelector("#rfq-files a[download]")?.getBoundingClientRect();
+        return top && title && form && title.top >= top.bottom && form.bottom < innerHeight;
+      });
+      const details = page.locator("#rfq-files details").first();
+      await details.locator("summary").press("Enter");
+      assert.ok(await details.locator("p").last().isVisible());
+      assert.equal(await page.locator('#document-requests a[href^="/rfq?product="]').count(), 4);
     } finally {
       await context.close();
     }

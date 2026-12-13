@@ -1,3 +1,4 @@
+import { statSync } from "node:fs";
 import { Breadcrumbs } from "@/components/content/Breadcrumbs";
 import { BuyerPathList } from "@/components/content/BuyerPathList";
 import { DownloadCard } from "@/components/content/DownloadCard";
@@ -11,6 +12,7 @@ import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { breadcrumbJsonLd, collectionPageJsonLd, faqJsonLd } from "@/lib/content/jsonld";
 import { buildMetadata } from "@/lib/content/seo";
+import { siteConfig } from "@/lib/content/site";
 
 const documentTypes = [
   {
@@ -35,7 +37,42 @@ const documentTypes = [
   },
 ] as const;
 
-const downloadFiles = [
+const catalogFiles = [
+  {
+    title: "Renqiu Ailesen Welding Catalog",
+    type: "PDF",
+    href: "/downloads/renqiu-ailesen-welding-catalog.pdf",
+    description:
+      "Review MIG/MAG, TIG, MMA, plasma cutting and welding accessory product references from the company catalog.",
+    note: "Final quotation details are confirmed by model, sample, drawing, quantity and destination.",
+  },
+  {
+    title: "ArcFort Weld Distributor Sourcing Guide",
+    type: "PDF",
+    href: "/downloads/arcfort-distributor-sourcing-guide.pdf",
+    description:
+      "Review ArcFort Weld product families, sourcing workflow, confirmed trade terms and distributor RFQ preparation.",
+    note: "Use the checklist to prepare references, quantities, drawings, packaging and destination details.",
+  },
+] as const;
+
+const rfqFiles = [
+  {
+    title: "RFQ Product List Worksheet",
+    type: "CSV",
+    href: "/downloads/arcfort-rfq-template.csv",
+    description:
+      "Organize product name, reference part, quantity, material, packaging and destination details.",
+    note: "Complete the worksheet and upload it through the RFQ form for structured review.",
+  },
+  {
+    title: "Public Product List",
+    type: "CSV",
+    href: "/downloads/arcfort-public-product-list.csv",
+    description:
+      "Download the current ArcFort Weld list with SKU, category, product URL and RFQ preparation notes.",
+    note: "Use this file to shortlist products before adding quantity, model and packaging details.",
+  },
   {
     title: "Distributor Mixed-Product RFQ Workbook",
     type: "XLSX",
@@ -76,44 +113,28 @@ const downloadFiles = [
       "Define product lines, buyer references, logo, labels, private packaging, evidence files and commercial requirements.",
     note: "Complete one row for each product or variant and attach the available drawing or product photo.",
   },
-  {
-    title: "ArcFort Weld Distributor Sourcing Guide",
-    type: "PDF",
-    href: "/downloads/arcfort-distributor-sourcing-guide.pdf",
-    description:
-      "Review ArcFort Weld product families, sourcing workflow, confirmed trade terms and distributor RFQ preparation.",
-    note: "Use the checklist to prepare references, quantities, drawings, packaging and destination details.",
-  },
-  {
-    title: "Renqiu Ailesen Welding Catalog",
-    type: "PDF",
-    href: "/downloads/renqiu-ailesen-welding-catalog.pdf",
-    description:
-      "Review MIG/MAG, TIG, MMA, plasma cutting and welding accessory product references from the company catalog.",
-    note: "Final quotation details are confirmed by model, sample, drawing, quantity and destination.",
-  },
-  {
-    title: "Public Product List",
-    type: "CSV",
-    href: "/downloads/arcfort-public-product-list.csv",
-    description:
-      "Download the current ArcFort Weld list with SKU, category, product URL and RFQ preparation notes.",
-    note: "Use this file to shortlist products before adding quantity, model and packaging details.",
-  },
-  {
-    title: "RFQ Product List Worksheet",
-    type: "CSV",
-    href: "/downloads/arcfort-rfq-template.csv",
-    description:
-      "Organize product name, reference part, quantity, material, packaging and destination details.",
-    note: "Complete the worksheet and upload it through the RFQ form for structured review.",
-  },
 ] as const;
+
+const fileGroups = [
+  { id: "catalogs", title: "Catalogs & guides", files: catalogFiles },
+  { id: "rfq-files", title: "RFQ files & product list", files: rfqFiles },
+] as const;
+
+function downloadSize(href: string) {
+  const { size } = statSync(`public${href}`);
+  if (size < 1000) return `${size} B`;
+  if (size < 1_000_000) return `${Math.round(size / 1000)} KB`;
+  return `${(size / 1_000_000).toFixed(1)} MB`;
+}
+
+// Anchor jumps and keyboard focus both need room for the sticky navigation and contact bar.
+const sectionOffset =
+  "scroll-mt-[calc(var(--header-height)+3.5rem)] [&_:is(a,summary)]:scroll-mt-36 [&_:is(a,summary)]:scroll-mb-[calc(5rem+env(safe-area-inset-bottom))] md:[&_:is(a,summary)]:scroll-mb-2";
 
 const sectionLinks = [
   { href: "#catalogs", label: "Catalogs" },
-  { href: "#rfq-files", label: "RFQ Workbooks" },
-  { href: "#document-requests", label: "Document Requests" },
+  { href: "#rfq-files", label: "RFQ files" },
+  { href: "#document-requests", label: "Requests" },
   { href: "#download-faq", label: "FAQ" },
 ] as const;
 
@@ -179,8 +200,6 @@ export const metadata = buildMetadata({
 });
 
 export default function DownloadsPage() {
-  const catalogFiles = downloadFiles.filter((file) => file.type === "PDF");
-  const rfqFiles = downloadFiles.filter((file) => file.type !== "PDF");
   const requestLinks = documentTypes.map((item) => ({
     href: `/rfq?product=${encodeURIComponent(
       `${item.title}\nRequested product category / model:\nDocument purpose:\nQuantity and destination:\nReference, drawing or sample available:`,
@@ -202,7 +221,8 @@ export default function DownloadsPage() {
             description:
               "Catalog, product list, RFQ worksheet and OEM project brief downloads for welding and cutting product sourcing.",
             path: "/downloads",
-            items: downloadFiles.map((file) => ({
+            dateModified: siteConfig.downloadsLastModified,
+            items: [...catalogFiles, ...rfqFiles].map((file) => ({
               name: file.title,
               path: file.href,
             })),
@@ -211,79 +231,49 @@ export default function DownloadsPage() {
         ]}
       />
 
-      <div className="bg-white py-5 sm:py-6">
-        <Container>
-          <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Downloads" }]} />
-        </Container>
-      </div>
-
       <section className="bg-arc-midnight text-white">
-        <Container className="grid gap-10 py-14 sm:py-16 lg:grid-cols-[1fr_0.72fr] lg:items-end lg:py-20">
-          <div>
-            <p className="section-eyebrow !text-slate-300">Technical Resource Center</p>
-            <h1 className="mt-4 max-w-4xl font-display text-4xl font-black leading-tight sm:text-5xl lg:text-6xl">
-              Catalogs and RFQ files for welding product sourcing.
+        <Container className="pb-5 pt-3 sm:pb-9 sm:pt-5 lg:pb-12">
+          <Breadcrumbs inverse items={[{ label: "Home", href: "/" }, { label: "Downloads" }]} />
+          <div className="mt-2 grid gap-2 sm:mt-3 sm:gap-6 lg:mt-6 lg:grid-cols-[1.35fr_1fr] lg:items-center lg:gap-12">
+            <h1 className="text-balance font-display text-3xl font-extrabold leading-tight sm:text-5xl lg:text-6xl">
+              Welding catalogs and RFQ files
             </h1>
-            <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-300">
-              Download product references and structured buyer workbooks for torch consumables,
-              plasma cutting parts, welding machines, distributor orders and OEM projects.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <ButtonLink href="#catalogs">Open Catalogs</ButtonLink>
-              <ButtonLink href="#rfq-files" variant="onDark">
-                Find RFQ Worksheet
-              </ButtonLink>
-            </div>
-          </div>
-          <div className="border-l-4 border-arc-signal pl-6">
-            <h2 className="font-display text-2xl font-black text-white">
-              Use documents as a sourcing reference.
-            </h2>
-            <p className="mt-3 text-sm leading-7 text-slate-300">
-              Exact dimensions, material, compatibility and compliance documents require a
-              product-specific reference, drawing, sample or approved specification before use.
+            <p className="text-sm leading-6 text-slate-200 sm:text-base lg:border-l-2 lg:border-sky-400 lg:pl-6">
+              Use these references to shortlist products. Confirm dimensions, materials, fit and
+              compliance against your model, drawing or sample.
             </p>
           </div>
         </Container>
       </section>
 
-      <PageSectionNav ariaLabel="Download center sections" items={sectionLinks} />
+      <PageSectionNav ariaLabel="Download center sections" items={sectionLinks} compact />
 
-      <Section id="catalogs" labelledBy="catalogs-title" className="bg-white">
-        <Container>
-          <SectionHeading
-            id="catalogs-title"
-            eyebrow="Catalogs & Reference Guides"
-            title="Start with the available product and sourcing references."
-            description="These public PDFs support initial range review. Use the RFQ workbooks below to identify the exact items needed."
-            className="max-w-4xl"
-          />
-          <div className="mt-8">
-            {catalogFiles.map((file) => (
-              <DownloadCard key={file.href} {...file} />
-            ))}
-          </div>
-        </Container>
-      </Section>
+      {fileGroups.map(({ id, title, files }) => (
+        <Section
+          key={id}
+          id={id}
+          labelledBy={`${id}-title`}
+          className={`${sectionOffset} !py-3 sm:!py-8 lg:!py-10 ${id === "catalogs" ? "bg-white" : "bg-arc-frost"}`}
+        >
+          <Container className="grid items-start gap-2 sm:gap-3 lg:grid-cols-[1fr_2fr] lg:gap-10">
+            <h2 id={`${id}-title`} className="font-display text-xl font-bold text-arc-midnight sm:text-3xl">
+              {title}
+            </h2>
+            <div>
+              {files.map((file) => (
+                <DownloadCard key={file.href} {...file} fileSize={downloadSize(file.href)} />
+              ))}
+              {id === "rfq-files" ? (
+                <ButtonLink href="/rfq" className="mt-5 w-full sm:w-auto">
+                  Upload a Completed File
+                </ButtonLink>
+              ) : null}
+            </div>
+          </Container>
+        </Section>
+      ))}
 
-      <Section id="rfq-files" labelledBy="rfq-files-title" className="bg-arc-frost">
-        <Container>
-          <SectionHeading
-            id="rfq-files-title"
-            eyebrow="RFQ Workbooks & Worksheets"
-            title="Prepare a cleaner line-item inquiry."
-            description="Choose the workbook closest to the purchasing task, complete only documented values and attach the supporting product evidence."
-            className="max-w-4xl"
-          />
-          <div className="mt-8">
-            {rfqFiles.map((file) => (
-              <DownloadCard key={file.href} {...file} />
-            ))}
-          </div>
-        </Container>
-      </Section>
-
-      <Section id="document-requests" labelledBy="document-requests-title" className="bg-white">
+      <Section id="document-requests" labelledBy="document-requests-title" className={`${sectionOffset} bg-white !pt-8 lg:!pt-12`}>
         <Container className="grid gap-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-16">
           <SectionHeading
             id="document-requests-title"
@@ -311,7 +301,7 @@ export default function DownloadsPage() {
         </Container>
       </Section>
 
-      <Section id="download-faq" className="bg-arc-frost">
+      <Section id="download-faq" className={`${sectionOffset} bg-arc-frost !pt-8 lg:!pt-12`}>
         <Container className="grid gap-8 lg:grid-cols-[1fr_0.9fr] lg:items-start">
           <div>
             <FaqSection items={[...faq]} title="Download Center FAQ" />

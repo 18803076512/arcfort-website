@@ -12,6 +12,8 @@ export const siteConfig = {
   description:
     "Renqiu Ailesen Welding Technology Co., Ltd. operates ArcFort Weld, supplying industrial welding and cutting products for global distributors, importers, OEM buyers and industrial users.",
   contentLastModified: "2026-08-25",
+  homeLastModified: "2026-12-13",
+  downloadsLastModified: "2026-12-13",
   oemLastModified: "2026-08-13",
   guidesLastModified: "2026-08-13",
   aboutLastModified: "2026-08-13",

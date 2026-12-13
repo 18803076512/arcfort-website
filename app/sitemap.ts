@@ -55,24 +55,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
   );
   const guideRoutes = getAllGuides();
   const seriesRoutes = getAllProductSeries();
+  const pageDates: Record<string, string> = {
+    "/": siteConfig.homeLastModified,
+    "/downloads": siteConfig.downloadsLastModified,
+    "/distributor-supply": siteConfig.distributorLandingLastModified,
+    "/oem-service": siteConfig.oemLastModified,
+    "/guides": siteConfig.guidesLastModified,
+    "/about": siteConfig.aboutLastModified,
+    "/quality-control": siteConfig.qualityLastModified,
+    "/contact": siteConfig.contactLastModified,
+  };
 
   return [
     ...staticRoutes.map((route) => ({
       url: absoluteUrl(route),
-      lastModified:
-        route === "/distributor-supply"
-          ? siteConfig.distributorLandingLastModified
-          : route === "/oem-service"
-            ? siteConfig.oemLastModified
-            : route === "/guides"
-              ? siteConfig.guidesLastModified
-              : route === "/about"
-                ? siteConfig.aboutLastModified
-                : route === "/quality-control"
-                  ? siteConfig.qualityLastModified
-                  : route === "/contact"
-                    ? siteConfig.contactLastModified
-                    : siteConfig.contentLastModified,
+      lastModified: pageDates[route] ?? siteConfig.contentLastModified,
     })),
     ...downloadableRoutes.map((route) => ({
       url: absoluteUrl(route.path),
