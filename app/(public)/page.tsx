@@ -62,7 +62,7 @@ export default function Home() {
             "Industrial welding and cutting product supplier for distributors, importers, OEM buyers, industrial users and repair workshops.",
           path: "/",
           image: siteConfig.defaultSeoImage,
-          dateModified: siteConfig.contentLastModified,
+          dateModified: siteConfig.homeLastModified,
         })}
       />
 
@@ -71,19 +71,24 @@ export default function Home() {
       <Section
         id="product-systems"
         labelledBy="product-systems-title"
-        className="bg-arc-frost !py-8 lg:!py-12"
+        className="scroll-mt-[var(--header-height)] bg-arc-frost !pb-8 !pt-3 sm:!pt-6 lg:!py-10 [&_a]:scroll-mt-24 [&_a]:scroll-mb-[calc(5rem+env(safe-area-inset-bottom))] md:[&_a]:scroll-mb-2"
       >
         <Container>
-          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
-            <SectionHeading
+          <div className="flex flex-wrap items-center justify-between gap-x-2">
+            <h2
               id="product-systems-title"
-              title="Welding & cutting product systems."
-            />
-            <ButtonLink href="/products" variant="secondary" className="w-fit">
-              View Product Center
-            </ButtonLink>
+              className="font-display text-lg font-bold leading-tight text-arc-midnight min-[360px]:text-xl min-[375px]:text-2xl sm:text-3xl lg:text-4xl"
+            >
+              Product categories
+            </h2>
+            <Link
+              href="/products"
+              className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-arc-blue hover:underline sm:gap-2 sm:text-base"
+            >
+              All products <span aria-hidden="true">&rarr;</span>
+            </Link>
           </div>
-          <div className="mt-5 grid gap-2.5 md:grid-cols-2 lg:gap-4">
+          <div className="mt-2 grid gap-2.5 sm:mt-5 md:grid-cols-2 lg:gap-4">
             {homepageProductSystems.map((system) => {
               const category = categoryMap.get(system.categorySlug);
 

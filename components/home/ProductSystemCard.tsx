@@ -25,14 +25,14 @@ export function ProductSystemCard({
       <article className="h-full">
         <Link
           href={href}
-          className="group grid h-full grid-cols-[5.5rem_minmax(0,1fr)_1.5rem] items-center gap-3 rounded-panel border border-arc-line bg-white p-3 transition-colors hover:border-arc-bright focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arc-blue sm:grid-cols-[7rem_minmax(0,1fr)_2rem] lg:grid-cols-[9.5rem_minmax(0,1fr)_2rem] lg:gap-5 lg:p-4"
+          className="group grid h-full grid-cols-[4rem_minmax(0,1fr)_1.5rem] items-center gap-2 rounded-panel border border-arc-line bg-white p-3 transition-colors hover:border-arc-bright focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arc-blue min-[360px]:grid-cols-[5.5rem_minmax(0,1fr)_1.5rem] min-[360px]:gap-3 sm:grid-cols-[7rem_minmax(0,1fr)_2rem] lg:grid-cols-[9.5rem_minmax(0,1fr)_2rem] lg:gap-5 lg:p-4"
         >
           <div className="relative aspect-square rounded-control bg-arc-frost">
             <Image
               src={image}
               alt={alt}
               fill
-              sizes="(min-width: 1024px) 152px, (min-width: 640px) 112px, 88px"
+              sizes="(min-width: 1024px) 152px, (min-width: 640px) 112px, (min-width: 360px) 88px, 64px"
               className="object-contain p-1.5 mix-blend-multiply"
             />
           </div>

@@ -4,6 +4,29 @@ This append-only log records substantial Codex work so future sessions can under
 why it changed and which risks remain. Add the newest entry at the top, below this introduction. Do
 not include secrets, buyer PII, private prospect data or unconfirmed claims.
 
+## 2026-12-13 - Shorten Category And Download Access
+
+- **Task** — Take buyers straight to the six home categories and put common files first.
+- **Files changed** — Home and Downloads pages, HomeHero, ProductSystemCard, DownloadCard,
+  PageSectionNav, site dates, sitemap, SEO audit, OEM and RFQ browser checks and this log.
+- **Visual changes** — The category link stays on the homepage. Smaller screens have more room
+  for the search example and product cards. Each download row shows a file type, build-time size
+  and one native download action. Expand Details for usage guidance and evidence notes.
+  Reserve scrolling space for keyboard focus around both sticky bars.
+- **Data changed** — The same two PDF references and seven working files remain available.
+  The general RFQ worksheet leads the working files. Product records, images, technical claims,
+  quote processing and document request prompts are unchanged.
+- **SEO impact** — Keep canonical routes and file dates. Scope the page dates to Home and
+  Downloads and match the collection schema to the visible file order.
+- **Validation** — Check the production build, search, section offsets, first-screen actions,
+  all nine file links, four document requests, keyboard controls, RFQ, hydration and SEO.
+- **Known issues** — Small phones may need to scroll to see a full category or use the RFQ
+  files link for the worksheet. Phone emulation cannot establish sales or delivery outcomes.
+- **Reusable knowledge added** — Prefer a local jump when a page already lists the same
+  categories. Count a download as visible only if the fixed contact bar clears its action.
+- **Next recommended action** — Apply the same first-screen and section-target checks to OEM
+  and distributor purchasing tasks. Continue the separate original-photo intake per SKU.
+
 ## 2026-12-12 - Make Contact Tip Catalog References Easier To Compare
 
 - **Task:** Let buyers identify a catalog entry before looking at its family photo, compare the
