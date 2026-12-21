@@ -143,6 +143,7 @@ function checkBuyerResourceLinks(
 for (const [label, value] of [
   ["contentLastModified", siteConfig.contentLastModified],
   ["homeLastModified", siteConfig.homeLastModified],
+  ["productCenterLastModified", siteConfig.productCenterLastModified],
   ["downloadsLastModified", siteConfig.downloadsLastModified],
   ["oemLastModified", siteConfig.oemLastModified],
   ["distributorWorkbookLastModified", siteConfig.distributorWorkbookLastModified],

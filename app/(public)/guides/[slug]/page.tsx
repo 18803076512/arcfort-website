@@ -13,6 +13,7 @@ import { PageSectionNav } from "@/components/content/PageSectionNav";
 import { ProcessSteps } from "@/components/content/ProcessSteps";
 import { ProductGrid } from "@/components/content/ProductGrid";
 import { RfqCta } from "@/components/content/RfqCta";
+import { SourcingBriefLinks } from "@/components/content/SourcingLinks";
 import { StructuredData } from "@/components/content/StructuredData";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Container } from "@/components/ui/Container";
@@ -305,6 +306,7 @@ export default async function GuideDetailPage({ params }: GuideRouteProps) {
               Use the article to identify the evidence needed for review. Confirm the exact supplied
               product separately through quotation, drawing, sample or approved reference.
             </p>
+            <SourcingBriefLinks guideSlug={guide.slug} />
           </div>
           <div className="grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-14">
             <GuideContents items={contentsItems} />

@@ -93,15 +93,44 @@ async function verifyHomepagePartSearch(browser: Browser) {
         await page.locator("[data-sticky-contact-bar]").waitFor({ state: "hidden" });
         assert.ok(await firstCategory.evaluate((link) => link.getBoundingClientRect().bottom <= innerHeight));
       }
+      const hero = page.locator('section[aria-labelledby="home-hero-title"]');
+      for (const path of ["/distributor-supply", "/oem-service"]) {
+        const entry = hero.locator(`a[href="${path}"]`);
+        assert.ok(await entry.isVisible(), `Visible homepage sourcing link: ${path}`);
+        assert.ok(
+          await entry.evaluate((link) => {
+            const rect = link.getBoundingClientRect();
+            const center = document.elementFromPoint(
+              rect.left + rect.width / 2,
+              rect.top + rect.height / 2,
+            );
+            return rect.height >= 44 && rect.bottom <= innerHeight && link.contains(center);
+          }),
+          `Usable homepage sourcing link: ${path}`,
+        );
+      }
       const search = page.getByRole("searchbox", { name: "Search by model, part name or SKU" });
       await search.fill(sku);
       await search.press("Tab");
       assert.equal(await page.locator(":focus").innerText(), "Search");
       await page.keyboard.press("Enter");
+      // The home search is a native GET. Let the browser finish its document
+      // and fragment navigation before focusing a link in the new document.
+      await page.waitForURL(`${origin}/products?q=${sku}#product-catalog`, {
+        waitUntil: "networkidle",
+      });
+      // This catalog is rendered per request, outside the static snippet audit.
+      assert.equal(await page.locator("[data-nosnippet]:not(div,section,span)").count(), 0);
+      const choices = page.getByRole("navigation", {
+        name: "Compare contact tip catalog references",
+      });
+      assert.equal(await choices.locator("a").count(), 3);
       const results = page.locator("#product-catalog");
       const productLink = results.locator('a[href$="/mig-contact-tip-m6-1-0mm"]').first();
       await productLink.focus();
+      assert.ok(await productLink.evaluate((link) => link === document.activeElement));
       await page.keyboard.press("Enter");
+      await page.waitForURL(`${origin}/products/mig-mag-torch-parts/mig-contact-tip-m6-1-0mm`);
       await page.getByRole("link", { name: "Fit Check", exact: true }).click();
       assert.match(
         await page.locator("#product-fit-check").innerText(),
@@ -628,6 +657,23 @@ async function verifyRfqListHydrationGuard(browser: Browser) {
         "true",
       );
       assert.ok((await page.locator("[data-rfq-count]").count()) > 0, `${path} list count`);
+      if (width === 390) {
+        await page.setViewportSize({ width: 320, height: 700 });
+        const clear = await page.evaluate(() => {
+          document.documentElement.style.fontSize = "125%";
+          const brand = document.querySelector('header a[aria-label="ArcFort Weld homepage"]');
+          const mark = brand?.querySelector("[data-brand-mark]")?.getBoundingClientRect();
+          const count = document.querySelector('header a[aria-label^="RFQ,"] [data-rfq-count]');
+          const action = count?.closest("a")?.getBoundingClientRect();
+          return (
+            brand && mark && mark.width >= 32 && action && action.width >= 44 &&
+            brand.getBoundingClientRect().right <= action.left &&
+            action.right <= innerWidth && count?.textContent === "1"
+          );
+        });
+        assert.ok(clear, "At 125% text size the logo and RFQ count must fit side by side.");
+        await page.setViewportSize({ width, height: 900 });
+      }
       await page.goto(`${origin}/rfq`, { waitUntil: "networkidle" });
       assert.equal(await page.locator("#selected-products-title + span").innerText(), "1");
       assert.ok((await page.locator("#selected-products").innerText()).includes(itemName));
@@ -681,6 +727,20 @@ async function verifyMobileBriefAccess(browser: Browser) {
           await waitUntilClear("#distributor-rfq #name");
         }
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        const downloadsFit = await page.evaluate(() => {
+          document.documentElement.style.fontSize = "125%";
+          const links = Array.from(document.querySelectorAll("main a[download]"));
+          return links.length > 0 && links.every((link) => {
+            const box = link.getBoundingClientRect();
+            const parent = link.parentElement!.getBoundingClientRect();
+            return (
+              box.width > 0 && box.left >= Math.max(parent.left, 0) - 1 &&
+              box.right <= Math.min(parent.right, innerWidth) + 1 &&
+              link.scrollWidth <= link.clientWidth + 1
+            );
+          });
+        });
+        assert.ok(downloadsFit, `Keep ${path} downloads readable at 125% text size.`);
         console.log(`Mobile brief access: ${path} at ${viewport.width}px passed.`);
       }
     } finally {

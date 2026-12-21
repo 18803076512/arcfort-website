@@ -4,6 +4,35 @@ This append-only log records substantial Codex work so future sessions can under
 why it changed and which risks remain. Add the newest entry at the top, below this introduction. Do
 not include secrets, buyer PII, private prospect data or unconfirmed claims.
 
+## 2026-12-21 - Improve Distributor And OEM Purchasing With The Existing AF Mark
+
+- **Task** — Prepare an independent local alternative that separates the buying
+  improvements from the proposed geometric mark and keeps the existing square AF.
+- **Files changed** — Header, BrandLockup, navigation, home, product and guide
+  templates, sourcing links, supporting public pages, SEO and RFQ checks, site
+  dates, sitemap, offline market analysis and tests, design and evidence notes.
+- **Visual changes** — Retain the square AF and orange rule, existing site icon
+  and manifest. Add the industrial homepage, clear distributor and OEM entries,
+  lighter catalog, three M6 choices and a header responsive to the RFQ count.
+  Allow both download labels and order terms to wrap on narrow screens.
+- **Data changed** — Update home and catalog modification dates. Retain product
+  records, comparison caveats, illustration disclosures and RFQ delivery logic.
+  The market tool reads local exports. No real search data was added.
+- **SEO impact** — Connect ten commercial and guide paths. Align snippet controls
+  with supported HTML. Preserve routes, canonicals, schema types and indexing rules.
+- **Validation** — Local build, performance, SEO and catalog audits, lint, types,
+  RFQ UI, 11 offline market tests, 56 page-width checks, 36 text-size cases,
+  30 touch flows and 60 commercial path checks passed. Screened the static HTML
+  for the excluded graphic and verified icon and manifest parity with the base.
+- **Known issues** — Physical device review, current market reports and image
+  rights remain pending. Local QA cannot prove delivery, indexing or conversion.
+- **Reusable knowledge added** — [Mobile purchasing QA](../knowledge-base/decisions/2026-12-21-mobile-purchasing-qa.md),
+  [commercial paths](../knowledge-base/seo/commercial-paths-2026-12-21.md)
+  and [native CSV workflow](seo/search-console-markets.md).
+- **Deployment** — Local alternative on `ebe2f70`. No public release or live test.
+- **Next recommended action** — Verify phone navigation and the exact draft SKU
+  on a physical device before considering this alternative for publication.
+
 ## 2026-12-13 - Make Distributor And OEM Briefs Easier To Start
 
 - **Task** — Bring the first requested input into view after the buyer chooses a guided

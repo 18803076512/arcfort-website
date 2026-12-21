@@ -173,23 +173,22 @@ export default async function ApplicationDetailPage({ params }: ApplicationRoute
                 </div>
               </div>
             )}
-            <p
+            <div
               data-nosnippet
               className="absolute bottom-0 left-0 right-0 bg-arc-midnight/90 px-4 py-3 text-xs font-semibold text-slate-200"
             >
               Related product reference for application sourcing
-            </p>
+            </div>
           </div>
         </Container>
       </section>
 
       <nav
-        data-nosnippet
         aria-label="Application page sections"
         className="sticky top-[var(--header-height)] z-30 border-b border-arc-line bg-white/95 backdrop-blur"
       >
         <Container className="overflow-x-auto">
-          <div className="flex min-w-max gap-7 py-4">
+          <div data-nosnippet className="flex min-w-max gap-7 py-4">
             {sectionLinks.map((item) => (
               <Link
                 key={item.href}

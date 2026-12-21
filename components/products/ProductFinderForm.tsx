@@ -90,24 +90,24 @@ export function ProductFinderForm({
           ))}
         </select>
       </div>
-      <div className="flex flex-wrap items-end gap-2 sm:col-span-2">
+      <div className="grid gap-2 min-[360px]:grid-cols-2 sm:col-span-2 sm:flex sm:flex-wrap">
         <button
           type="submit"
-          className="button-base bg-arc-blue text-white hover:bg-arc-midnight sm:w-auto"
+          className="button-base bg-arc-blue px-2 text-white hover:bg-arc-midnight sm:px-5"
         >
           Search Products
         </button>
         {hasParameters ? (
           <Link
             href="/products#product-finder"
-            className="button-base button-secondary w-full sm:w-auto"
+            className="button-base button-secondary px-2 sm:px-5"
           >
             Clear Filters
           </Link>
         ) : (
           <Link
             href="#product-categories"
-            className="button-base w-full border-slate-300 text-slate-700 hover:border-arc-blue hover:text-arc-blue sm:w-auto"
+            className="button-base border-slate-300 px-2 text-slate-700 hover:border-arc-blue hover:text-arc-blue sm:px-5"
           >
             Browse Categories
           </Link>

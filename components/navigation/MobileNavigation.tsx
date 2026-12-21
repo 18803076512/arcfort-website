@@ -6,13 +6,13 @@ import { mobilePrimaryNavigation, productNavigationGroups } from "@/lib/content/
 export function MobileNavigation() {
   return (
     <AutoClosingDetails className="group relative shrink-0 xl:hidden">
-      <summary className="flex min-h-11 cursor-pointer items-center gap-2 rounded-control border border-arc-line px-3 text-sm font-bold text-arc-midnight transition hover:border-arc-blue hover:text-arc-blue">
+      <summary className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-control border border-transparent px-2 sm:border-arc-line sm:px-3 text-sm font-bold text-arc-midnight transition hover:border-arc-blue hover:text-arc-blue">
         <span className="flex w-4 flex-col gap-1" aria-hidden="true">
           <span className="h-px w-4 bg-current" />
           <span className="h-px w-4 bg-current" />
           <span className="h-px w-4 bg-current" />
         </span>
-        Menu
+        <span className="sr-only sm:not-sr-only">Menu</span>
       </summary>
       <nav
         aria-label="Mobile navigation"

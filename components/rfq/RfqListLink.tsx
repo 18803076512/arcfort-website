@@ -5,10 +5,12 @@ import { useRfqList } from "@/components/rfq/useRfqList";
 
 type RfqListLinkProps = {
   label?: string;
-  variant?: "header" | "menu" | "sticky";
+  variant?: "header" | "menu" | "sticky" | "compact";
 };
 
 const variantClasses = {
+  compact:
+    "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-control bg-arc-signal px-2.5 text-sm font-bold text-white transition hover:bg-arc-copper min-[360px]:px-3.5",
   header:
     "inline-flex min-h-11 items-center justify-center gap-2 rounded bg-arc-signal px-4 text-sm font-bold text-white transition hover:bg-arc-copper",
   menu: "flex min-h-12 items-center justify-between rounded bg-arc-signal px-4 text-sm font-bold text-white transition hover:bg-arc-copper",
@@ -17,6 +19,7 @@ const variantClasses = {
 } as const;
 
 const countClasses = {
+  compact: "bg-white/15 text-white",
   header: "bg-white/15 text-white",
   menu: "bg-white/15 text-white",
   sticky: "bg-arc-midnight text-white",
@@ -36,6 +39,18 @@ export function RfqListLink({ label = "RFQ List", variant = "header" }: RfqListL
           : label
       }
     >
+      {variant === "compact" && (
+        <svg
+          aria-hidden="true"
+          className="hidden size-4 min-[360px]:block"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+        >
+          <path d="m1 4 2 2 3-4m2 2h11M1 10l2 2 3-4m2 2h11M1 16l2 2 3-4m2 2h11" />
+        </svg>
+      )}
       <span>{label}</span>
       {hasSelectedProducts ? (
         <span

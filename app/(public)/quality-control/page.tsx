@@ -108,12 +108,12 @@ export default function QualityControlPage() {
             </div>
           </div>
         </Container>
-        <p
+        <div
           data-nosnippet
           className="absolute bottom-4 right-4 max-w-xs bg-arc-midnight/85 px-3 py-2 text-right text-xs font-semibold text-slate-200 sm:bottom-6 sm:right-6"
         >
           Representative product-review image; inspection scope is confirmed by order
-        </p>
+        </div>
       </section>
 
       <PageSectionNav ariaLabel="Quality control page sections" items={sectionLinks} />

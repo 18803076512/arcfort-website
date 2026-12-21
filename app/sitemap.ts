@@ -57,6 +57,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const seriesRoutes = getAllProductSeries();
   const pageDates: Record<string, string> = {
     "/": siteConfig.homeLastModified,
+    "/products": siteConfig.productCenterLastModified,
     "/downloads": siteConfig.downloadsLastModified,
     "/distributor-supply": siteConfig.distributorLandingLastModified,
     "/oem-service": siteConfig.oemLastModified,

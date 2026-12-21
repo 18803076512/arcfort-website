@@ -7,10 +7,14 @@ type BrandLockupProps = {
 
 export function BrandLockup({ inverse = false, compact = false }: BrandLockupProps) {
   return (
-    <span className="flex min-w-0 items-center gap-3">
+    <span
+      className={`inline-flex min-h-11 items-center gap-1.5 align-middle sm:gap-2.5 ${inverse ? "text-white" : "text-arc-midnight"}`}
+    >
       <span
+        data-brand-mark
+        aria-hidden="true"
         className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-sm border font-display font-black ${
-          compact ? "h-10 w-10 text-sm" : "h-11 w-11 text-base"
+          compact ? "size-8 text-sm" : "size-8 text-sm min-[360px]:size-9 sm:size-11 sm:text-base"
         } ${
           inverse
             ? "border-white/30 bg-white text-arc-midnight"
@@ -20,21 +24,11 @@ export function BrandLockup({ inverse = false, compact = false }: BrandLockupPro
         AF
         <span className="absolute inset-x-0 bottom-0 h-1 bg-arc-signal" aria-hidden="true" />
       </span>
-      <span className="min-w-0 leading-none">
-        <span
-          className={`block truncate font-display text-xl font-black sm:text-2xl ${
-            inverse ? "text-white" : "text-arc-midnight"
-          }`}
-        >
-          {siteConfig.shortName}
-        </span>
-        <span
-          className={`mt-1.5 hidden truncate text-xs font-bold uppercase sm:block ${
-            inverse ? "text-slate-300" : "text-arc-blue"
-          }`}
-        >
-          Welding & Cutting Technology
-        </span>
+      <span
+        data-brand-name
+        className="whitespace-nowrap font-display text-base font-extrabold leading-none tracking-[-0.045em] min-[360px]:text-lg sm:text-2xl"
+      >
+        {siteConfig.shortName}
       </span>
     </span>
   );

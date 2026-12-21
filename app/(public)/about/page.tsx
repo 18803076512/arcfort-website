@@ -108,12 +108,12 @@ export default function AboutPage() {
             </div>
           </div>
         </Container>
-        <p
+        <div
           data-nosnippet
           className="absolute bottom-3 right-4 max-w-xs bg-arc-midnight/85 px-3 py-2 text-right text-[10px] leading-4 text-slate-300 sm:bottom-5 sm:right-6 sm:text-xs"
         >
           Representative product-range image. Exact items are confirmed by quotation.
-        </p>
+        </div>
       </section>
 
       <PageSectionNav ariaLabel="About page sections" items={sectionLinks} />
