@@ -296,6 +296,89 @@ async function verifyContactTipNavigation(page: Page, product: ArcfortProductDat
   );
 }
 
+async function verifySavedTipWithDifferentDraft(page: Page, saved: ArcfortProductData) {
+  const direct = tips.find((tip) => tip.sku === "AF-MIG-CT-0006");
+  assert.ok(direct);
+  await page.goto(`${origin}/products/${saved.categorySlug}/${saved.slug}`);
+  await page
+    .getByRole("button", { name: `Add ${saved.name} to RFQ list` })
+    .first()
+    .click();
+  await page
+    .getByRole("navigation", { name: "Compare contact tip catalog references" })
+    .getByRole("link", { name: direct.name, exact: true })
+    .click();
+  await page.waitForURL(`${origin}/products/${direct.categorySlug}/${direct.slug}`);
+  await page.getByRole("link", { name: "Request a Quote", exact: true }).first().click();
+  await page.waitForURL(/\/rfq\?product=/);
+  const draftUrl = new URL(page.url());
+  const draft = draftUrl.searchParams.get("product");
+  assert.ok(draft && draft.includes(`SKU: ${direct.sku}`));
+  const reference = page.locator("[data-rfq-product-reference]");
+  const requirements = page.locator("#productRequirements");
+  const quantity = page.locator("#quantity");
+  const readiness = page.locator("#quotation-readiness-title");
+  const include = page.locator("#include-saved-products");
+  const line = page.locator(`#line-quantity-${saved.categorySlug}-${saved.slug}`);
+  await line.fill("10 pcs");
+  await page.locator("#country").fill("Canada");
+  await page.locator("#message").fill("Keep this buyer note.");
+  assert.equal(await include.isChecked(), true);
+  assert.equal(await quantity.getAttribute("aria-required"), "true");
+  assert.equal(await readiness.innerText(), "Technical details needed");
+
+  await page.locator('header a[aria-label$="1 selected product"]:visible').click();
+  await page.waitForURL((url) => url.hash === "#selected-products");
+  assert.equal(new URL(page.url()).search, draftUrl.search);
+  assert.equal(await page.locator("#message").inputValue(), "Keep this buyer note.");
+  assert.equal(await requirements.inputValue(), draft);
+  assert.ok((await reference.innerText()).includes(direct.sku));
+  await requirements.fill("Please quote the saved item.");
+  assert.equal(await reference.isVisible(), false);
+  assert.equal(await quantity.getAttribute("aria-required"), "false");
+  assert.equal(await readiness.innerText(), "Ready for sales review");
+
+  await requirements.fill(draft);
+  assert.ok(await reference.isVisible());
+  assert.equal(await include.isChecked(), true);
+  const readList = () => page.evaluate(() => localStorage.getItem("arcfort-rfq-products-v1"));
+  const before = await readList();
+  assert.ok(before?.includes(saved.sku));
+  await include.uncheck();
+  const activeLines = page.locator('#selected-products input[id^="line-"]:enabled:visible');
+  assert.equal(await activeLines.count(), 0);
+  assert.equal(await readList(), before);
+  assert.equal(await requirements.inputValue(), draft);
+  assert.equal(await quantity.getAttribute("aria-required"), "true");
+  await include.check();
+  assert.equal(await line.inputValue(), "10 pcs");
+
+  // Exercise the real form serializer and response handling without contacting a provider.
+  await installIntegrityMock(page);
+  await page.locator("#name").fill("Synthetic Buyer");
+  await page.locator("#company").fill("Synthetic Distributor");
+  await page.locator("#email").fill("buyer@example.com");
+  const submit = page.getByRole("button", { name: "Submit RFQ", exact: true });
+  await submit.click();
+  await page.locator("#quantity-error").waitFor();
+  assert.equal(await page.evaluate(() => (window as IntegrityWindow).__rfqIntegrity?.count), 0);
+  await include.uncheck();
+  await quantity.fill("20 pcs");
+  await submit.click();
+  await page.waitForFunction(() => (window as IntegrityWindow).__rfqIntegrity?.count === 1);
+  const sent = await page.evaluate(() => (window as IntegrityWindow).__rfqIntegrity?.payload);
+  assert.equal(sent?.requirements, draft);
+  assert.equal(sent?.quantity, "20 pcs");
+  await page.evaluate(() => {
+    (window as IntegrityWindow).__rfqIntegrity?.resolve?.(Response.json({ ok: true }));
+  });
+  await page.getByRole("button", { name: "Submit Another RFQ" }).waitFor();
+  assert.equal(await readList(), before, "Omitted items must remain saved after success.");
+  await page.goto(`${origin}/rfq`);
+  await page.getByRole("button", { name: "Clear List" }).click();
+  await page.getByText("No products selected yet.").waitFor();
+}
+
 async function verifyProductIdentificationDrafts(browser: Browser) {
   const skus = [...tipSkus, "AF-MIG-TH-0007", "AF-MIG-GN-0008"];
   const controls = ["robot-welding-torch", "wire-feeder"];
@@ -451,6 +534,7 @@ async function verifyProductIdentificationDrafts(browser: Browser) {
         await selectedProducts.getByRole("button", { name: "Clear List" }).click();
         await selectedProducts.waitFor({ state: "hidden" });
         assert.equal(await productReference.isVisible(), true);
+        await verifySavedTipWithDifferentDraft(page, product);
       }
       console.log(`Product RFQ identification: ${product.sku} at ${width}px passed`);
     }

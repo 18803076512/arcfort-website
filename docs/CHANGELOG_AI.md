@@ -4,6 +4,30 @@ This append-only log records substantial Codex work so future sessions can under
 why it changed and which risks remain. Add the newest entry at the top, below this introduction. Do
 not include secrets, buyer PII, private prospect data or unconfirmed claims.
 
+## 2026-12-22 - Keep Direct Quotes Separate From Unrelated Line Quantities
+
+- **Task** — Correct mixed catalog and saved-list drafts and reject mismatched
+  date ranges in the offline market comparison.
+- **Files changed** — RFQ form and page, RfqListLink, rfq-qualification, RFQ
+  browser and sales email tests, search-console-markets script, guide and tests,
+  the [RFQ decision](../knowledge-base/decisions/2026-12-22-rfq-draft-and-saved-items.md)
+  and this log.
+- **Visual changes** — Show a reversible saved-list choice on catalog inquiries.
+  Hide a stale reference after the buyer replaces its identifying text. Keep
+  in-page header navigation on the existing draft.
+- **Data changed** — No catalog, schema, account, mail delivery or customer data
+  changes. Excluded items remain saved after the mocked success response.
+- **SEO impact** — Retain public routes, canonicals and indexing controls. The
+  local comparison checks explicit filter dates against daily rows, flags
+  ambiguous ranges for review and excludes the latest three Pacific dates.
+- **Validation** — RFQ unit tests, nine local submission simulations across
+  three widths and fourteen synthetic market tests passed. No provider calls.
+- **Known issues** — Physical device feedback and fresh search exports remain
+  outstanding. No production deployment or inbox test is claimed here.
+- **Reusable knowledge added** — The RFQ decision and the date checks in the
+  [market guide](seo/search-console-markets.md) describe the evidence boundaries.
+- **Next recommended action** — Verify the updated mobile flow before release.
+
 ## 2026-12-21 - Improve Distributor And OEM Purchasing With The Existing AF Mark
 
 - **Task** — Prepare an independent local alternative that separates the buying

@@ -47,6 +47,16 @@ function hasDirectQuantityEvidence(value: string) {
   return quantityPlanPattern.test(value);
 }
 
+// A saved line can cover its own catalog SKU, never a different part in the draft.
+// Match the catalog's explicit SKU lines, leaving ordinary packing notes alone.
+export function hasUnlistedCatalogSku(details: string, selectedSkus: string[]) {
+  const listed = new Set(selectedSkus.map((sku) => sku.trim().toUpperCase()));
+  for (const match of details.matchAll(/^[ \t]*SKU:[ \t]*(AF-[A-Z0-9]+(?:-[A-Z0-9]+)*)\b/gim)) {
+    if (!listed.has(match[1].toUpperCase())) return true;
+  }
+  return false;
+}
+
 function hasBuyerQuantityEvidence(quantity: string, productText: string) {
   const trimmedQuantity = quantity.trim();
 
@@ -54,13 +64,18 @@ function hasBuyerQuantityEvidence(quantity: string, productText: string) {
     return hasDirectQuantityEvidence(trimmedQuantity);
   }
 
-  const selectedProductSection = /^Selected products:\n([\s\S]*?)(?=\n\n|$)/.exec(productText)?.[1];
+  const [list, ...details] = productText.replace(/\r\n/g, "\n").split("\n\n");
+  const selectedProductSection = /^Selected products:\n([\s\S]*)$/.exec(list)?.[1];
   const selectedLines = selectedProductSection
     ? selectedProductSection.split("\n").filter((line) => /^\d+\.\s/.test(line))
     : [];
+  const selectedSkus = selectedLines.map(
+    (line) => /^\d+\.\s+[^|]+\|\s*SKU:\s*([^|]+)/i.exec(line)?.[1] ?? "",
+  );
 
   return (
     selectedLines.length > 0 &&
+    !hasUnlistedCatalogSku(details.join("\n\n"), selectedSkus) &&
     selectedLines.every((line) => {
       const requestedQuantity = /\|\s*Requested quantity:\s*([^|]+)/i.exec(line)?.[1]?.trim();
       return requestedQuantity ? hasDirectQuantityEvidence(requestedQuantity) : false;

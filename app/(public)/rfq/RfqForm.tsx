@@ -50,7 +50,7 @@ import {
   getOrCreateRfqSubmissionAttempt,
   type RfqSubmissionAttempt,
 } from "@/lib/rfq-idempotency";
-import { buildRfqQuotationReadiness } from "@/lib/rfq-qualification";
+import { buildRfqQuotationReadiness, hasUnlistedCatalogSku } from "@/lib/rfq-qualification";
 import { applyRfqQuickTemplate } from "@/lib/rfq-quick-template";
 
 type RfqFormValues = RfqTextValues;
@@ -187,7 +187,7 @@ type RfqFormProps = {
 export function RfqForm({
   initialProduct = "",
   initialQuantity = "",
-  productReference,
+  productReference: catalogReference,
   formPlacement = "rfq_page",
 }: RfqFormProps) {
   const [values, setValues] = useState<RfqFormValues>({
@@ -215,9 +215,28 @@ export function RfqForm({
   const [attemptSnapshot, setAttemptSnapshot] = useState<RfqSubmissionSnapshot | null>(null);
   const submissionAttemptRef = useRef<RfqSubmissionAttempt | null>(null);
   const formStartTrackedRef = useRef(false);
-  const selectedProducts = useRfqList();
+  const savedProducts = useRfqList();
+  const [includeSavedProducts, setIncludeSavedProducts] = useState(true);
+  const selectedProducts = useMemo(
+    () => (includeSavedProducts ? savedProducts : []),
+    [includeSavedProducts, savedProducts],
+  );
+  const [productLine, skuLine] = values.productRequirements.split(/\r?\n/, 2);
+  const productReference =
+    catalogReference &&
+    productLine === `Product: ${catalogReference.title}` &&
+    skuLine === `SKU: ${catalogReference.sku}`
+      ? catalogReference
+      : undefined;
+  const needsCatalogQuantity =
+    selectedProducts.length > 0 &&
+    hasUnlistedCatalogSku(
+      values.productRequirements,
+      selectedProducts.map((item) => item.sku),
+    );
   const hasCompleteLineItemQuantities =
     selectedProducts.length > 0 &&
+    !needsCatalogQuantity &&
     selectedProducts.every((item) => Boolean(item.requestedQuantity?.trim()));
   const quantityForSubmission =
     values.quantity.trim() ||
@@ -321,6 +340,7 @@ export function RfqForm({
     setErrors((currentErrors) => ({
       ...currentErrors,
       [field]: undefined,
+      ...(field === "productRequirements" ? { quantity: undefined } : {}),
       submission: undefined,
     }));
     setAttemptReference("");
@@ -607,7 +627,10 @@ export function RfqForm({
       setSubmissionResult(result);
       setIsSubmitted(true);
       // Preserve newer shortlist work from another page or tab while this request was pending.
-      if (JSON.stringify(readRfqList()) === JSON.stringify(submittedProducts)) {
+      if (
+        submittedProducts.length > 0 &&
+        JSON.stringify(readRfqList()) === JSON.stringify(submittedProducts)
+      ) {
         clearRfqList();
       }
       const emailProviderAccepted = Boolean(result.emailProviderAccepted ?? result.emailDelivered);
@@ -906,13 +929,13 @@ export function RfqForm({
         ) : null}
         <section
           id="selected-products"
-          hidden={Boolean(productReference) && selectedProducts.length === 0 && !listMutationError}
-          className={`scroll-mt-32 ${selectedProducts.length > 0 ? "mb-4 border border-arc-midnight bg-arc-midnight p-3 text-white sm:p-4" : "mb-2 border-b border-arc-line pb-2 text-arc-midnight"}`}
+          hidden={Boolean(productReference) && savedProducts.length === 0 && !listMutationError}
+          className={`scroll-mt-32 ${savedProducts.length > 0 ? "mb-4 border border-arc-midnight bg-arc-midnight p-3 text-white sm:p-4" : "mb-2 border-b border-arc-line pb-2 text-arc-midnight"}`}
           aria-labelledby="selected-products-title"
         >
           <div
             className={
-              selectedProducts.length > 0
+              savedProducts.length > 0
                 ? "flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
                 : "sr-only"
             }
@@ -923,13 +946,45 @@ export function RfqForm({
                   id="selected-products-title"
                   className="font-display text-lg font-black text-inherit sm:text-xl"
                 >
-                  Selected Products
+                  {savedProducts.length > 0 && !includeSavedProducts
+                    ? "Saved Products"
+                    : "Selected Products"}
                 </h2>
                 <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-sm bg-arc-midnight px-2 text-xs font-bold text-white">
-                  {selectedProducts.length}
+                  {savedProducts.length}
                 </span>
               </div>
-              {selectedProducts.length > 0 ? (
+              {savedProducts.length > 0 && (catalogReference || !includeSavedProducts) ? (
+                <>
+                  <label className="mt-1 flex min-h-11 cursor-pointer items-center gap-3 text-sm font-bold">
+                    <input
+                      type="checkbox"
+                      id="include-saved-products"
+                      className="size-5 shrink-0 accent-arc-signal"
+                      checked={includeSavedProducts}
+                      onChange={(event) => {
+                        setIncludeSavedProducts(event.target.checked);
+                        setErrors((current) => ({
+                          ...current,
+                          quantity: undefined,
+                          productRequirements: undefined,
+                          submission: undefined,
+                        }));
+                        setListMutationError("");
+                        setAttemptReference("");
+                      }}
+                    />
+                    Include my saved list in this inquiry
+                  </label>
+                  <p className="text-sm leading-6 text-slate-200">
+                    {!includeSavedProducts
+                      ? "Your list stays saved for later. Only the details in the form will be sent."
+                      : needsCatalogQuantity
+                        ? "This quote includes your list and the additional part. Enter a quantity or order plan for that part below."
+                        : "Your saved items and the details in the form will be sent together."}
+                  </p>
+                </>
+              ) : selectedProducts.length > 0 ? (
                 <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">
                   Build one inquiry from several product pages. Add quantity and a model, size or
                   drawing reference for each line when available; SKU and category details are
@@ -1023,7 +1078,7 @@ export function RfqForm({
                 </div>
               ))}
             </div>
-          ) : (
+          ) : savedProducts.length === 0 ? (
             <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-2 gap-y-1">
               <p className="text-sm leading-6 text-slate-600">No products selected yet.</p>
               <Link
@@ -1033,7 +1088,7 @@ export function RfqForm({
                 Browse Products
               </Link>
             </div>
-          )}
+          ) : null}
         </section>
         <details className="group mb-5 border-b border-arc-line">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-2 marker:hidden">

@@ -172,7 +172,7 @@ export default async function RfqPage({ searchParams }: RfqPageProps) {
             <div className="mb-4 border-l-2 border-arc-blue pl-3 sm:pl-4">
               <h2
                 id="rfq-form-title"
-                className="font-display text-xl font-black text-arc-midnight sm:text-2xl"
+                className="scroll-mt-32 font-display text-xl font-black text-arc-midnight sm:text-2xl"
               >
                 Your requirements
               </h2>

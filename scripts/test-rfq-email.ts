@@ -184,6 +184,38 @@ const selectedLineWithNumberedAdditionalDetails = buildRfqQuotationReadiness(
 );
 assert.equal(selectedLineWithNumberedAdditionalDetails.status, "ready_for_sales_review");
 
+// An earlier list must never make a second catalog part look quantity-complete.
+for (const [detail, expected] of [
+  ["SKU: AF-MIG-CT-0005", "Ready for sales review"],
+  ["SKU: AF-MIG-CT-0006", "Technical details needed"],
+  ["SKU: AF-MIG-CT-0005\n\nSKU: AF-MIG-CT-0006", "Technical details needed"],
+  ["sku: af-mig-ct-0006", "Technical details needed"],
+  ["Please use a plain carton.", "Ready for sales review"],
+] as const) {
+  const inquiry = {
+    ...payload,
+    quantity: "See selected product line quantities",
+    productRequirements: buildRfqProductRequirements(
+      [
+        {
+          sku: "AF-MIG-CT-0005",
+          name: "MIG Contact Tip M6 1.0mm",
+          slug: "mig-contact-tip-m6-1-0mm",
+          categorySlug: "mig-mag-torch-parts",
+          category: "MIG/MAG Torch Parts",
+          requestedQuantity: "10 pcs",
+          buyerReference: "Compare with SKU: AF-MIG-CT-0006",
+        },
+      ],
+      `Product: MIG Contact Tip\n${detail}`,
+    ).replaceAll("\n", "\r\n"),
+  };
+  assert.equal(buildRfqQuotationReadiness(inquiry, []).label, expected, detail);
+  for (const render of [buildInquiryEmailHtml, buildInquiryEmailText]) {
+    assert.ok(render(inquiry, [], reference, requestMeta).includes(expected), detail);
+  }
+}
+
 const missingSelectedLineQuantity = buildRfqQuotationReadiness(
   {
     country: "Canada",

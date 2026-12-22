@@ -26,6 +26,7 @@ type Source = { chart: string; countries: string; filters: string };
 const day = 86_400_000;
 const help = `node --experimental-strip-types scripts/search-console-markets.ts <范围> <前28天目录> <后28天目录>
 每个目录只读取 Chart.csv 或 Dates.csv、Countries.csv、Filters.csv。请确认域名资源为 arcfortweld.com，搜索类型为网页，日期已完整。
+按美国太平洋日期排除当天和此前两天。dateFilter 为 operator-review 时请对照原报告复核起止日期。
 --site       无额外筛选
 --priority   网页必须匹配正则  ${commercialFilter}
 --nonbrand   查询必须不匹配正则  ${brandFilter}
@@ -55,6 +56,51 @@ function table(csv: string, fields: string[][]) {
   });
 }
 
+// Search Console daily reports follow Pacific calendar days, including DST transitions.
+export function searchReportDay(now = new Date()) {
+  return new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "America/Los_Angeles",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
+
+export function lastSearchReportEnd(asOf: string) {
+  check(isValidIsoEvidenceDate(asOf), "复核日无效。");
+  return new Date(Date.parse(asOf) - 3 * day).toISOString().slice(0, 10);
+}
+
+// Only cross-check complete, unambiguous date pairs. Never infer numeric month/day order.
+function verifyDateRange(label: string, start: string, end: string) {
+  const months =
+    "January February March April May June July August September October November December".split(
+      " ",
+    );
+  const standard = label
+    .replace(/(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/g, "$1-$2-$3")
+    .replace(
+      /\b([a-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})\b/gi,
+      (text, name: string, d: string, y: string) => {
+        const m = months.findIndex((month) =>
+          [month, month.slice(0, 3)].some((part) => part.toLowerCase() === name.toLowerCase()),
+        );
+        return m < 0 ? text : [y, m + 1, d].join("-");
+      },
+    );
+  const dates = standard.match(
+    /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})\s*(?:[-–—~～至到]|to)\s*(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/i,
+  );
+  if (!dates) return "operator-review";
+  const iso = (i: number) =>
+    [dates[i], dates[i + 1].padStart(2, "0"), dates[i + 2].padStart(2, "0")].join("-");
+  check(
+    iso(1) === start && iso(4) === end,
+    "筛选条件中的日期与每日图表不一致，请从同一批导出重新选择文件。",
+  );
+  return "matched";
+}
+
 function validateFilters(csv: string, scope: Scope) {
   const rows = table(csv, [
     ["Filter", "过滤条件", "筛选器", "过滤器", "筛选条件"],
@@ -63,11 +109,11 @@ function validateFilters(csv: string, scope: Scope) {
   const expected = scope === "--priority" ? commercialFilter : brandFilter;
   let web = false;
   let scoped = false;
-  let dated = false;
+  let dateLabel = "";
   for (const [name, value] of rows) {
     if (["Date", "日期"].includes(name)) {
-      check(!dated && value, "日期筛选缺失或重复。");
-      dated = true;
+      check(!dateLabel && value, "日期筛选缺失或重复。");
+      dateLabel = value;
       continue;
     }
     if (["Search type", "搜索类型"].includes(name)) {
@@ -88,6 +134,7 @@ function validateFilters(csv: string, scope: Scope) {
     scoped = true;
   }
   check(web && (scope === "--site" || scoped), "缺少搜索类型或范围筛选条件。");
+  return dateLabel;
 }
 
 // Report only normalized codes. Unknown labels, queries, account names and paths never reach stdout.
@@ -167,7 +214,7 @@ function summary(counts: Counts) {
 }
 
 function period(source: Source, scope: Scope) {
-  validateFilters(source.filters, scope);
+  const dateLabel = validateFilters(source.filters, scope);
   const counts = [
     ["Clicks", "点击次数", "点击量"],
     ["Impressions", "展示次数", "展示量"],
@@ -183,6 +230,7 @@ function period(source: Source, scope: Scope) {
       ),
     "Chart.csv 必须是连续的 28 天，日期用 YYYY-MM-DD。",
   );
+  const dateFilter = verifyDateRange(dateLabel, dates[0][0], dates[27][0]);
   const chart = sum(dates.map(([, c, i, p]) => metrics(c, i, p)));
   const market = new Map<string, Counts>();
   const all = table(source.countries, [["Country", "国家/地区", "国家或地区", "国家"], ...counts]);
@@ -206,6 +254,7 @@ function period(source: Source, scope: Scope) {
   for (const code of ["CN", "HK", "MO", "TW"]) market.delete(code);
   const overseas = market.size ? sum([...market.values()]) : null;
   return {
+    dateFilter,
     start: dates[0][0],
     end: dates[27][0],
     chart,
@@ -240,7 +289,10 @@ export function compareSearchMarkets(scope: Scope, prior: Source, latest: Source
     Date.parse(before.end) + day === Date.parse(now.start),
     "两个 28 天周期必须前后相邻且不重叠。",
   );
-  check(isValidIsoEvidenceDate(asOf) && asOf > now.end, "请选择已结束的日期范围。");
+  check(
+    now.end <= lastSearchReportEnd(asOf),
+    "请选择已结束的日期范围，排除美国太平洋日期当天及之前两天。",
+  );
   const freshness = assessSearchConsoleFreshness(asOf, now.end);
   const eligible = [...now.market]
     .filter(([, m]) => m.clicks >= 2 && m.impressions >= 50)
@@ -252,6 +304,7 @@ export function compareSearchMarkets(scope: Scope, prior: Source, latest: Source
   const comparable = !before.unknown && !before.coverageGap && !now.unknown && !now.coverageGap;
   const interval = (p: ReturnType<typeof period>) => ({
     start: p.start,
+    dateFilter: p.dateFilter,
     end: p.end,
     unknownCountryRows: p.unknown,
     countryTotalsDifferFromChart: p.coverageGap,
@@ -311,7 +364,7 @@ export function runMarketReport(args: string[]) {
       scope,
       readExport(previous),
       readExport(current),
-      new Date().toISOString().slice(0, 10),
+      searchReportDay(),
     );
     return { exitCode: 0, output: JSON.stringify(report, null, 2) };
   } catch (error) {

@@ -7,6 +7,8 @@ import {
   commercialFilter,
   compareSearchMarkets,
   runMarketReport,
+  searchReportDay,
+  lastSearchReportEnd,
 } from "./search-console-markets.ts";
 
 const base = "Filter,Value\r\nSearch type,Web\r\nDate,Custom";
@@ -214,4 +216,57 @@ test("offline CLI shows reproducible filters and never echoes private directory 
   ]);
   assert.equal(failure.exitCode, 1);
   assert.doesNotMatch(failure.output, /private-fixture-directory/);
+});
+
+test("requires an exact chart match for explicit numeric, Chinese and English date ranges", () => {
+  const period = (range: string) => ({
+    ...current,
+    filters: scoped.replace("Custom", '"' + range + '"'),
+  });
+  for (const range of [
+    "2026-01-29 - 2026-02-25",
+    "2026/1/29–2026/2/25",
+    "2026年1月29日至2026年2月25日",
+    "Jan 29, 2026 - Feb 25, 2026",
+    "January 29, 2026 to February 25, 2026",
+  ])
+    assert.equal(priority(period(range)).current.dateFilter, "matched");
+  for (const range of [
+    "2026-01-30 - 2026-02-25",
+    "2026年1月29日 至 2026年2月28日",
+    "Jan 29, 2026 - Feb 30, 2026",
+    "2026/02/25–2026/01/29",
+  ])
+    assert.throws(() => priority(period(range)), /每日图表不一致/);
+  assert.throws(() => priority(current, period("2025-12-01 - 2025-12-28")), /每日图表不一致/);
+});
+
+test("localized and omitted date labels need operator verification without inferring a format", () => {
+  for (const label of ["Custom", "自定义", "02/03/26 - 03/02/26", "LAST_LABEL_UNRECOGNIZED"]) {
+    const result = priority({ ...current, filters: scoped.replace("Custom", label) });
+    assert.equal(result.current.dateFilter, "operator-review");
+    assert.equal(result.eligibleMarkets, 4);
+    assert.equal(JSON.stringify(result).includes("LAST_LABEL_UNRECOGNIZED"), false);
+  }
+  assert.equal(
+    priority({ ...current, filters: scoped.replace("Date,Custom\r\n", "") }).current.dateFilter,
+    "operator-review",
+  );
+});
+
+test("Pacific dates across UTC midnight, DST changes and leap day retain the three-day buffer", () => {
+  for (const [stamp, expected] of [
+    ["2026-12-21T07:59:59Z", "2026-12-20"],
+    ["2026-12-21T08:00:00Z", "2026-12-21"],
+    ["2026-07-21T06:59:59Z", "2026-07-20"],
+    ["2026-07-21T07:00:00Z", "2026-07-21"],
+    ["2026-03-08T10:00:00Z", "2026-03-08"],
+    ["2026-11-01T09:00:00Z", "2026-11-01"],
+  ])
+    assert.equal(searchReportDay(new Date(stamp)), expected);
+  assert.equal(lastSearchReportEnd("2024-03-03"), "2024-02-29");
+  assert.equal(lastSearchReportEnd("2026-01-02"), "2025-12-30");
+  for (const asOf of ["2026-02-25", "2026-02-26", "2026-02-27"])
+    assert.throws(() => priority(current, prior, asOf), /太平洋/);
+  assert.equal(priority(current, prior, "2026-02-28").eligibleMarkets, 4);
 });

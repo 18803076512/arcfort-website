@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useRfqList } from "@/components/rfq/useRfqList";
 
 type RfqListLinkProps = {
@@ -28,10 +29,14 @@ const countClasses = {
 export function RfqListLink({ label = "RFQ List", variant = "header" }: RfqListLinkProps) {
   const items = useRfqList();
   const hasSelectedProducts = items.length > 0;
+  const onQuotePage = usePathname() === "/rfq";
+  // Native fragment navigation keeps the current catalog query and local form state.
+  const QuoteLink = onQuotePage ? "a" : Link;
+  const target = hasSelectedProducts ? "#selected-products" : "#rfq-form-title";
 
   return (
-    <Link
-      href={hasSelectedProducts ? "/rfq#selected-products" : "/rfq"}
+    <QuoteLink
+      href={onQuotePage ? target : hasSelectedProducts ? "/rfq#selected-products" : "/rfq"}
       className={variantClasses[variant]}
       aria-label={
         hasSelectedProducts
@@ -61,6 +66,6 @@ export function RfqListLink({ label = "RFQ List", variant = "header" }: RfqListL
           {items.length}
         </span>
       ) : null}
-    </Link>
+    </QuoteLink>
   );
 }
