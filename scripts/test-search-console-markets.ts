@@ -5,6 +5,8 @@ import { test } from "node:test";
 import {
   brandFilter,
   commercialFilter,
+  machineGuideFilter,
+  machineGuideUrl,
   compareSearchMarkets,
   runMarketReport,
   searchReportDay,
@@ -269,4 +271,158 @@ test("Pacific dates across UTC midnight, DST changes and leap day retain the thr
   for (const asOf of ["2026-02-25", "2026-02-26", "2026-02-27"])
     assert.throws(() => priority(current, prior, asOf), /太平洋/);
   assert.equal(priority(current, prior, "2026-02-28").eligibleMarkets, 4);
+});
+
+test("nonbrand scope excludes Ailesen and rejects a legacy filter in either period", () => {
+  const old = "(?i)arc[ ._-]*fort|埃勒森";
+  assert.equal(brandFilter, old + "|ailesen");
+  const rule = new RegExp(brandFilter.slice(4), "i");
+  for (const name of [
+    "ArcFort",
+    "ARC FORT Weld",
+    "埃勒森",
+    "Renqiu Ailesen Welding",
+    "ailesen welding",
+  ]) {
+    assert.equal(rule.test(name), true);
+  }
+  assert.equal(rule.test("mig contact tip wholesale"), false);
+  const prev = { ...prior, filters: base + "\nQuery,- " + brandFilter };
+  const after = { ...current, filters: base + "\nQuery," + brandFilter };
+  const report = compareSearchMarkets("--nonbrand", prev, after, asOf);
+  assert.equal(report.brandFilterVersion, "arcfort-ailesen-v2");
+  assert.equal("brandFilterVersion" in priority(), false);
+  assert.deepEqual(report.candidates, []);
+  const oldPrev = { ...prev, filters: base + "\nQuery,- " + old };
+  const oldAfter = { ...after, filters: base + "\nQuery," + old };
+  for (const [a, b] of [
+    [oldPrev, after],
+    [prev, oldAfter],
+    [oldPrev, oldAfter],
+  ]) {
+    assert.throws(() => compareSearchMarkets("--nonbrand", a, b, asOf), /旧版非品牌筛选/);
+  }
+});
+
+test("rejects contradictory relative periods on either side without guessing calendar dates", () => {
+  for (const label of [
+    "Last 7 days",
+    "Last 3 months",
+    "Past 24 hours",
+    "previous 2 weeks",
+    "最近 ７ 天",
+    "过去3个月",
+    "近 16 个月",
+    "前 12 个月",
+  ]) {
+    const filters = scoped.replace("Custom", label);
+    assert.throws(() => priority({ ...current, filters }), /相对周期/);
+    assert.throws(() => priority(current, { ...prior, filters }), /相对周期/);
+  }
+  for (const label of ["Last 28 days", "过去 4 周", "近 28 天", "Last 1 month"]) {
+    const result = priority({ ...current, filters: scoped.replace("Custom", label) });
+    assert.equal(result.current.dateFilter, "operator-review");
+    assert.equal(result.eligibleMarkets, 4);
+  }
+});
+
+const guided = base + "\r\nPage,+" + machineGuideFilter;
+const guideReport = (a = guided, b = guided) =>
+  compareSearchMarkets(
+    "--machine-guide",
+    { ...prior, filters: a },
+    { ...current, filters: b },
+    asOf,
+  );
+
+test("guide outputs every visible overseas country in code order without producing priorities", () => {
+  const r = guideReport();
+  assert.equal(r.page, "https://www.arcfortweld.com/guides/welding-machine-sourcing-checklist");
+  assert.equal(r.searchEngine, "Google");
+  assert.equal(r.eligibleMarkets, null);
+  assert.deepEqual(r.candidates, []);
+  assert.deepEqual(
+    r.guideCountries?.map((x) => x.country),
+    ["CA", "DE", "FR", "GB", "IT", "US"],
+  );
+  assert.equal(r.guideCountries?.find((x) => x.country === "DE")?.previous, null);
+  assert.equal(r.guideCountries?.find((x) => x.country === "US")?.previous?.clicks, 0);
+  assert.equal(r.guideCountries?.find((x) => x.country === "IT")?.current?.clicks, 1);
+  assert.equal(r.guideCountries?.find((x) => x.country === "CA")?.clicks?.delta, 1);
+  assert.equal(r.observedOverseasRows.current?.clicks, 24);
+  assert.equal(priority().guideCountries, undefined);
+  assert.equal(r.observedOverseasRows.current?.impressions, 441);
+  assert.match(runMarketReport(["--help"]).output, /--machine-guide/);
+});
+
+test("guide accepts only the single anchored URL and requires a positive Page filter", () => {
+  const re = new RegExp(machineGuideFilter);
+  assert.ok(re.test(machineGuideUrl));
+  for (const url of [
+    machineGuideUrl + "/",
+    machineGuideUrl + "?a=1",
+    machineGuideUrl.replace("www.", ""),
+    machineGuideUrl.replace("www.", "wwwX"),
+    machineGuideUrl.replace("https", "http"),
+  ]) {
+    assert(!re.test(url));
+  }
+  assert.equal(
+    guideReport(guided.replace("Page,+", "网页,"), guided.replace("Page,+", "页面,+ ")).page,
+    machineGuideUrl,
+  );
+  for (const wrong of [
+    scoped,
+    base,
+    base + "\r\nQuery,-" + brandFilter,
+    guided.replace("Page,+", "Page,-"),
+    guided.replace("Page", "Query"),
+    guided.replace("^", ""),
+    guided.slice(0, -1),
+    guided.replace("https:", "http:"),
+    guided.replace(machineGuideFilter, machineGuideUrl),
+    guided + "\nCountry,USA",
+    guided.replace("Web", "Image"),
+    guided.replace("Custom", "Last 3 months"),
+  ]) {
+    assert.throws(() => guideReport(wrong, guided));
+    assert.throws(() => guideReport(guided, wrong));
+  }
+  for (const scope of ["--priority", "--site", "--nonbrand"] as const) {
+    assert.throws(() =>
+      compareSearchMarkets(
+        scope,
+        { ...prior, filters: guided },
+        { ...current, filters: guided },
+        asOf,
+      ),
+    );
+  }
+});
+
+test("guide retains prior-only countries and suppresses changes on incomplete data", () => {
+  const clean = source(
+    1,
+    [
+      ["Japan", 2, 10],
+      ["US", 3, 20],
+    ],
+    guided,
+  );
+  const newer = source(
+    29,
+    [
+      ["US", 2, 10],
+      ["Unknown", 1, 1],
+    ],
+    guided,
+  );
+  const r = compareSearchMarkets("--machine-guide", clean, newer, asOf);
+  assert.equal(r.current.unknownCountryRows, 1);
+  assert.equal(r.guideCountries?.[0].country, "JP");
+  assert.equal(r.guideCountries?.[0].current, null);
+  assert.equal(r.guideCountries?.[1].clicks, null);
+  assert.equal(r.guideCountries?.[1].impressions, null);
+  assert.equal(r.observedOverseasRows.clicks, null);
+  assert.deepEqual(r.candidates, []);
 });

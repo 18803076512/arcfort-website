@@ -19,8 +19,12 @@ const priorityPages = [
 ];
 
 export const commercialFilter = `^${siteConfig.url.replaceAll(".", "\\.")}/(${priorityPages.join("|")})$`;
-export const brandFilter = "(?i)arc[ ._-]*fort|埃勒森";
-type Scope = "--site" | "--priority" | "--nonbrand";
+export const machineGuideUrl = siteConfig.url + "/guides/welding-machine-sourcing-checklist";
+export const machineGuideFilter = `^${machineGuideUrl.replaceAll(".", "\\.")}$`;
+const legacyBrandFilter = "(?i)arc[ ._-]*fort|埃勒森";
+export const brandFilter = legacyBrandFilter + "|ailesen";
+const brandFilterVersion = "arcfort-ailesen-v2";
+type Scope = "--site" | "--priority" | "--nonbrand" | "--machine-guide";
 type Counts = { clicks: number; impressions: number; position: number | null };
 type Source = { chart: string; countries: string; filters: string };
 const day = 86_400_000;
@@ -29,7 +33,10 @@ const help = `node --experimental-strip-types scripts/search-console-markets.ts 
 按美国太平洋日期排除当天和此前两天。dateFilter 为 operator-review 时请对照原报告复核起止日期。
 --site       无额外筛选
 --priority   网页必须匹配正则  ${commercialFilter}
+--machine-guide   焊机采购指南单页，网页必须匹配正则  ${machineGuideFilter}
+仅用于 Google 网页搜索，不能用 Bing 或邮件数量代替，不参与重点市场筛选。
 --nonbrand   查询必须不匹配正则  ${brandFilter}
+品牌口径第 2 版包含 Ailesen。请用同一新版正则重新导出前后两期。
 详见 docs/seo/search-console-markets.md。仅 --priority 可产生候选市场。`;
 
 class InputError extends Error {}
@@ -71,8 +78,27 @@ export function lastSearchReportEnd(asOf: string) {
   return new Date(Date.parse(asOf) - 3 * day).toISOString().slice(0, 10);
 }
 
+// A relative period cannot prove the actual dates. Reject labels that cannot span 28 days.
+function checkRelativePeriod(label: string) {
+  const text = label.normalize("NFKC").trim().replace(/\s+/g, " ");
+  const period =
+    /^(?:last|past|previous) (\d+) (hours?|days?|weeks?|months?|years?)$/i.exec(text) ??
+    /^(?:过去|最近|近|前) *(\d+) *(?:个 *)?(小时|天|日|周|星期|月|年)$/.exec(text);
+  if (!period) return;
+  const amount = Number(period[1]);
+  const unit = period[2];
+  // A single calendar month might be February, so leave it for the operator to review.
+  const plausible =
+    (/^(?:days?|天|日)$/i.test(unit) && amount === 28) ||
+    (/^(?:weeks?|周|星期)$/i.test(unit) && amount === 4) ||
+    (/^(?:months?|月)$/i.test(unit) && amount === 1) ||
+    (/^(?:hours?|小时)$/i.test(unit) && amount === 672);
+  check(plausible, "筛选表的相对周期与 28 天不符。请用自定义日期重新导出对应周期。");
+}
+
 // Only cross-check complete, unambiguous date pairs. Never infer numeric month/day order.
 function verifyDateRange(label: string, start: string, end: string) {
+  checkRelativePeriod(label);
   const months =
     "January February March April May June July August September October November December".split(
       " ",
@@ -106,7 +132,13 @@ function validateFilters(csv: string, scope: Scope) {
     ["Filter", "过滤条件", "筛选器", "过滤器", "筛选条件"],
     ["Value", "值"],
   ]);
-  const expected = scope === "--priority" ? commercialFilter : brandFilter;
+  const isPage = scope === "--priority" || scope === "--machine-guide";
+  const expected =
+    scope === "--machine-guide"
+      ? machineGuideFilter
+      : scope === "--priority"
+        ? commercialFilter
+        : brandFilter;
   let web = false;
   let scoped = false;
   let dateLabel = "";
@@ -121,14 +153,20 @@ function validateFilters(csv: string, scope: Scope) {
       web = true;
       continue;
     }
-    const matched =
-      scope === "--priority"
-        ? ["Page", "网页", "页面"].includes(name)
-        : scope === "--nonbrand" && ["Query", "查询"].includes(name);
+    const matched = isPage
+      ? ["Page", "网页", "页面"].includes(name)
+      : scope === "--nonbrand" && ["Query", "查询"].includes(name);
     // Some exports omit the operator. The explicit CLI scope also attests the UI selection.
-    const signed = (scope === "--priority" ? "+" : "-") + expected;
+    const signed = (isPage ? "+" : "-") + expected;
+    const normalized = value.replace(/^([+-])\s+/, "$1");
+    if (scope === "--nonbrand" && matched) {
+      check(
+        ![legacyBrandFilter, "-" + legacyBrandFilter].includes(normalized),
+        "检测到旧版非品牌筛选。请用含 Ailesen 的新版正则重新导出前后两期。",
+      );
+    }
     check(
-      !scoped && matched && [expected, signed].includes(value.replace(/^([+-])\s+/, "$1")),
+      !scoped && matched && [expected, signed].includes(normalized),
       "过滤条件与选定范围不符。请按 --help 核对筛选项和正则。",
     );
     scoped = true;
@@ -311,6 +349,24 @@ export function compareSearchMarkets(scope: Scope, prior: Source, latest: Source
   });
   return {
     scope,
+    ...(scope === "--nonbrand" ? { brandFilterVersion } : {}),
+    ...(scope === "--machine-guide"
+      ? {
+          searchEngine: "Google",
+          page: machineGuideUrl,
+          // List both periods alphabetically. Missing countries stay null instead of zero.
+          guideCountries: [...new Set([...before.market.keys(), ...now.market.keys()])]
+            .sort()
+            .map((country) => ({
+              country,
+              ...comparison(
+                before.market.get(country) ?? null,
+                now.market.get(country) ?? null,
+                comparable,
+              ),
+            })),
+        }
+      : {}),
     asOf,
     previous: interval(before),
     current: interval(now),
@@ -325,15 +381,17 @@ export function compareSearchMarkets(scope: Scope, prior: Source, latest: Source
         }))
       : [],
     note:
-      scope !== "--priority"
-        ? "仅统计该范围，市场候选使用 --priority。"
-        : freshness.stale
-          ? "历史数据，暂缓选市场。"
-          : !canRank
-            ? "本期存在未知国家或数据缺口，核对后重跑。"
-            : eligible.length < 3
-              ? "合格市场不足三个，保留现有候选，继续观察。"
-              : "候选待结合产品匹配度与真实询盘复核。",
+      scope === "--machine-guide"
+        ? "只分析焊机采购指南的 Google 网页搜索表现，不参与五页市场筛选。Bing 引荐和邮件收件需单独核对。"
+        : scope !== "--priority"
+          ? "仅统计所选范围。筛选市场请选择五个重点页。"
+          : freshness.stale
+            ? "历史数据，暂缓选市场。"
+            : !canRank
+              ? "本期存在未知国家或数据缺口，核对后重跑。"
+              : eligible.length < 3
+                ? "合格市场不足三个，保留现有候选，继续观察。"
+                : "候选待结合产品匹配度与真实询盘复核。",
   };
 }
 
@@ -354,7 +412,10 @@ export function runMarketReport(args: string[]) {
   if (scope === "--help") return { exitCode: 0, output: help };
   try {
     check(
-      (scope === "--site" || scope === "--priority" || scope === "--nonbrand") &&
+      (scope === "--site" ||
+        scope === "--priority" ||
+        scope === "--nonbrand" ||
+        scope === "--machine-guide") &&
         previous &&
         current &&
         !extra.length,

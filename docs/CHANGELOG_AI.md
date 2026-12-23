@@ -4,6 +4,22 @@ This append-only log records substantial Codex work so future sessions can under
 why it changed and which risks remain. Add the newest entry at the top, below this introduction. Do
 not include secrets, buyer PII, private prospect data or unconfirmed claims.
 
+## 2026-12-24 - Align Search Review With The Offline Analysis Tool
+
+- **Task** — Apply the same filter and period checks to the repository and the offline tool.
+- **Files changed** — scripts/search-console-markets.ts, scripts/test-search-console-markets.ts,
+  docs/seo/search-console-markets.md, package.json and this log.
+- **Data changed** — None. The command reads owner-supplied local CSV exports only.
+- **Visual changes** — No change to the public website.
+- **SEO impact** — Separate the equipment guide from the five commercial pages used for country
+  selection. Version the non-brand filter to include Ailesen. Reject clearly incompatible relative
+  periods and old non-brand filters.
+- **Known issues** — No current ranking can be inferred from test fixtures or DNS tokens. The
+  operator still needs to confirm the property, dates and filter direction in Search Console.
+- **Reusable knowledge** — The existing search freshness CI step now also runs all 19 market
+  tests. The offline guide comparison does not alter the scope of the market shortlist.
+- **Next recommended action** — Review two consecutive complete 28-day exports for the five pages.
+
 ## 2026-12-24 - Complete RFQ Handoffs And Buyer Confirmation Details
 
 - **Task** — Keep guided RFQs usable when the browser provides getRandomValues without
