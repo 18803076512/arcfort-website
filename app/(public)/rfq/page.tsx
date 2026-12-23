@@ -15,6 +15,7 @@ type RfqPageProps = {
   searchParams: Promise<{
     product?: string;
     quantity?: string;
+    brief?: string;
   }>;
 };
 
@@ -92,6 +93,12 @@ export default async function RfqPage({ searchParams }: RfqPageProps) {
   const params = await searchParams;
   const initialProduct = typeof params.product === "string" ? params.product : "";
   const initialQuantity = typeof params.quantity === "string" ? params.quantity : "";
+  const briefId =
+    initialProduct || initialQuantity || params.brief === undefined
+      ? undefined
+      : typeof params.brief === "string" && /^[a-f0-9-]{36}$/.test(params.brief)
+        ? params.brief
+        : "invalid";
   const [productLine, skuLine] = initialProduct.split(/\r?\n/, 2);
   const directProduct = skuLine
     ? getAllProducts().find(
@@ -181,6 +188,8 @@ export default async function RfqPage({ searchParams }: RfqPageProps) {
               </p>
             </div>
             <RfqForm
+              key={briefId}
+              briefId={briefId}
               initialProduct={initialProduct}
               initialQuantity={initialQuantity}
               productReference={

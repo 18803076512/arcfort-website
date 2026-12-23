@@ -1,11 +1,12 @@
 "use client";
 
 import { type FormEvent, useRef, useState } from "react";
+import { stageRfqBrief } from "@/lib/rfq-brief";
 import { useRouter } from "next/navigation";
 import { RfqBuilderHydrationGuard } from "@/components/rfq/RfqBuilderHydrationGuard";
 import { trackAnalyticsEvent } from "@/lib/analytics-events";
 import {
-  buildWeldingMachineRfqHref,
+  buildWeldingMachineRfqDraft,
   weldingMachineAccessoryOptions,
   weldingMachineArrangementOptions,
   weldingMachineDocumentOptions,
@@ -13,7 +14,11 @@ import {
   weldingMachineProcessOptions,
 } from "@/lib/welding-machine-rfq-builder";
 
-export function WeldingMachineRfqBuilder() {
+export function WeldingMachineRfqBuilder({
+  location = "welding_machines_category",
+}: {
+  location?: "welding_machines_category" | "welding_machine_guide";
+}) {
   const router = useRouter();
   const interactionTrackedRef = useRef(false);
   const [processes, setProcesses] = useState<string[]>([]);
@@ -32,7 +37,7 @@ export function WeldingMachineRfqBuilder() {
     }
 
     const tracked = trackAnalyticsEvent("machine_rfq_builder_start", {
-      location: "welding_machines_category",
+      location,
     });
 
     if (tracked) {
@@ -54,6 +59,7 @@ export function WeldingMachineRfqBuilder() {
     event.preventDefault();
 
     trackAnalyticsEvent("machine_rfq_builder_continue", {
+      location,
       process_count: processes.length,
       accessory_count: accessories.length,
       document_count: documents.length,
@@ -66,17 +72,19 @@ export function WeldingMachineRfqBuilder() {
     });
 
     router.push(
-      buildWeldingMachineRfqHref({
-        processes,
-        application,
-        electricalInput,
-        arrangement,
-        accessories,
-        documents,
-        destination,
-        quantity,
-        packing,
-      }),
+      stageRfqBrief(
+        buildWeldingMachineRfqDraft({
+          processes,
+          application,
+          electricalInput,
+          arrangement,
+          accessories,
+          documents,
+          destination,
+          quantity,
+          packing,
+        }),
+      ),
     );
   }
 
@@ -95,8 +103,8 @@ export function WeldingMachineRfqBuilder() {
           </h3>
         </div>
         <p className="max-w-sm text-xs font-semibold leading-5 text-slate-600">
-          Buyer requirements organize the RFQ; the proposed model and technical data remain subject
-          to document review.
+          Describe the equipment you need. We will review the proposed model and its technical
+          documents before quoting.
         </p>
       </div>
 
@@ -192,7 +200,7 @@ export function WeldingMachineRfqBuilder() {
             <input
               id="machine-destination"
               type="text"
-              maxLength={120}
+              maxLength={100}
               value={destination}
               onChange={(event) => setDestination(event.target.value)}
               placeholder="Country where the equipment will be installed or sold"
@@ -249,7 +257,7 @@ export function WeldingMachineRfqBuilder() {
               htmlFor="machine-quantity"
               className="block text-xs font-bold uppercase tracking-[0.14em] text-slate-700"
             >
-              Quantity or trial-order plan
+              Number of machines or systems
             </label>
             <input
               id="machine-quantity"
@@ -257,7 +265,7 @@ export function WeldingMachineRfqBuilder() {
               maxLength={120}
               value={quantity}
               onChange={(event) => setQuantity(event.target.value)}
-              placeholder="Example: 2 trial units / 20 units for distributor review"
+              placeholder="Example: 2 systems"
               className="mt-2 block min-h-12 w-full border-slate-300 bg-white text-sm text-arc-midnight placeholder:text-slate-400 focus:border-arc-blue focus:ring-arc-blue"
             />
           </div>

@@ -4,6 +4,32 @@ This append-only log records substantial Codex work so future sessions can under
 why it changed and which risks remain. Add the newest entry at the top, below this introduction. Do
 not include secrets, buyer PII, private prospect data or unconfirmed claims.
 
+## 2026-12-23 - Keep Guided Purchasing Briefs Out Of Navigation URLs
+
+- **Task** — Pass a guided brief directly to the RFQ form in the same tab and preserve the
+  established catalog and guide links.
+- **Files changed** — The RFQ page and form, guide template, six builder components and their
+  prompt modules, lib/rfq-brief.ts, six builder test scripts, scripts/verify-rfq-brief.ts,
+  scripts/test-rfq-form-browser.ts and this log.
+- **Data changed** — The six builders hand off buyer text in memory. The query carries a random
+  single-use reference. Pending values expire after two minutes or on receipt. Neither the saved
+  catalog list nor the server-side submission and delivery protocols change. The equipment
+  destination prefills the country field. Dedicated fields own editable quantities. Builder
+  prompts no longer promise that a buyer will provide evidence. Machine analytics distinguish
+  the guide from the category via a fixed location value.
+- **Visual changes** — Add draft status and recovery messages, a saved-list choice on guided
+  requests and a specific unit-count example on the equipment builder.
+- **SEO impact** — No new public page, sitemap, product claim, structured data or canonical change.
+- **Known issues** — Reload, copying the URL, expiry or a full document navigation cannot recover
+  the brief. The form explains how to continue. A missing brief excludes any pre-existing list
+  until the buyer explicitly includes it. Empty, truncated or repeated brief references use
+  the same recovery state. Legacy incoming product parameters remain supported.
+- **Reusable knowledge** — The builder tests cover single-use references, timeout and independent
+  pending briefs. The local browser suite checks hydration, transfer, recovery and isolation of
+  saved items. Only synthetic data is used.
+- **Next recommended action** — Verify a fresh guided brief, a saved list and a copied link on
+  a phone. Check the exact candidate in CI before publication. No analytics stream is enabled.
+
 ## 2026-12-23 - Review Equipment Counts And Keep Analytics Choices Reachable
 
 - **Task** — Clarify how many systems are requested on the equipment guide and builder paths.

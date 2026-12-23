@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 
 import assert from "node:assert/strict";
+import { verifyPrivateBrief } from "./verify-rfq-brief.ts";
 import { readFileSync } from "node:fs";
 import { productCategories } from "../content/categories.ts";
-import { buildMigRfqHref, buildMigRfqPrompt, migPartOptions } from "../lib/mig-rfq-builder.ts";
+import { buildMigRfqDraft, buildMigRfqPrompt, migPartOptions } from "../lib/mig-rfq-builder.ts";
 
 const migCategory = productCategories.find((category) => category.slug === "mig-mag-torch-parts");
 
@@ -65,7 +66,7 @@ assert.match(unknownPrompt, /Catalog series \/ torch model: Unknown \/ other/);
 assert.match(unknownPrompt, /Please help identify from photos or sample/);
 assert.match(unknownPrompt, /Please advise suitable trial-order quantity/);
 
-const href = buildMigRfqHref({
+const draft = buildMigRfqDraft({
   torchFamily: "15AK catalog reference group",
   torchArrangement: "Complete torch or cable assembly",
   components: [...migPartOptions.slice(0, 4)],
@@ -74,10 +75,9 @@ const href = buildMigRfqHref({
   quantity: "Trial order",
   packing: "Standard export packing",
 });
-assert.ok(href.startsWith("/rfq?product="));
-const hrefUrl = new URL(href, "https://www.arcfortweld.com");
-assert.match(hrefUrl.searchParams.get("product") ?? "", /15AK catalog reference group/);
-assert.equal(hrefUrl.searchParams.get("quantity"), "Trial order");
+verifyPrivateBrief(draft);
+assert.match(draft.productRequirements, /15AK catalog reference group/);
+assert.equal(draft.quantity, "Trial order");
 
 const categoryTemplateSource = readFileSync(
   new URL("../components/content/CategoryPageTemplate.tsx", import.meta.url),

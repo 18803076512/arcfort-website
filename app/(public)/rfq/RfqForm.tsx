@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { takeRfqBrief } from "@/lib/rfq-brief";
 import { useRfqList } from "@/components/rfq/useRfqList";
 import { trackAnalyticsEvent } from "@/lib/analytics-events";
 import { siteConfig } from "@/lib/content/site";
@@ -182,6 +183,7 @@ function getStoredSourceAttribution(): SourceAttribution {
 }
 
 type RfqFormProps = {
+  briefId?: string;
   initialProduct?: string;
   initialQuantity?: string;
   productReference?: { title: string; sku: string };
@@ -189,6 +191,7 @@ type RfqFormProps = {
 };
 
 export function RfqForm({
+  briefId,
   initialProduct = "",
   initialQuantity = "",
   productReference: catalogReference,
@@ -201,6 +204,8 @@ export function RfqForm({
   });
   const [website, setWebsite] = useState("");
   const [startedAt] = useState(() => Date.now());
+  const lastBrief = useRef<string | undefined>(undefined);
+  const [briefStatus, setBriefStatus] = useState<"loaded" | "missing" | null>(null);
   const [isInteractive, setIsInteractive] = useState(false);
   const [attachments, setAttachments] = useState<File[]>([]);
   const [errors, setErrors] = useState<FormErrors>({});
@@ -274,8 +279,24 @@ export function RfqForm({
   const fileSummary = useMemo(() => createFileSummary(attachments), [attachments]);
 
   useEffect(() => {
+    if (briefId && lastBrief.current !== briefId) {
+      lastBrief.current = briefId;
+      const draft = takeRfqBrief(briefId);
+      if (draft) {
+        setValues((current) => ({
+          ...current,
+          productRequirements: draft.productRequirements,
+          quantity: draft.quantity,
+          country: draft.country ?? current.country,
+        }));
+      } else {
+        // Never substitute unrelated saved parts for an expired or copied brief.
+        setIncludeSavedProducts(false);
+      }
+      setBriefStatus(draft ? "loaded" : "missing");
+    }
     setIsInteractive(true);
-  }, []);
+  }, [briefId]);
 
   useEffect(() => {
     if (selectedProducts.length === 0) {
@@ -312,7 +333,7 @@ export function RfqForm({
       form_entry:
         selectedProducts.length > 0
           ? "selected_products"
-          : initialProduct.trim()
+          : initialProduct.trim() || briefStatus === "loaded"
             ? "prefilled_requirement"
             : "blank_form",
       selected_product_count: selectedProducts.length,
@@ -804,6 +825,7 @@ export function RfqForm({
             setAttemptSnapshot(null);
             setSubmittedSummary(null);
             submissionAttemptRef.current = null;
+            setBriefStatus(null);
             setIsSubmitted(false);
           }}
           className="button-base button-primary mt-6"
@@ -837,6 +859,17 @@ export function RfqForm({
           </p>
         </div>
       ) : null}
+      {briefStatus && (
+        <p
+          role="status"
+          data-rfq-brief={briefStatus}
+          className="mb-3 border-l-4 border-arc-blue bg-arc-frost px-4 py-3 text-sm leading-6 text-arc-midnight"
+        >
+          {briefStatus === "loaded"
+            ? "Your brief is ready to review. It stays in this tab and will be lost if you reload."
+            : "This link contains no saved brief. Return to the builder or enter your requirements below."}
+        </p>
+      )}
       <div id="rfq-load-status" role="status" className="mb-2 text-sm text-slate-600">
         <p className="sr-only">
           {isInteractive ? "Inquiry form ready." : "Preparing the inquiry form."}
@@ -960,7 +993,8 @@ export function RfqForm({
                   {savedProducts.length}
                 </span>
               </div>
-              {savedProducts.length > 0 && (catalogReference || !includeSavedProducts) ? (
+              {savedProducts.length > 0 &&
+              (catalogReference || briefId || equipment || !includeSavedProducts) ? (
                 <>
                   <label className="mt-1 flex min-h-11 cursor-pointer items-center gap-3 text-sm font-bold">
                     <input

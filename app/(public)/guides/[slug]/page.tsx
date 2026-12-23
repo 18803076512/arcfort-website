@@ -375,7 +375,7 @@ export default async function GuideDetailPage({ params }: GuideRouteProps) {
           className="section-space bg-arc-frost"
         >
           <Container>
-            <WeldingMachineRfqBuilder />
+            <WeldingMachineRfqBuilder location="welding_machine_guide" />
           </Container>
         </section>
       ) : null}

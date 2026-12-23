@@ -61,7 +61,10 @@ function normalizeSelection(values: string[], allowedValues: readonly string[]) 
     .filter((value) => allowed.has(value));
 }
 
-export function buildWeldingMachineRfqPrompt(input: WeldingMachineRfqBuilderInput) {
+export function buildWeldingMachineRfqPrompt(
+  input: WeldingMachineRfqBuilderInput,
+  mode: "standalone" | "form" = "standalone",
+) {
   const processes = normalizeSelection(input.processes, weldingMachineProcessOptions);
   const accessories = normalizeSelection(input.accessories, weldingMachineAccessoryOptions);
   const documents = normalizeSelection(input.documents, weldingMachineDocumentOptions);
@@ -81,21 +84,23 @@ export function buildWeldingMachineRfqPrompt(input: WeldingMachineRfqBuilderInpu
     `Preferred equipment arrangement: ${arrangement}`,
     `Required accessories: ${accessories.length > 0 ? accessories.join(", ") : "Please propose an itemized standard package"}`,
     `Documents requested for the exact proposed model: ${documents.length > 0 ? documents.join(", ") : "Product data sheet and available documents for review"}`,
-    `Destination country: ${destination || "To be provided"}`,
-    `Quantity or trial-order plan: ${quantity || "Please advise a suitable trial-order option"}`,
+    ...(mode === "standalone" ? [`Destination country: ${destination || "To be provided"}`] : []),
+    ...(mode === "standalone"
+      ? [
+          `Quantity or trial-order plan: ${quantity || "Please advise a suitable trial-order option"}`,
+        ]
+      : []),
     `Packing / OEM requirement: ${packing}`,
-    "Buyer evidence: I can provide the intended process, material and application, site electrical requirement, current-equipment nameplate, accessory list or target-market document requirements.",
+    "For review: please identify any missing application, drawing or site information needed to assess feasibility.",
     "Please propose a model and itemized accessory package, then confirm technical data, available documents, MOQ, lead time and delivery terms before quotation. No unverified rating or certification should be assumed.",
   ].join("\n");
 }
 
-export function buildWeldingMachineRfqHref(input: WeldingMachineRfqBuilderInput) {
-  const params = new URLSearchParams({ product: buildWeldingMachineRfqPrompt(input) });
+export function buildWeldingMachineRfqDraft(input: WeldingMachineRfqBuilderInput) {
   const quantity = normalizeBuyerValue(input.quantity, 120);
-
-  if (quantity) {
-    params.set("quantity", quantity);
-  }
-
-  return `/rfq?${params.toString()}`;
+  return {
+    productRequirements: buildWeldingMachineRfqPrompt(input, "form"),
+    quantity,
+    country: normalizeBuyerValue(input.destination, 100),
+  };
 }

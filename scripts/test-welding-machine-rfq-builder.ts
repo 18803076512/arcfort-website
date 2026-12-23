@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 
 import assert from "node:assert/strict";
+import { stageRfqBrief, takeRfqBrief } from "../lib/rfq-brief.ts";
+import { verifyPrivateBrief } from "./verify-rfq-brief.ts";
 import { readFileSync } from "node:fs";
 import { productCategories } from "../content/categories.ts";
 import { guides } from "../content/guides.ts";
 import {
-  buildWeldingMachineRfqHref,
+  buildWeldingMachineRfqDraft,
   buildWeldingMachineRfqPrompt,
   weldingMachineAccessoryOptions,
   weldingMachineDocumentOptions,
@@ -67,7 +69,7 @@ assert.match(unknownPrompt, /Not confirmed - supplier should request voltage/);
 assert.match(unknownPrompt, /Please propose an itemized standard package/);
 assert.match(unknownPrompt, /Please advise a suitable trial-order option/);
 
-const href = buildWeldingMachineRfqHref({
+const draft = buildWeldingMachineRfqDraft({
   processes: ["Plasma cutting"],
   application: "Metal cutting workshop",
   electricalInput: "Buyer will provide site record",
@@ -78,10 +80,30 @@ const href = buildWeldingMachineRfqHref({
   quantity: "3 units",
   packing: "Standard export packing",
 });
-assert.ok(href.startsWith("/rfq?product="));
-const hrefUrl = new URL(href, "https://www.arcfortweld.com");
-assert.match(hrefUrl.searchParams.get("product") ?? "", /Plasma cutting/);
-assert.equal(hrefUrl.searchParams.get("quantity"), "3 units");
+verifyPrivateBrief(draft);
+assert.match(draft.productRequirements, /Plasma cutting/);
+assert.equal(draft.quantity, "3 units");
+assert.equal(draft.country, "Saudi Arabia");
+assert.doesNotMatch(unknownPrompt, /I can provide/);
+
+// Distinct pending transfers cannot consume one another. Expiration must also
+// work if the browser suspended timers while this tab was in the background.
+const first = stageRfqBrief({ productRequirements: "Synthetic A", quantity: "1 unit" }).split(
+  "=",
+)[1];
+const second = stageRfqBrief({ productRequirements: "Synthetic B", quantity: "2 units" }).split(
+  "=",
+)[1];
+assert.notEqual(first, second);
+assert.equal(takeRfqBrief("unknown"), undefined);
+assert.equal(takeRfqBrief(second)?.quantity, "2 units");
+const originalNow = Date.now;
+try {
+  Date.now = () => originalNow() + 121_000;
+  assert.equal(takeRfqBrief(first), undefined);
+} finally {
+  Date.now = originalNow;
+}
 
 const categoryTemplateSource = readFileSync(
   new URL("../components/content/CategoryPageTemplate.tsx", import.meta.url),

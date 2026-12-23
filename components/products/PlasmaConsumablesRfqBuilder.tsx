@@ -1,11 +1,12 @@
 "use client";
 
 import { type FormEvent, useRef, useState } from "react";
+import { stageRfqBrief } from "@/lib/rfq-brief";
 import { useRouter } from "next/navigation";
 import { RfqBuilderHydrationGuard } from "@/components/rfq/RfqBuilderHydrationGuard";
 import { trackAnalyticsEvent } from "@/lib/analytics-events";
 import {
-  buildPlasmaRfqHref,
+  buildPlasmaRfqDraft,
   plasmaConsumableOptions,
   plasmaPackingOptions,
 } from "@/lib/plasma-rfq-builder";
@@ -64,13 +65,15 @@ export function PlasmaConsumablesRfqBuilder({ torchFamilies }: PlasmaConsumables
     });
 
     router.push(
-      buildPlasmaRfqHref({
-        torchFamily: selectedFamily,
-        components,
-        existingReference,
-        quantity,
-        packing,
-      }),
+      stageRfqBrief(
+        buildPlasmaRfqDraft({
+          torchFamily: selectedFamily,
+          components,
+          existingReference,
+          quantity,
+          packing,
+        }),
+      ),
     );
   }
 

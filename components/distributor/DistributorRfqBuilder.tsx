@@ -1,11 +1,12 @@
 "use client";
 
 import { type FormEvent, useRef, useState } from "react";
+import { stageRfqBrief } from "@/lib/rfq-brief";
 import { useRouter } from "next/navigation";
 import { RfqBuilderHydrationGuard } from "@/components/rfq/RfqBuilderHydrationGuard";
 import { trackAnalyticsEvent } from "@/lib/analytics-events";
 import {
-  buildDistributorRfqHref,
+  buildDistributorRfqDraft,
   distributorBuyerProfileOptions,
   distributorEvidenceOptions,
   distributorPackingOptions,
@@ -86,7 +87,7 @@ export function DistributorRfqBuilder() {
       readiness_count: readiness.completeCount,
     });
 
-    router.push(buildDistributorRfqHref(input));
+    router.push(stageRfqBrief(buildDistributorRfqDraft(input)));
   }
 
   return (

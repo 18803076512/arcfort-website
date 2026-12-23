@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 
 import assert from "node:assert/strict";
+import { verifyPrivateBrief } from "./verify-rfq-brief.ts";
 import { readFileSync } from "node:fs";
 import {
-  buildOemRfqHref,
+  buildOemRfqDraft,
   buildOemRfqPrompt,
   getOemRfqReadiness,
   oemEvidenceOptions,
@@ -31,13 +32,12 @@ assert.match(prompt, /Packing approach: Private label individual packaging/);
 assert.match(prompt, /Files to review:/);
 assert.match(prompt, /before quotation/);
 
-const href = buildOemRfqHref(input);
-assert.ok(href.startsWith("/rfq?product="));
-const hrefUrl = new URL(href, "https://www.arcfortweld.com");
-assert.match(hrefUrl.searchParams.get("product") ?? "", /Trial order planning/);
-assert.equal(hrefUrl.searchParams.get("quantity"), input.quantity);
-assert.equal(hrefUrl.searchParams.has("logo"), false);
-assert.equal(hrefUrl.searchParams.has("drawing"), false);
+const draft = buildOemRfqDraft(input);
+const target = verifyPrivateBrief(draft);
+assert.match(draft.productRequirements, /Trial order planning/);
+assert.equal(draft.quantity, input.quantity);
+assert.equal(target.searchParams.has("logo"), false);
+assert.equal(target.searchParams.has("drawing"), false);
 
 const emptyReadiness = getOemRfqReadiness({
   productScopes: [],
@@ -66,7 +66,10 @@ const fallbackPrompt = buildOemRfqPrompt({
   packing: "",
 });
 assert.match(fallbackPrompt, /Packing approach: Packing format requires supplier review/);
-assert.match(buildOemRfqPrompt({ ...input, packing: "Standard export packing" }), /Packing approach: Standard export packing/);
+assert.match(
+  buildOemRfqPrompt({ ...input, packing: "Standard export packing" }),
+  /Packing approach: Standard export packing/,
+);
 assert.match(fallbackPrompt, /Please help define the product range/);
 assert.match(fallbackPrompt, /Please advise available OEM options/);
 assert.match(fallbackPrompt, /Exact quantity will be entered on the RFQ form/);
@@ -85,7 +88,10 @@ assert.equal(oemProductScopeOptions.length, 6);
 assert.equal(oemServiceOptions.length, 6);
 assert.equal(oemEvidenceOptions.length, 6);
 
-const pageSource = readFileSync(new URL("../app/(public)/oem-service/page.tsx", import.meta.url), "utf8");
+const pageSource = readFileSync(
+  new URL("../app/(public)/oem-service/page.tsx", import.meta.url),
+  "utf8",
+);
 const sitemapSource = readFileSync(new URL("../app/sitemap.ts", import.meta.url), "utf8");
 const builderSource = readFileSync(
   new URL("../components/oem/OemRfqBuilder.tsx", import.meta.url),
@@ -98,7 +104,10 @@ assert.match(pageSource, /arcfort-oem-consumables-workbench\.png/);
 assert.match(pageSource, /Representative product and packing reference/);
 assert.match(pageSource, /not proof of an\s+exact SKU or production facility/);
 assert.match(sitemapSource, /"\/oem-service":\s*siteConfig\.oemLastModified/);
-assert.match(sitemapSource, /lastModified:\s*pageDates\[route\]\s*\?\?\s*siteConfig\.contentLastModified/);
+assert.match(
+  sitemapSource,
+  /lastModified:\s*pageDates\[route\]\s*\?\?\s*siteConfig\.contentLastModified/,
+);
 assert.match(builderSource, /oem_rfq_builder_start/);
 assert.match(builderSource, /oem_rfq_builder_continue/);
 assert.match(builderSource, /Continue to OEM RFQ/);
