@@ -4,6 +4,26 @@ This append-only log records substantial Codex work so future sessions can under
 why it changed and which risks remain. Add the newest entry at the top, below this introduction. Do
 not include secrets, buyer PII, private prospect data or unconfirmed claims.
 
+## 2026-12-23 - Review Equipment Counts And Keep Analytics Choices Reachable
+
+- **Task** — Clarify how many systems are requested on the equipment guide and builder paths.
+  Keep all optional analytics controls reachable on a short screen.
+- **Files changed** — RfqForm, lib/rfq-qualification.ts, scripts/test-rfq-email.ts,
+  components/AnalyticsTracker.tsx, app/globals.css and this log.
+- **Visual changes** — Show an equipment quantity label and example for the two equipment
+  templates. Allow the optional banner to wrap its controls and scroll inside the visible area.
+- **Data changed** — No change to the catalog, compatibility evidence, images, metadata, storage
+  or provider configuration. The existing readiness calculation separates system counts from
+  saved part quantities. No buyer information is used in the test fixtures.
+- **SEO impact** — No route, sitemap, canonical link or schema changes.
+- **Known issues** — The equipment prompts rely on the guide and builder headings. Free-form
+  requests need human review. The isolated analytics check uses a script stub. Actual reporting
+  and physical phone behavior remain unverified.
+- **Reusable knowledge** — The RFQ tests exercise both equipment entry points and mixed lists,
+  including empty or zero part quantities and a saved SKU that cannot identify a machine.
+- **Next recommended action** — Confirm both templates on a phone before publishing. Keep
+  production analytics off until the owner has a reviewed data stream and consent test.
+
 ## 2026-12-22 - Keep Direct Quotes Separate From Unrelated Line Quantities
 
 - **Task** — Correct mixed catalog and saved-list drafts and reject mismatched

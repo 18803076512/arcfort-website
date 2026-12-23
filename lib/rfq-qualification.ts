@@ -57,10 +57,12 @@ export function hasUnlistedCatalogSku(details: string, selectedSkus: string[]) {
   return false;
 }
 
+const selectedLinePlan = "See selected product line quantities";
+
 function hasBuyerQuantityEvidence(quantity: string, productText: string) {
   const trimmedQuantity = quantity.trim();
 
-  if (trimmedQuantity !== "See selected product line quantities") {
+  if (trimmedQuantity !== selectedLinePlan) {
     return hasDirectQuantityEvidence(trimmedQuantity);
   }
 
@@ -83,17 +85,41 @@ function hasBuyerQuantityEvidence(quantity: string, productText: string) {
   );
 }
 
+// Only route the two structured equipment templates. A part request may
+// mention its welding machine without asking for a machine quotation.
+const equipmentHeading =
+  /^(?:Reference guide: Welding Machine Sourcing Checklist and RFQ Guide|Welding and cutting equipment RFQ)[ \t]*$/im;
+
+export function isEquipmentRfq(details: string) {
+  return equipmentHeading.test(details.trim());
+}
+
+// A process, weight or part quantity is not a number of complete systems.
+const equipmentCount =
+  /^(?:[1-9]\d{0,2}(?:,\d{3})+|0*[1-9]\d*)\s*(?:(?:trial|pilot|initial)\s+)?(?:units?|sets?|machines?|systems?)?$/i;
+
 export function buildRfqQuotationReadiness(
   payload: Pick<RfqTextValues, "country" | "quantity" | "productRequirements" | "message">,
   attachments: RfqQualificationAttachment[],
 ): RfqQuotationReadiness {
   const productText = payload.productRequirements.trim();
   const combinedText = `${payload.productRequirements}\n${payload.message}`;
-  const hasQuantity = hasBuyerQuantityEvidence(payload.quantity, productText);
+  const equipmentStart = productText.search(equipmentHeading);
+  const equipment = equipmentStart >= 0;
+  // In mixed inquiries, the catalog SKU and its quantity describe the saved part.
+  const technicalText = equipment ? productText.slice(equipmentStart) : productText;
+  const needsPartQuantities =
+    equipment &&
+    productText.startsWith("Selected products:") &&
+    !hasBuyerQuantityEvidence(selectedLinePlan, productText);
+  const hasOrderQuantity = equipment
+    ? equipmentCount.test(payload.quantity.trim())
+    : hasBuyerQuantityEvidence(payload.quantity, productText);
+  const hasQuantity = hasOrderQuantity && !needsPartQuantities;
   const hasCountry = Boolean(payload.country.trim());
   const hasAttachment = attachments.length > 0;
-  const hasTechnicalReference = technicalReferencePattern.test(productText);
-  const hasDimensionalReference = dimensionalReferencePattern.test(productText);
+  const hasTechnicalReference = technicalReferencePattern.test(technicalText);
+  const hasDimensionalReference = dimensionalReferencePattern.test(technicalText);
   const hasProductEvidence = hasAttachment || hasTechnicalReference || hasDimensionalReference;
   const isReadyForSalesReview = hasQuantity && hasCountry && hasProductEvidence;
   const confirmedSignals = [
@@ -108,27 +134,46 @@ export function buildRfqQuotationReadiness(
   ].filter(Boolean);
   const followUpItems: string[] = [];
 
-  if (!hasQuantity) {
-    followUpItems.push("Confirm the required quantity or order plan for each requested item.");
+  if (!hasOrderQuantity) {
+    followUpItems.push(
+      equipment
+        ? "Confirm how many machines or complete systems are needed."
+        : "Confirm the required quantity or order plan for each requested item.",
+    );
+  }
+
+  if (needsPartQuantities) {
+    followUpItems.push("Confirm the quantity for each saved part separately from the equipment.");
   }
 
   if (!hasCountry) {
     followUpItems.push("Confirm the destination country for packing and delivery planning.");
   }
 
-  if (!hasProductEvidence) {
+  if (equipment) {
+    followUpItems.push(
+      "Review the process, materials and size range in the request and message. Clarify any missing operating limits or throughput targets.",
+      "Check the site power supply, scope of automation and required acceptance documents.",
+    );
+    if (!hasAttachment) {
+      followUpItems.push("Ask for a representative drawing or project specification if available.");
+    }
+    followUpItems.push(
+      "Verify the proposed configuration and its technical data sheet before confirming supply or lead time.",
+    );
+  } else if (!hasProductEvidence) {
     followUpItems.push(
       "Confirm the part number, torch or machine model, size, thread, or marked dimensions as applicable.",
     );
   }
 
-  if (!hasAttachment) {
+  if (!equipment && !hasAttachment) {
     followUpItems.push(
       "Request a drawing, product list, or clear sample photos when compatibility cannot be verified from the written details.",
     );
   }
 
-  if (!packagingPattern.test(combinedText)) {
+  if (!equipment && !packagingPattern.test(combinedText)) {
     followUpItems.push(
       "Confirm standard export packing or any logo, private-label, or carton requirement.",
     );

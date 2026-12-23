@@ -163,34 +163,37 @@ function ensureGtag() {
 }
 
 function AnalyticsConsentBanner() {
+  const choiceClassName =
+    "inline-flex min-h-11 flex-auto items-center justify-center border border-arc-blue bg-white px-3 text-sm font-bold text-arc-blue transition hover:bg-arc-frost";
+
   return (
     <aside
       aria-label="Analytics preferences"
-      className="fixed inset-x-3 bottom-20 z-[60] border border-slate-300 bg-white p-4 shadow-industrial sm:p-5 md:bottom-6 md:left-6 md:right-auto md:max-w-xl"
+      className="analytics-banner fixed z-[60] overflow-y-auto overscroll-contain border border-slate-300 bg-white p-4 shadow-industrial sm:p-5 md:max-w-xl"
     >
       <p className="font-display text-lg font-black text-arc-midnight">Optional analytics</p>
-      <p className="mt-2 text-sm leading-6 text-slate-600">
-        Allow anonymous page and inquiry-path measurement. RFQ names, email addresses, phone
-        numbers, messages and uploaded files are never sent to analytics.
+      <p className="mt-2 text-sm leading-5 text-slate-700">
+        May we use Google Analytics to measure page views and inquiry steps? We exclude your contact
+        details, messages and files.
       </p>
-      <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+      <div className="mt-3 flex flex-wrap gap-2 sm:items-center">
         <button
           type="button"
           onClick={() => writeAnalyticsConsent("granted")}
-          className="inline-flex min-h-11 items-center justify-center bg-arc-blue px-5 text-sm font-bold uppercase tracking-[0.12em] text-white transition hover:bg-arc-midnight"
+          className={choiceClassName}
         >
           Allow Analytics
         </button>
         <button
           type="button"
           onClick={() => writeAnalyticsConsent("denied")}
-          className="inline-flex min-h-11 items-center justify-center border border-slate-300 px-5 text-sm font-bold uppercase tracking-[0.12em] text-slate-700 transition hover:border-arc-blue hover:text-arc-blue"
+          className={choiceClassName}
         >
           Decline
         </button>
         <Link
           href="/privacy"
-          className="inline-flex min-h-11 items-center justify-center px-3 text-sm font-bold text-arc-blue hover:text-arc-midnight"
+          className="inline-flex min-h-11 flex-auto items-center justify-center px-3 text-sm font-bold text-arc-blue underline hover:text-arc-midnight"
         >
           Privacy notice
         </Link>

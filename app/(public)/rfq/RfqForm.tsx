@@ -50,7 +50,11 @@ import {
   getOrCreateRfqSubmissionAttempt,
   type RfqSubmissionAttempt,
 } from "@/lib/rfq-idempotency";
-import { buildRfqQuotationReadiness, hasUnlistedCatalogSku } from "@/lib/rfq-qualification";
+import {
+  isEquipmentRfq,
+  buildRfqQuotationReadiness,
+  hasUnlistedCatalogSku,
+} from "@/lib/rfq-qualification";
 import { applyRfqQuickTemplate } from "@/lib/rfq-quick-template";
 
 type RfqFormValues = RfqTextValues;
@@ -234,7 +238,9 @@ export function RfqForm({
       values.productRequirements,
       selectedProducts.map((item) => item.sku),
     );
+  const equipment = isEquipmentRfq(values.productRequirements);
   const hasCompleteLineItemQuantities =
+    !equipment &&
     selectedProducts.length > 0 &&
     !needsCatalogQuantity &&
     selectedProducts.every((item) => Boolean(item.requestedQuantity?.trim()));
@@ -1177,14 +1183,16 @@ export function RfqForm({
           />
           <FormField
             id="quantity"
-            label="Overall Quantity / Order Plan"
+            label={equipment ? "Number of Machines or Systems" : "Overall Quantity / Order Plan"}
             value={values.quantity}
             error={errors.quantity}
             required={!hasCompleteLineItemQuantities}
             placeholder={
-              hasCompleteLineItemQuantities
-                ? "Optional summary; line quantities are listed above"
-                : "Example: 500 pcs / mixed order"
+              equipment
+                ? "Example: 2 systems"
+                : hasCompleteLineItemQuantities
+                  ? "Optional summary; line quantities are listed above"
+                  : "Example: 500 pcs / mixed order"
             }
             onChange={(value) => updateValue("quantity", value)}
           />

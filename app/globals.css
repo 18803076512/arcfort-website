@@ -110,6 +110,24 @@ main:focus {
 }
 
 @layer components {
+  .analytics-banner {
+    --banner-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+    --banner-top: calc(0.75rem + env(safe-area-inset-top, 0px));
+    bottom: var(--banner-bottom);
+    left: max(0.75rem, env(safe-area-inset-left, 0px));
+    right: max(0.75rem, env(safe-area-inset-right, 0px));
+    max-height: calc(100vh - var(--banner-bottom) - var(--banner-top));
+    max-height: calc(100dvh - var(--banner-bottom) - var(--banner-top));
+  }
+
+  @media (min-width: 768px) {
+    .analytics-banner {
+      --banner-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+      left: max(1.5rem, env(safe-area-inset-left, 0px));
+      right: auto;
+    }
+  }
+
   .site-container {
     width: min(100%, var(--container-max));
     margin-inline: auto;

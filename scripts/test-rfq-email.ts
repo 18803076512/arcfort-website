@@ -122,6 +122,100 @@ assert.match(incompleteReadiness.followUpItems.join("\n"), /part number/);
 assert.match(incompleteReadiness.followUpItems.join("\n"), /sample photos/);
 assert.doesNotMatch(incompleteReadiness.label, /New Zealand|Trial order/);
 
+// Template headings identify the requested scope, never the machine's capability.
+for (const heading of [
+  "Reference guide: Welding Machine Sourcing Checklist and RFQ Guide",
+  "Welding and cutting equipment RFQ",
+]) {
+  const equipment = {
+    ...payload,
+    productRequirements: heading + "\r\nApplication: workshop equipment",
+    quantity: "Cutting equipment",
+    message: "Please review our equipment specifications.",
+  };
+  const review = buildRfqQuotationReadiness(equipment, []);
+  assert.equal(review.status, "technical_details_needed");
+  assert.deepEqual(review.confirmedSignals, ["Destination country provided"]);
+  for (const email of [
+    buildInquiryEmailText(equipment, [], reference, requestMeta),
+    buildInquiryEmailHtml(equipment, [], reference, requestMeta),
+  ]) {
+    assert.match(email, /how many machines or complete systems/);
+    assert.match(email, /throughput targets/);
+    assert.match(email, /site power supply/);
+    assert.match(email, /representative drawing/);
+    assert.match(email, /before confirming supply or lead time/);
+    assert.doesNotMatch(email, /thread, or marked dimensions|sample photos/);
+  }
+  const mixed = {
+    ...equipment,
+    productRequirements:
+      "Selected products:\n1. Contact tip | SKU: AF-MIG-CT-0005 | Requested quantity: 50 pcs\n\nAdditional product requirements:\n" +
+      equipment.productRequirements,
+    quantity: "See selected product line quantities",
+  };
+  assert.equal(buildRfqQuotationReadiness(mixed, attachments).status, "technical_details_needed");
+  assert.equal(
+    buildRfqQuotationReadiness({ ...mixed, quantity: "2 units" }, []).status,
+    "technical_details_needed",
+  );
+  const sized = { ...mixed, productRequirements: mixed.productRequirements + "\nMaterial: 6 mm" };
+  for (const quantity of ["10 pcs", "1 piece"]) {
+    const uncertain = buildRfqQuotationReadiness({ ...sized, quantity }, []);
+    assert.equal(uncertain.status, "technical_details_needed");
+    assert.match(uncertain.followUpItems.join("\n"), /how many machines/);
+  }
+  for (const line of ["", "0 pcs", "TBD"]) {
+    const missingPart = buildRfqQuotationReadiness(
+      {
+        ...sized,
+        quantity: "2 machines",
+        productRequirements: sized.productRequirements.replace("50 pcs", line),
+      },
+      [],
+    );
+    assert.equal(missingPart.status, "technical_details_needed");
+    assert.match(missingPart.followUpItems.join("\n"), /each saved part/);
+    assert.doesNotMatch(missingPart.followUpItems.join("\n"), /how many machines/);
+  }
+  assert.equal(
+    buildRfqQuotationReadiness({ ...sized, quantity: "2 machines" }, []).status,
+    "ready_for_sales_review",
+  );
+  for (const quantity of [
+    "2 kg",
+    "0 units",
+    "0.5 sets",
+    "2-4 systems",
+    "annual order",
+    "machine",
+    "MOQ",
+  ]) {
+    assert.equal(
+      buildRfqQuotationReadiness({ ...equipment, quantity }, attachments).status,
+      "technical_details_needed",
+    );
+  }
+  for (const quantity of ["1 machine", "2 systems", "3 sets", "2 trial units", "1"]) {
+    const complete = buildRfqQuotationReadiness({ ...equipment, quantity }, attachments);
+    assert.equal(complete.status, "ready_for_sales_review");
+    assert.doesNotMatch(
+      complete.followUpItems.join("\n"),
+      /how many machines|representative drawing/,
+    );
+    assert.equal(
+      buildRfqQuotationReadiness({ ...equipment, quantity }, []).status,
+      "technical_details_needed",
+    );
+  }
+}
+const machineSpare = buildRfqQuotationReadiness(
+  { ...payload, productRequirements: "Contact tips for a welding machine", quantity: "0 systems" },
+  [],
+);
+assert.match(machineSpare.followUpItems.join("\n"), /part number/);
+assert.doesNotMatch(machineSpare.followUpItems.join("\n"), /throughput targets/);
+
 const genericRequestReadiness = buildRfqQuotationReadiness(
   {
     country: "Canada",
