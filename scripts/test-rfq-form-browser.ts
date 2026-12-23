@@ -386,6 +386,11 @@ async function verifySavedTipWithDifferentDraft(page: Page, saved: ArcfortProduc
     (window as IntegrityWindow).__rfqIntegrity?.resolve?.(Response.json({ ok: true }));
   });
   await page.getByRole("button", { name: "Submit Another RFQ" }).waitFor();
+  const submittedDetails = page.locator("[data-rfq-submitted-details]");
+  assert.deepEqual(await submittedDetails.locator("p").allInnerTexts(), [
+    "Country: Canada",
+    "Quantity or order plan: 20 pcs",
+  ]);
   assert.equal(await readList(), before, "Omitted items must remain saved after success.");
 
   // Another tab can see a saved list but cannot recover an in-memory builder draft.
@@ -913,6 +918,10 @@ async function verifyBuilderHydrationGuard(browser: Browser) {
       serviceWorkers: "block",
       viewport: { width: 390, height: 900 },
     });
+    // Exercise the secure fallback on every builder even in modern Chromium.
+    await context.addInitScript(() => {
+      Object.defineProperty(globalThis.crypto, "randomUUID", { value: undefined });
+    });
     let delayedModules = 0;
     let blockedPosts = 0;
     await context.route("**/*", async (route) => {
@@ -946,6 +955,7 @@ async function verifyBuilderHydrationGuard(browser: Browser) {
       state: "visible",
     });
     assert.ok(delayedModules > 0, `${path} must exercise delayed scripts`);
+    assert.equal(await page.evaluate(() => typeof globalThis.crypto.randomUUID), "undefined");
     assert.equal(await input.isEnabled(), true, `${path} hydrated input`);
     assert.equal(await form.locator('button[type="submit"]').isEnabled(), true, path);
     assert.ok((await form.getByRole("status").innerText()).includes("RFQ builder ready."));

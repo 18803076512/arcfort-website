@@ -7,7 +7,7 @@ export function verifyPrivateBrief(draft: RfqBrief) {
   assert.deepEqual([...target.searchParams.keys()], ["brief"]);
   const briefId = target.searchParams.get("brief");
   assert.ok(briefId);
-  assert.match(briefId, /^[0-9a-f-]{36}$/);
+  assert.match(briefId, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
   assert.deepEqual(takeRfqBrief(briefId), draft);
   assert.equal(takeRfqBrief(briefId), undefined);
   assert.doesNotMatch(

@@ -739,7 +739,7 @@ export function RfqForm({
 
   if (isSubmitted && submittedSummary) {
     return (
-      <div className="border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <div className="min-w-0 border border-slate-200 bg-white p-5 shadow-sm [overflow-wrap:anywhere] sm:p-8">
         <div className="border-l-4 border-arc-signal bg-arc-frost p-5">
           <p className="text-sm font-bold uppercase tracking-[0.18em] text-arc-blue">
             Inquiry Submitted
@@ -800,6 +800,20 @@ export function RfqForm({
             <span className="font-bold text-arc-midnight">Email:</span>{" "}
             {submittedSummary.values.email}
           </p>
+          <div className="grid gap-4 sm:grid-cols-2" data-rfq-submitted-details>
+            <p>
+              <span className="font-bold text-arc-midnight">Country:</span>{" "}
+              {submittedSummary.values.country}
+            </p>
+            <p>
+              <span className="font-bold text-arc-midnight">
+                {isEquipmentRfq(submittedSummary.productRequirements)
+                  ? "Machines or systems:"
+                  : "Quantity or order plan:"}
+              </span>{" "}
+              {submittedSummary.quantity}
+            </p>
+          </div>
           <div>
             <span className="font-bold text-arc-midnight">Products:</span>
             <p className="mt-1 whitespace-pre-line leading-6">

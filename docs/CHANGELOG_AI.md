@@ -4,6 +4,24 @@ This append-only log records substantial Codex work so future sessions can under
 why it changed and which risks remain. Add the newest entry at the top, below this introduction. Do
 not include secrets, buyer PII, private prospect data or unconfirmed claims.
 
+## 2026-12-24 - Complete RFQ Handoffs And Buyer Confirmation Details
+
+- **Task** — Keep guided RFQs usable when the browser provides getRandomValues without
+  randomUUID. Let buyers check the submitted destination and quantity alongside their saved lines.
+- **Files changed** — lib/rfq-brief.ts, lib/rfq-idempotency.ts, the public RFQ form,
+  scripts/verify-rfq-brief.ts, scripts/test-rfq-form-browser.ts and this log.
+- **Data changed** — The handoff reuses the existing secure UUID function. The submission token
+  format, single-use reference lifetime, email and storage behavior remain unchanged.
+- **Visual changes** — The confirmation uses the submitted snapshot for country and quantity.
+  The quantity label identifies machines or systems on the two equipment templates. Long values
+  wrap on small screens.
+- **SEO impact** — No new URL, public product claim, canonical or metadata change.
+- **Known issues** — A browser still needs secure randomness. Device emulation does not certify
+  a physical phone, actual receipt, hosted CI or a production release.
+- **Reusable knowledge** — The handoff tests check UUID format. Seven browser routes exercise
+  the fallback with randomUUID unavailable. Direct product checks verify the final values.
+- **Next recommended action** — Check the exact draft build on a phone before publishing.
+
 ## 2026-12-23 - Keep Guided Purchasing Briefs Out Of Navigation URLs
 
 - **Task** — Pass a guided brief directly to the RFQ form in the same tab and preserve the
