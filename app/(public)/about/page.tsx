@@ -79,7 +79,7 @@ export default function AboutPage() {
         </Container>
       </div>
 
-      <section className="relative isolate overflow-hidden bg-arc-midnight text-white">
+      <section className="relative isolate flex min-h-[32rem] flex-col overflow-hidden bg-arc-midnight text-white">
         <Image
           src={aboutImage}
           alt="Representative welding torch parts, plasma cutting consumables and welding accessories arranged on a workbench"
@@ -89,8 +89,8 @@ export default function AboutPage() {
           className="absolute inset-0 -z-20 object-cover object-center"
         />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(5,15,28,0.98)_0%,rgba(7,21,36,0.92)_52%,rgba(7,21,36,0.52)_100%)]" />
-        <Container className="flex min-h-[32rem] items-center py-14 sm:py-16">
-          <div className="max-w-4xl">
+        <Container className="flex flex-1 items-center pb-5 pt-14 sm:pt-16">
+          <div className="min-w-0 max-w-4xl">
             <p className="section-eyebrow !text-arc-signal-light">
               The Company Behind ArcFort Weld
             </p>
@@ -112,7 +112,7 @@ export default function AboutPage() {
         </Container>
         <div
           data-nosnippet
-          className="absolute bottom-3 right-4 max-w-xs bg-arc-midnight/85 px-3 py-2 text-right text-[10px] leading-4 text-slate-300 sm:bottom-5 sm:right-6 sm:text-xs"
+          className="mx-4 mb-3 max-w-xs self-end bg-arc-midnight/85 px-3 py-2 text-right text-xs leading-4 text-slate-300 sm:mx-6 sm:mb-5"
         >
           Representative product-range image. Exact items are confirmed by quotation.
         </div>

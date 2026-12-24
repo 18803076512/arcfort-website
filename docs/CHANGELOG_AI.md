@@ -4,6 +4,19 @@ This append-only log records substantial Codex work so future sessions can under
 why it changed and which risks remain. Add the newest entry at the top, below this introduction. Do
 not include secrets, buyer PII, private prospect data or unconfirmed claims.
 
+## 2026-12-24 - Keep The About Image Notice Clear Of The RFQ Button
+
+- **Task** — The image notice overlapped the company inquiry button by four CSS pixels at
+  viewport widths of 320, 390 and 600 pixels.
+- **Files changed** — app/(public)/about/page.tsx and this log.
+- **Data changed** — None.
+- **Visual changes** — Place the caption in normal layout below the calls to action. Reserve
+  spacing when text wraps and use the same readable caption size on phones and desktop.
+- **SEO impact** — Preserve the existing evidence notice and its data-nosnippet attribute.
+- **Known issues** — Browser measurements do not cover every device or text-size preference.
+- **Reusable knowledge** — A fixed bottom offset can collide with a wrapped action or caption.
+- **Next recommended action** — Check the company hero with enlarged text on a phone.
+
 ## 2026-12-24 - Improve Contrast On Dark Purchasing Panels
 
 - **Task** — Correct low-contrast small type and links on dark navy backgrounds.
