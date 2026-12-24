@@ -44,7 +44,13 @@ export function sanitizeCampaignValue(value: unknown) {
   }
 
   const normalizedValue = value.replace(/[\r\n\t]+/g, " ").trim();
-  return campaignValuePattern.test(normalizedValue) ? normalizedValue : "";
+  if (!campaignValuePattern.test(normalizedValue)) {
+    return "";
+  }
+
+  // Reject the entire label, including local phone numbers split by allowed separators.
+  // Keep separate model/year groups when they are separated by letters.
+  return /\d{7}/.test(normalizedValue.replace(/[-_]/g, "")) ? "" : normalizedValue;
 }
 
 export function sanitizeSourcePath(value: unknown, fallback = "") {

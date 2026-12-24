@@ -42,6 +42,43 @@ assert.equal(
 assert.equal(sanitizeSourcePath("//example.com/private", "/rfq"), "/rfq");
 assert.equal(sanitizeCampaignValue("distributor_sourcing_2026"), "distributor_sourcing_2026");
 assert.equal(sanitizeCampaignValue("buyer@example.com"), "");
+
+// Contact-like numeric labels must not be sent to analytics or reused as RFQ attribution.
+for (const unsafe of ["00000000000", "000-000-0000", "tag_000_0000", "x0000000x", "00--00__000"]) {
+  assert.equal(sanitizeCampaignValue(unsafe), "");
+}
+assert.equal(sanitizeCampaignValue("mig_m6_08mm_2026"), "mig_m6_08mm_2026");
+assert.equal(sanitizeCampaignValue("000000"), "000000");
+const numericSearch =
+  "?utm_source=00000000000&utm_medium=000%2D000%2D0000&utm_campaign=project_000_0000&utm_term=0000000&utm_content=0000000";
+assert.equal(
+  buildAnalyticsPageLocation({
+    href: "/downloads" + numericSearch,
+    origin: "https://www.arcfortweld.com",
+    pathname: "/downloads",
+  }),
+  "https://www.arcfortweld.com/downloads",
+);
+assert.equal(sanitizeSourceAttribution({ utmContent: "000-000-0000" }).utmContent, "");
+for (const row of readFileSync(
+  new URL("../docs/promotion/campaign-links.csv", import.meta.url),
+  "utf8",
+)
+  .trim()
+  .split(/\r?\n/)
+  .slice(1)) {
+  const link = new URL(row.slice(row.indexOf("https://")).trim());
+  const approved = new URL(link.pathname, link.origin);
+  for (const [key, value] of link.searchParams) {
+    if (key.startsWith("utm_")) approved.searchParams.set(key, value);
+  }
+  assert.ok(approved.searchParams.size > 0);
+  assert.equal(
+    buildAnalyticsPageLocation(link),
+    approved.href,
+    "Published promotion links should retain their approved campaign labels.",
+  );
+}
 assert.equal(
   sanitizeReferrerOrigin("https://directory.example/private/path?buyer=reference"),
   "https://directory.example",
@@ -202,6 +239,16 @@ const storedSnapshot = Object.freeze({
   utmContent: "invalid!",
 });
 const sanitizedStoredSnapshot = { ...campaignA, utmContent: "" };
+assert.deepEqual(
+  resolveSourceAttributionArrival({
+    search: numericSearch,
+    pathname: "/about",
+    referrer: "",
+    storedAttribution: { ...campaignA, utmContent: "000-000-0000" },
+  }),
+  { attribution: sanitizedStoredSnapshot, shouldPersist: false },
+  "Contact-like labels cannot replace a valid prior arrival or return from old tab data.",
+);
 
 for (const search of ["", "?fixture=synthetic-marker", allInvalidSearch]) {
   const input = Object.freeze({

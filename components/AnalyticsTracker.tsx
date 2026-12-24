@@ -154,9 +154,10 @@ function ensureGtag() {
   window.dataLayer = window.dataLayer || [];
 
   if (!window.gtag) {
-    window.gtag = ((...args: unknown[]) => {
-      window.dataLayer?.push(args);
-    }) as NonNullable<typeof window.gtag>;
+    window.gtag = function gtag() {
+      // eslint-disable-next-line prefer-rest-params -- The Google tag expects an Arguments object.
+      window.dataLayer?.push(arguments);
+    };
   }
 
   return window.gtag;

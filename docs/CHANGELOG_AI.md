@@ -9463,3 +9463,32 @@ retained database and historical report.
 - **Next Recommended Action:** Validate the exact diagnostic candidate in the existing complete
   native workflow, then use any future correlated failure to locate the server-patch/reducer
   boundary before changing application refresh behavior.
+
+## 2026-12-24 — Minimize campaign data before analytics activation
+
+- **Task** Prepare an isolated candidate on the purchasing preview base 2628217. A synthetic
+  11-digit label survived in the analytics location. Queueing also used arrays instead of
+  the Arguments objects in the Google tag example.
+- **Files Changed** `lib/source-attribution.ts`, `components/AnalyticsTracker.tsx`,
+  `scripts/test-promotion-attribution.ts` and this log.
+- **Data Changed** Future reads of the five campaign fields reject labels with seven or more
+  consecutive digits after removing allowed hyphens and underscores. This applies to analytics
+  locations and sanitized RFQ context, including values read from an older session. The snapshot
+  replacement rule stays unchanged. No stored records, products or provider settings changed.
+- **SEO Impact** No route, content, visible layout, indexability or schema edits. All nine
+  campaign links retain their UTM labels. The 81 comparable static HTML pages matched the base
+  on text, links, accessibility labels and selected metadata and schema checks.
+- **Validation** The synthetic numeric case failed on the base and passed after the fix.
+  Promotion, RFQ, build, lint, type, performance budget and secret checks passed. Ten isolated
+  Chromium/WebKit consent scenarios exercised the React tracker and four mobile purchase flows
+  passed against a local build. No Google script was loaded or real inquiry sent in these checks.
+- **Known Issues** Long numeric campaign IDs and date-only labels can be dropped. Use short
+  public labels. This heuristic cannot identify all personal data. Actual Google collection,
+  hosted mobile acceptance and release remain unverified. Analytics stays unconfigured.
+- **Reusable Knowledge Added** The regression covers numeric separators, URL-decoded input,
+  older session metadata and existing promotion links. The queue follows the
+  [Google tag setup example](https://developers.google.com/tag-platform/gtagjs/configure).
+  Existing consent requirements and the 2026-11-25 snapshot decision remain in effect.
+- **Next Recommended Action** Review the isolated patch separately from the purchasing preview.
+  Verify approved events and redaction in a dedicated GA4 test stream before enabling production.
+  Revert this scoped change alone if campaign attribution or the inquiry path regresses.
