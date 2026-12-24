@@ -251,7 +251,7 @@ export function ProductDetailTemplate({
                       key={item}
                       className="grid grid-cols-[2.5rem_1fr] gap-3 border-b border-white/15 py-4"
                     >
-                      <span className="font-display font-black text-arc-signal">
+                      <span className="font-display font-black text-arc-signal-light">
                         {String(index + 1).padStart(2, "0")}
                       </span>
                       <span className="text-sm leading-6 text-slate-300">{item}</span>

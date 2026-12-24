@@ -4,6 +4,21 @@ This append-only log records substantial Codex work so future sessions can under
 why it changed and which risks remain. Add the newest entry at the top, below this introduction. Do
 not include secrets, buyer PII, private prospect data or unconfirmed claims.
 
+## 2026-12-24 - Improve Contrast On Dark Purchasing Panels
+
+- **Task** — Correct low-contrast small type and links on dark navy backgrounds.
+- **Files changed** — Tailwind theme, guide, about, quality, terms, RFQ and error page templates,
+  content navigation, product and recovery components, and this log.
+- **Data changed** — None.
+- **Visual changes** — Keep the orange action background. Use a lighter orange for dark-panel
+  labels, numbered steps and inverse link hover states. Use white text on the two orange recovery
+  actions and match the normal RFQ hover treatment.
+- **SEO impact** — No change to copy, URLs, structured data or crawling controls.
+- **Known issues** — A colour-pair calculation alone does not establish readability over photos.
+- **Reusable knowledge** — The existing action orange is suitable behind white text. Use
+  text-arc-signal-light for foreground accents on navy only.
+- **Next recommended action** — Recheck mobile layout and interactive states in the release preview.
+
 ## 2026-12-24 - Align Search Review With The Offline Analysis Tool
 
 - **Task** — Apply the same filter and period checks to the repository and the offline tool.

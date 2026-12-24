@@ -91,7 +91,7 @@ export default function ShippingPaymentPage() {
             </div>
           </div>
           <aside className="border-y border-white/20 py-2">
-            <p className="caption py-4 text-arc-signal">Confirmed Commercial Basis</p>
+            <p className="caption py-4 text-arc-signal-light">Confirmed Commercial Basis</p>
             <dl className="divide-y divide-white/15 border-t border-white/15">
               {[
                 ["Payment", siteConfig.paymentTerms],

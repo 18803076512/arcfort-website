@@ -91,7 +91,9 @@ export default function AboutPage() {
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(5,15,28,0.98)_0%,rgba(7,21,36,0.92)_52%,rgba(7,21,36,0.52)_100%)]" />
         <Container className="flex min-h-[32rem] items-center py-14 sm:py-16">
           <div className="max-w-4xl">
-            <p className="section-eyebrow !text-arc-signal">The Company Behind ArcFort Weld</p>
+            <p className="section-eyebrow !text-arc-signal-light">
+              The Company Behind ArcFort Weld
+            </p>
             <h1 className="mt-4 max-w-4xl break-words font-display text-4xl font-black leading-tight sm:text-5xl lg:text-6xl">
               {siteConfig.legalName}
             </h1>

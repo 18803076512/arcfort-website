@@ -252,11 +252,11 @@ export default function QualityControlPage() {
               >
                 <h2 className="font-display text-xl font-black text-white">{item.area}</h2>
                 <div>
-                  <p className="caption text-arc-signal">Buyer input</p>
+                  <p className="caption text-arc-signal-light">Buyer input</p>
                   <p className="mt-2 text-sm leading-6 text-slate-300">{item.buyerInput}</p>
                 </div>
                 <div>
-                  <p className="caption text-arc-signal">Supplier confirmation</p>
+                  <p className="caption text-arc-signal-light">Supplier confirmation</p>
                   <p className="mt-2 text-sm leading-6 text-slate-300">
                     {item.supplierConfirmation}
                   </p>

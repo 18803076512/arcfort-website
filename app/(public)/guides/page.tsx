@@ -153,7 +153,7 @@ export default function GuidesPage() {
       <section className="bg-arc-midnight text-white">
         <Container className="py-14 sm:py-16 lg:py-20">
           <div className="max-w-5xl">
-            <p className="section-eyebrow !text-arc-signal">Technical Buyer Library</p>
+            <p className="section-eyebrow !text-arc-signal-light">Technical Buyer Library</p>
             <h1 className="mt-4 max-w-5xl font-display text-4xl font-black leading-tight sm:text-5xl lg:text-6xl">
               Welding and cutting sourcing guides for B2B buyers.
             </h1>

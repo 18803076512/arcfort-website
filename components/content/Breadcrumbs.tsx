@@ -30,7 +30,7 @@ export function Breadcrumbs({ items, inverse = false }: BreadcrumbsProps) {
                   href={item.href}
                   className={`inline-flex min-h-8 items-center break-words font-semibold ${
                     inverse
-                      ? "text-white hover:text-arc-signal"
+                      ? "text-white hover:text-arc-signal-light"
                       : "text-arc-blue hover:text-arc-midnight"
                   }`}
                 >

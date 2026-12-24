@@ -1050,7 +1050,7 @@ export function RfqForm({
               <button
                 type="button"
                 onClick={handleClearSelectedProducts}
-                className="min-h-10 self-start border border-white/30 px-3 text-xs font-bold uppercase tracking-[0.1em] text-white transition hover:border-arc-signal hover:text-arc-signal"
+                className="min-h-10 self-start border border-white/30 px-3 text-xs font-bold uppercase tracking-[0.1em] text-white transition hover:border-arc-signal-light hover:text-arc-signal-light"
               >
                 Clear List
               </button>
@@ -1075,7 +1075,7 @@ export function RfqForm({
                   <div className="min-w-0 sm:col-span-2 lg:col-span-1">
                     <Link
                       href={`/products/${item.categorySlug}/${item.slug}`}
-                      className="break-words font-bold text-white transition hover:text-arc-signal"
+                      className="break-words font-bold text-white transition hover:text-arc-signal-light"
                     >
                       {item.name}
                     </Link>
@@ -1124,7 +1124,7 @@ export function RfqForm({
                   <button
                     type="button"
                     onClick={() => handleRemoveSelectedProduct(item)}
-                    className="min-h-11 w-full border border-white/25 px-3 text-xs font-bold uppercase tracking-[0.1em] text-slate-200 transition hover:border-arc-signal hover:text-arc-signal sm:w-auto lg:shrink-0"
+                    className="min-h-11 w-full border border-white/25 px-3 text-xs font-bold uppercase tracking-[0.1em] text-slate-200 transition hover:border-arc-signal-light hover:text-arc-signal-light sm:w-auto lg:shrink-0"
                     aria-label={`Remove ${item.name} from RFQ list`}
                   >
                     Remove

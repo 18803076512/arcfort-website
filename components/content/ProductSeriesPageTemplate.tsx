@@ -287,7 +287,7 @@ export function ProductSeriesPageTemplate({
             <ol className="mt-7 divide-y divide-white/15 border-y border-white/15">
               {series.confirmationChecklist.map((item, index) => (
                 <li key={item} className="grid grid-cols-[2.5rem_1fr] gap-3 py-4">
-                  <span className="font-display text-lg font-black text-arc-signal">
+                  <span className="font-display text-lg font-black text-arc-signal-light">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <span className="text-sm leading-6 text-slate-200">{item}</span>
@@ -425,7 +425,7 @@ export function ProductSeriesPageTemplate({
             </div>
             <a
               href={emailHref}
-              className="mt-5 inline-flex min-h-11 items-center break-all font-bold text-white transition hover:text-arc-signal"
+              className="mt-5 inline-flex min-h-11 items-center break-all font-bold text-white transition hover:text-arc-signal-light"
             >
               {siteConfig.email}
             </a>
