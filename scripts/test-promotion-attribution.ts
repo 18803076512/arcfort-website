@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import assert from "node:assert/strict";
+import "./test-analytics-consent.ts";
 import { readFileSync } from "node:fs";
 import { buildAnalyticsPageLocation } from "../lib/analytics-campaign.ts";
 import { buildRfqLeadSourceSummary } from "../lib/rfq-lead-source.ts";

@@ -13,7 +13,7 @@ import {
   trackAnalyticsEvent,
   trackAnalyticsPageView,
 } from "@/lib/analytics-events";
-import { writeAnalyticsConsent } from "@/lib/analytics-consent";
+import { isAnalyticsConsentGranted, writeAnalyticsConsent } from "@/lib/analytics-consent";
 import { sanitizeReferrerOrigin } from "@/lib/source-attribution";
 
 const gaId = process.env.NEXT_PUBLIC_GA_ID?.trim();
@@ -214,40 +214,46 @@ export function AnalyticsTracker() {
       return;
     }
 
-    if (consent !== "granted") {
-      if (initializedRef.current && window.gtag) {
-        window.gtag("consent", "update", deniedConsent);
+    const allowed = consent === "granted" && isAnalyticsConsentGranted();
+    // Keep an already loaded Google tag disabled after withdrawal, including on tab changes.
+    Reflect.set(window, `ga-disable-${gaId}`, !allowed);
+    if (!allowed) lastTrackedPathRef.current = null;
+    try {
+      if (!allowed) {
+        if (initializedRef.current) window.gtag?.("consent", "update", deniedConsent);
+        return;
       }
 
-      lastTrackedPathRef.current = null;
+      const gtag = ensureGtag();
+      const pagePath = pathname.startsWith("/") ? pathname.split(/[?#]/, 1)[0] : "/";
+
+      if (!initializedRef.current) {
+        gtag("consent", "default", deniedConsent);
+        gtag("consent", "update", analyticsOnlyConsent);
+        gtag("js", new Date());
+        initializedRef.current = true;
+      } else {
+        gtag("consent", "update", analyticsOnlyConsent);
+      }
+
+      gtag("config", gaId, {
+        allow_ad_personalization_signals: false,
+        allow_google_signals: false,
+        page_location: buildAnalyticsPageLocation({
+          href: window.location.href,
+          origin: window.location.origin,
+          pathname: pagePath,
+        }),
+        page_path: pagePath,
+        page_referrer: sanitizeReferrerOrigin(document.referrer),
+        page_title: document.title,
+        send_page_view: false,
+      });
+    } catch {
+      // A missing or faulty tag must not take down the app or the RFQ form.
+      Reflect.set(window, `ga-disable-${gaId}`, true);
       return;
     }
-
-    const gtag = ensureGtag();
-    const pagePath = pathname.startsWith("/") ? pathname.split(/[?#]/, 1)[0] : "/";
-
-    if (!initializedRef.current) {
-      gtag("consent", "default", deniedConsent);
-      gtag("consent", "update", analyticsOnlyConsent);
-      gtag("js", new Date());
-      initializedRef.current = true;
-    } else {
-      gtag("consent", "update", analyticsOnlyConsent);
-    }
-
-    gtag("config", gaId, {
-      allow_ad_personalization_signals: false,
-      allow_google_signals: false,
-      page_location: buildAnalyticsPageLocation({
-        href: window.location.href,
-        origin: window.location.origin,
-        pathname: pagePath,
-      }),
-      page_path: pagePath,
-      page_referrer: sanitizeReferrerOrigin(document.referrer),
-      page_title: document.title,
-      send_page_view: false,
-    });
 
     window.dispatchEvent(new Event(analyticsReadyEvent));
 

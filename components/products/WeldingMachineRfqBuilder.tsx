@@ -7,6 +7,7 @@ import { RfqBuilderHydrationGuard } from "@/components/rfq/RfqBuilderHydrationGu
 import { trackAnalyticsEvent } from "@/lib/analytics-events";
 import {
   buildWeldingMachineRfqDraft,
+  resolveWeldingMachineProcesses,
   weldingMachineAccessoryOptions,
   weldingMachineArrangementOptions,
   weldingMachineDocumentOptions,
@@ -22,6 +23,7 @@ export function WeldingMachineRfqBuilder({
   const router = useRouter();
   const interactionTrackedRef = useRef(false);
   const [processes, setProcesses] = useState<string[]>([]);
+  const [otherProcess, setOtherProcess] = useState("");
   const [application, setApplication] = useState("");
   const [electricalInput, setElectricalInput] = useState("");
   const [arrangement, setArrangement] = useState<string>(weldingMachineArrangementOptions[0]);
@@ -58,9 +60,10 @@ export function WeldingMachineRfqBuilder({
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+    const processCount = resolveWeldingMachineProcesses(processes, otherProcess).length;
     trackAnalyticsEvent("machine_rfq_builder_continue", {
       location,
-      process_count: processes.length,
+      process_count: processCount,
       accessory_count: accessories.length,
       document_count: documents.length,
       has_application: Boolean(application.trim()),
@@ -75,6 +78,7 @@ export function WeldingMachineRfqBuilder({
       stageRfqBrief(
         buildWeldingMachineRfqDraft({
           processes,
+          otherProcess,
           application,
           electricalInput,
           arrangement,
@@ -112,9 +116,9 @@ export function WeldingMachineRfqBuilder({
         <div className="mt-6 grid gap-5 lg:grid-cols-2">
           <fieldset className="lg:col-span-2">
             <legend className="text-xs font-bold uppercase tracking-[0.14em] text-slate-700">
-              Required welding or cutting process
+              Welding or cutting process
             </legend>
-            <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
               {weldingMachineProcessOptions.map((process) => (
                 <label
                   key={process}
@@ -130,6 +134,25 @@ export function WeldingMachineRfqBuilder({
                 </label>
               ))}
             </div>
+            <label
+              htmlFor="machine-other-process"
+              className="mt-4 block text-sm font-bold text-arc-midnight"
+            >
+              Other process, if specified
+            </label>
+            <input
+              id="machine-other-process"
+              type="text"
+              maxLength={80}
+              value={otherProcess}
+              onChange={(event) => setOtherProcess(event.target.value)}
+              aria-describedby="machine-process-help"
+              className="mt-2 block min-h-12 w-full border-slate-300 bg-white text-sm text-arc-midnight focus:border-arc-blue focus:ring-arc-blue"
+            />
+            <p id="machine-process-help" className="mt-2 text-xs leading-5 text-slate-600">
+              Leave the process options blank to request a recommendation. We review feasibility
+              before quoting.
+            </p>
           </fieldset>
 
           <label htmlFor="machine-application" className="block">
@@ -142,7 +165,7 @@ export function WeldingMachineRfqBuilder({
               maxLength={240}
               value={application}
               onChange={(event) => setApplication(event.target.value)}
-              placeholder="Describe material, work type, workshop use or distributor market requirement"
+              placeholder="Describe the material, work type and target output per shift, if known"
               className="mt-2 block w-full border-slate-300 bg-white text-sm text-arc-midnight placeholder:text-slate-400 focus:border-arc-blue focus:ring-arc-blue"
             />
           </label>

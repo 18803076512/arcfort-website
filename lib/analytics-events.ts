@@ -84,8 +84,13 @@ export function trackAnalyticsEvent(eventName: string, params: AnalyticsEventPar
     return false;
   }
 
-  window.gtag("event", eventName, sanitizeEventParams(params));
-  return true;
+  try {
+    window.gtag("event", eventName, sanitizeEventParams(params));
+    return true;
+  } catch {
+    // Optional measurement must never interrupt a buyer action or change its outcome.
+    return false;
+  }
 }
 
 export function trackAnalyticsPageView(pathname: string) {

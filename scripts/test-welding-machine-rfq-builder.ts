@@ -9,8 +9,10 @@ import { guides } from "../content/guides.ts";
 import {
   buildWeldingMachineRfqDraft,
   buildWeldingMachineRfqPrompt,
+  resolveWeldingMachineProcesses,
   weldingMachineAccessoryOptions,
   weldingMachineDocumentOptions,
+  weldingMachineArrangementOptions,
 } from "../lib/welding-machine-rfq-builder.ts";
 
 const category = productCategories.find((candidate) => candidate.slug === "welding-machines");
@@ -52,6 +54,39 @@ assert.doesNotMatch(prompt, /Wire feeder, Wire feeder/);
 assert.doesNotMatch(prompt, /invented accessory/);
 assert.match(prompt, /Available compliance documents for review/);
 assert.match(prompt, /No unverified rating or certification should be assumed/);
+
+const customInput = {
+  processes: ["Stud welding"],
+  otherProcess: "  Custom\nprocess   A ",
+  application: "Workshop",
+  electricalInput: "",
+  arrangement: weldingMachineArrangementOptions.find((x) => x.startsWith("Integrated line")) ?? "",
+  accessories: [],
+  documents: [],
+  destination: "Canada",
+  quantity: "2 stations",
+  packing: "",
+};
+assert.deepEqual(resolveWeldingMachineProcesses(["Stud welding"], "  STUD   Welding "), [
+  "Stud welding",
+]);
+assert.deepEqual(resolveWeldingMachineProcesses([], "  "), []);
+assert.equal(resolveWeldingMachineProcesses([], "x".repeat(81))[0].length, 80);
+const custom = buildWeldingMachineRfqDraft(customInput);
+verifyPrivateBrief(custom);
+assert.match(custom.productRequirements, /Required process: Stud welding, Custom process A\n/);
+assert.match(custom.productRequirements, /Integrated line for feasibility review/);
+assert.doesNotMatch(custom.productRequirements, /Supplier recommendation requested/);
+assert.equal(custom.quantity, "2 stations");
+assert.equal(custom.country, "Canada");
+assert.match(
+  buildWeldingMachineRfqDraft({ ...customInput, processes: [] }).productRequirements,
+  /Required process: Custom process A\n/,
+);
+assert.match(
+  buildWeldingMachineRfqDraft({ ...customInput, otherProcess: "Stud welding" }).productRequirements,
+  /Required process: Stud welding\n/,
+);
 
 const unknownPrompt = buildWeldingMachineRfqPrompt({
   processes: [],
@@ -134,7 +169,15 @@ assert.match(builderSource, /Continue to RFQ/);
 assert.match(builderSource, /data-hide-sticky-contact-when-visible/);
 assert.match(guideTemplateSource, /WeldingMachineRfqBuilder/);
 assert.match(guideTemplateSource, /welding-machine-sourcing-checklist/);
-assert.match(guideTemplateSource, /machine-guide-rfq-builder/);
+assert.match(guideTemplateSource, /href: "#machine-guide-rfq-builder"/);
+assert.match(guideTemplateSource, /id="machine-guide-rfq-builder"/);
+assert.match(guideTemplateSource, /href: "#guide-rfq-tool"/);
+const eventPayload = builderSource.match(
+  /trackAnalyticsEvent\("machine_rfq_builder_continue", \{([\s\S]*?)\}\);/,
+)?.[1];
+assert.ok(eventPayload);
+assert.match(eventPayload, /process_count: processCount,/);
+assert.doesNotMatch(eventPayload, /otherProcess/);
 assert.match(stickyContactSource, /IntersectionObserver/);
 assert.match(stickyContactSource, /data-hide-sticky-contact-when-visible/);
 assert.match(stickyContactSource, /usePathname/);

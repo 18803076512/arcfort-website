@@ -3,6 +3,7 @@ export const weldingMachineProcessOptions = [
   "TIG welding",
   "MMA / stick welding",
   "Plasma cutting",
+  "Stud welding",
 ] as const;
 
 export const weldingMachineArrangementOptions = [
@@ -11,6 +12,8 @@ export const weldingMachineArrangementOptions = [
   "Machine with separate wire feeder",
   "Machine package with torch and accessories",
   "Replacement for existing equipment",
+  "Individual workstations for review",
+  "Integrated line for feasibility review",
 ] as const;
 
 export const weldingMachineAccessoryOptions = [
@@ -39,6 +42,7 @@ export const weldingMachinePackingOptions = [
 
 export type WeldingMachineRfqBuilderInput = {
   processes: string[];
+  otherProcess?: string;
   application: string;
   electricalInput: string;
   arrangement: string;
@@ -61,11 +65,20 @@ function normalizeSelection(values: string[], allowedValues: readonly string[]) 
     .filter((value) => allowed.has(value));
 }
 
+export function resolveWeldingMachineProcesses(selected: string[], custom = "") {
+  const processes = normalizeSelection(selected, weldingMachineProcessOptions);
+  const other = normalizeBuyerValue(custom, 80);
+  if (other && !processes.some((value) => value.toLowerCase() === other.toLowerCase())) {
+    processes.push(other);
+  }
+  return processes;
+}
+
 export function buildWeldingMachineRfqPrompt(
   input: WeldingMachineRfqBuilderInput,
   mode: "standalone" | "form" = "standalone",
 ) {
-  const processes = normalizeSelection(input.processes, weldingMachineProcessOptions);
+  const processes = resolveWeldingMachineProcesses(input.processes, input.otherProcess);
   const accessories = normalizeSelection(input.accessories, weldingMachineAccessoryOptions);
   const documents = normalizeSelection(input.documents, weldingMachineDocumentOptions);
   const application = normalizeBuyerValue(input.application, 240);

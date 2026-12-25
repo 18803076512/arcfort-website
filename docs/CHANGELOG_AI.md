@@ -4,6 +4,44 @@ This append-only log records substantial Codex work so future sessions can under
 why it changed and which risks remain. Add the newest entry at the top, below this introduction. Do
 not include secrets, buyer PII, private prospect data or unconfirmed claims.
 
+## 2026-12-25 - Make machine inquiries and workbook readiness clearer
+
+- **Task** — Give equipment buyers a direct choice between a guided RFQ and an Excel workbook.
+  Correct misleading checks in four templates. Keep optional measurement failures isolated from
+  the buyer journey. The date uses Beijing time.
+- **Files Changed** — The public guide template, WeldingMachineRfqBuilder, the machine prompt
+  helper, AnalyticsTracker, AnalyticsConsentSettings, useAnalyticsConsent, the analytics consent
+  and event helpers, four existing public XLSX downloads, the machine and promotion tests, a
+  consent regression test, the buyer brief decision record and this log.
+- **Data Changed** — The workbooks change 64 formulas and four summary labels in total. Preserve
+  their 37 validation rules and existing distributor quantity behavior. A machine brief can include
+  a stud welding or custom process and a request for individual workstations or an integrated
+  line feasibility review. These options record buyer input. They make no supply commitment.
+  No changes to catalog data, prices, media, provider settings, sales records or API contracts.
+- **Visual Changes** — Prioritize Online RFQ and Excel workbook in the guide navigation, retain
+  the comparison link in the guide and explain optional process entry. Report unsaved consent
+  preferences when analytics is configured. Leave analytics inactive in the default build.
+- **SEO Impact** — All 81 shared static pages retained their checked metadata and structured
+  data. Visible changes were confined to the machine guide, the machine category and a file
+  size on Downloads. The local audit reached all 82 HTML pages and checked 40 product journeys.
+- **Validation** — Build, lint, typecheck, performance budget, formatting, secret scanning,
+  RFQ, builder, promotion, SEO, internal link and snippet checks passed. LibreOffice matched
+  86 expected results across four templates, including seven reproductions of old behavior.
+  Local downloads matched all four files byte for byte. Chromium and WebKit covered both
+  phone widths with a saved product, a single-use brief and real local downloads. Keyboard
+  focus checks covered 320, 390, 768, 1280 and 1440 CSS pixels. Isolated tag simulations
+  verified withdrawal, failed storage and a throwing tag without contacting Google.
+- **Known Issues** — A browser blocking both stores can retain a local refusal only for the
+  current page. A later visit may require a new decision. Free-form evidence lists, file
+  contents, capability and commercial details remain subject to manual review. Physical phone
+  and native Excel behavior, live measurement, DNS-based ownership and hosted acceptance
+  remain unverified here. No external deployment, real inquiry, sales entry or email.
+- **Reusable Knowledge Added** — [Worksheet and brief checks](../knowledge-base/decisions/2026-12-25-buyer-brief-and-workbook-checks.md)
+  record the field interpretation, reversible test cases and scope of the indicators.
+- **Next Recommended Action** — Check the marked synthetic copies in native Excel and the
+  purchase path on a physical phone with the same candidate. Stop before a real submission.
+  Review the candidate separately before any hosted update.
+
 ## 2026-12-24 - Keep The About Image Notice Clear Of The RFQ Button
 
 - **Task** — The image notice overlapped the company inquiry button by four CSS pixels at
