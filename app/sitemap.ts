@@ -5,6 +5,7 @@ import { getAllGuides } from "@/lib/content/guides";
 import { getAllProducts } from "@/lib/content/products";
 import { getSearchEligibleProductImages } from "@/lib/content/product-images";
 import { getAllProductSeries, getProductSeriesPath } from "@/lib/content/product-series";
+import { rfqWorkbookRevisions } from "@/lib/content/rfq-workbooks";
 import { absoluteUrl, siteConfig } from "@/lib/content/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -24,22 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/rfq",
   ];
   const downloadableRoutes = [
-    {
-      path: "/downloads/arcfort-distributor-rfq-workbook.xlsx",
-      lastModified: siteConfig.distributorWorkbookLastModified,
-    },
-    {
-      path: "/downloads/arcfort-welding-machine-rfq.xlsx",
-      lastModified: siteConfig.contentLastModified,
-    },
-    {
-      path: "/downloads/arcfort-plasma-consumables-rfq.xlsx",
-      lastModified: siteConfig.contentLastModified,
-    },
-    {
-      path: "/downloads/arcfort-oem-project-brief.xlsx",
-      lastModified: siteConfig.contentLastModified,
-    },
+    ...rfqWorkbookRevisions,
     {
       path: "/downloads/arcfort-distributor-sourcing-guide.pdf",
       lastModified: siteConfig.contentLastModified,

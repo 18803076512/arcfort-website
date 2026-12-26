@@ -4,6 +4,28 @@ This append-only log records substantial Codex work so future sessions can under
 why it changed and which risks remain. Add the newest entry at the top, below this introduction. Do
 not include secrets, buyer PII, private prospect data or unconfirmed claims.
 
+## 2026-12-26 - Match workbook sitemap dates to the reviewed files
+
+- **Task** — Correct four August dates in the sitemap after the substantive worksheet
+  changes in db3763c on December 25. Keep the Download Center collection date consistent.
+- **Files Changed** — app/sitemap.ts, lib/content/site.ts, lib/content/rfq-workbooks.ts,
+  scripts/audit-seo.ts, scripts/test-distributor-rfq-builder.ts and this log.
+- **Data Changed** — Record each public workbook path, revision date and SHA-256 digest.
+  The XLSX files, product data, inquiry code, page copy and images remain unchanged.
+- **SEO Impact** — Only the four XLSX lastmod entries and /downloads move to 2026-12-25.
+  The Download Center structured data uses that same date. Retain all 88 routes in order.
+- **Validation** — Local build, lint, typecheck, four builder tests, SEO checks, budget and
+  secret scan passed. The previous file for each workbook triggered the revision check in
+  isolation. Restoring the four current files cleared it. Across 81 static outputs and the
+  dynamic RFQ page, only the Download Center structured date changed in the compared fields.
+- **Known Issues** — Local only. Indexing changes are unverified. Physical phone and native
+  Excel checks for the broader purchasing draft remain open.
+- **Reusable Knowledge Added** — The workbook list records dates independently. Review a
+  changed digest against the buyer-visible revision before updating the date. The distributor
+  test compares the list with all XLSX links in the Download Center.
+- **Next Recommended Action** — Check the same test copies on the owner's phone and in Excel
+  before release. Confirm the exact candidate, deployment target and rollback point.
+
 ## 2026-12-26 - Keep long attachment names readable during RFQ review
 
 - **Task** — Let buyers verify every selected file before sending an inquiry from the RFQ,

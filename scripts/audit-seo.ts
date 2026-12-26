@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
-import { existsSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { applications } from "../content/applications.ts";
 import { productCategories } from "../content/categories.ts";
@@ -13,6 +14,7 @@ import {
   legacyProductRedirects,
 } from "../lib/content/product-redirects.ts";
 import { composeSeoTitle, SEO_TITLE_MAX_LENGTH } from "../lib/content/seo-title.ts";
+import { rfqWorkbookRevisions } from "../lib/content/rfq-workbooks.ts";
 import { organizationIdentity, siteConfig } from "../lib/content/site.ts";
 import { productBuyingProfiles } from "../lib/content/product-buying-profiles.ts";
 import { productSeriesEvidence } from "../lib/data/product-series-evidence.ts";
@@ -146,7 +148,7 @@ for (const [label, value] of [
   ["productCenterLastModified", siteConfig.productCenterLastModified],
   ["downloadsLastModified", siteConfig.downloadsLastModified],
   ["oemLastModified", siteConfig.oemLastModified],
-  ["distributorWorkbookLastModified", siteConfig.distributorWorkbookLastModified],
+  ...rfqWorkbookRevisions.map((file) => [file.path, file.lastModified] as const),
   ["aboutLastModified", siteConfig.aboutLastModified],
   ["distributorLandingLastModified", siteConfig.distributorLandingLastModified],
   ["contactLastModified", siteConfig.contactLastModified],
@@ -157,6 +159,24 @@ for (const [label, value] of [
     errors.push(`Site config ${label} has an invalid date "${value}".`);
   } else if (Date.parse(value) > Date.now() + 86_400_000) {
     errors.push(`Site config ${label} has a future date "${value}".`);
+  }
+}
+
+for (const workbook of rfqWorkbookRevisions) {
+  const file = path.join("public", workbook.path);
+  if (!existsSync(file)) {
+    errors.push(`Missing RFQ workbook in the sitemap: ${workbook.path}`);
+    continue;
+  }
+
+  const digest = createHash("sha256").update(readFileSync(file)).digest("hex");
+  if (digest !== workbook.sha256) {
+    errors.push(
+      `RFQ workbook changed: ${workbook.path}. Review its sitemap date and update the digest.`,
+    );
+  }
+  if (workbook.lastModified > siteConfig.downloadsLastModified) {
+    errors.push(`Download Center date predates the workbook at ${workbook.path}.`);
   }
 }
 

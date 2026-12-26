@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { verifyPrivateBrief } from "./verify-rfq-brief.ts";
 import { spawnSync } from "node:child_process";
 import { readFileSync, statSync } from "node:fs";
+import { rfqWorkbookRevisions } from "../lib/content/rfq-workbooks.ts";
 import {
   buildDistributorRfqDraft,
   buildDistributorRfqPrompt,
@@ -88,7 +89,17 @@ assert.match(componentSource, /distributor_rfq_builder_continue/);
 assert.match(componentSource, /arcfort-distributor-rfq-workbook\.xlsx/);
 assert.match(downloadsSource, /arcfort-distributor-rfq-workbook\.xlsx/);
 assert.match(analyticsSource, /distributor_rfq_workbook/);
-assert.match(sitemapSource, /arcfort-distributor-rfq-workbook\.xlsx/);
+assert.match(sitemapSource, /\.\.\.rfqWorkbookRevisions/);
+const workbookPaths = rfqWorkbookRevisions.map((workbook) => workbook.path);
+assert.equal(new Set(workbookPaths).size, workbookPaths.length);
+assert.deepEqual(
+  [...workbookPaths].sort(),
+  Array.from(
+    downloadsSource.matchAll(/href: "(\/downloads\/[^"]+\.xlsx)"/g),
+    (match) => match[1],
+  ).sort(),
+);
+assert.ok(workbookPaths.includes("/downloads/arcfort-distributor-rfq-workbook.xlsx"));
 
 const workbookPath = "public/downloads/arcfort-distributor-rfq-workbook.xlsx";
 const workbook = readFileSync(workbookPath);
