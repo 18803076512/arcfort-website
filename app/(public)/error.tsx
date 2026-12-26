@@ -23,7 +23,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
     <section className="bg-white py-16 sm:py-24">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <div className="border-l-4 border-arc-signal bg-arc-midnight px-6 py-8 text-white sm:px-8 sm:py-10">
-          <p className="text-sm font-bold uppercase tracking-[0.18em] text-arc-signal">
+          <p className="text-sm font-bold uppercase tracking-[0.18em] text-arc-signal-light">
             Page Recovery
           </p>
           <h1 className="mt-3 max-w-3xl font-display text-3xl font-black leading-tight sm:text-5xl">
@@ -42,7 +42,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
             <button
               type="button"
               onClick={reset}
-              className="inline-flex min-h-12 w-full items-center justify-center bg-arc-signal px-6 text-sm font-bold uppercase tracking-[0.14em] text-arc-midnight transition hover:bg-white sm:w-auto"
+              className="inline-flex min-h-12 w-full items-center justify-center bg-arc-signal px-6 text-sm font-bold uppercase tracking-[0.14em] text-white transition hover:bg-arc-copper sm:w-auto"
             >
               Try Again
             </button>

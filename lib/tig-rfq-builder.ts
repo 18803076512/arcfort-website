@@ -39,7 +39,10 @@ function normalizeBuyerValue(value: string, maxLength: number) {
   return value.trim().replace(/\s+/g, " ").slice(0, maxLength);
 }
 
-export function buildTigRfqPrompt(input: TigRfqBuilderInput) {
+export function buildTigRfqPrompt(
+  input: TigRfqBuilderInput,
+  mode: "standalone" | "form" = "standalone",
+) {
   const torchFamily = normalizeBuyerValue(input.torchFamily, 80) || "Unknown / other";
   const assemblyArrangement =
     normalizeBuyerValue(input.assemblyArrangement, 100) || tigAssemblyOptions[0];
@@ -58,21 +61,17 @@ export function buildTigRfqPrompt(input: TigRfqBuilderInput) {
     `Assembly arrangement: ${assemblyArrangement}`,
     `Requested components: ${components.length > 0 ? components.join(", ") : "Please help identify from photos or sample"}`,
     `Tungsten diameter (if documented): ${tungstenReference || "Not available - please confirm from evidence"}`,
-    `Cup number / visible part reference: ${partReference || "Not available - photos or sample will be provided"}`,
-    `Quantity: ${quantity || "Please advise suitable trial-order quantity"}`,
+    `Cup number / visible part reference: ${partReference || "Not provided"}`,
+    ...(mode === "standalone"
+      ? [`Quantity: ${quantity || "Please advise suitable trial-order quantity"}`]
+      : []),
     `Packing requirement: ${packing || tigPackingOptions[0]}`,
-    "Compatibility evidence: I can provide the complete torch photo, model label, front-end stack in removal order, connection views, drawing or sample for review.",
+    "Compatibility evidence: please advise whether you need a complete torch photo, model label, front-end stack in removal order, connection views, drawing or sample for review.",
     "Please confirm the matched TIG parts, compatibility review result, MOQ, lead time and delivery options before quotation.",
   ].join("\n");
 }
 
-export function buildTigRfqHref(input: TigRfqBuilderInput) {
-  const params = new URLSearchParams({ product: buildTigRfqPrompt(input) });
+export function buildTigRfqDraft(input: TigRfqBuilderInput) {
   const quantity = normalizeBuyerValue(input.quantity, 120);
-
-  if (quantity) {
-    params.set("quantity", quantity);
-  }
-
-  return `/rfq?${params.toString()}`;
+  return { productRequirements: buildTigRfqPrompt(input, "form"), quantity };
 }

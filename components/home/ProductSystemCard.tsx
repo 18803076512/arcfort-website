@@ -25,31 +25,28 @@ export function ProductSystemCard({
       <article className="h-full">
         <Link
           href={href}
-          className="group grid h-full grid-cols-[4rem_minmax(0,1fr)_1.5rem] items-center gap-2 rounded-panel border border-arc-line bg-white p-3 transition-colors hover:border-arc-bright focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arc-blue min-[360px]:grid-cols-[5.5rem_minmax(0,1fr)_1.5rem] min-[360px]:gap-3 sm:grid-cols-[7rem_minmax(0,1fr)_2rem] lg:grid-cols-[9.5rem_minmax(0,1fr)_2rem] lg:gap-5 lg:p-4"
+          className="group flex h-full flex-col items-center justify-between gap-2 rounded-control border border-arc-line bg-white p-2 text-center transition-colors hover:border-arc-bright focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arc-blue sm:flex-row-reverse sm:p-4 sm:text-left xl:p-5"
         >
-          <div className="relative aspect-square rounded-control bg-arc-frost">
+          <div className="relative size-20 shrink-0 min-[375px]:size-24 sm:size-24 lg:size-28 xl:size-32">
             <Image
               src={image}
               alt={alt}
               fill
-              sizes="(min-width: 1024px) 152px, (min-width: 640px) 112px, (min-width: 360px) 88px, 64px"
-              className="object-contain p-1.5 mix-blend-multiply"
+              sizes="(min-width: 1280px) 128px, (min-width: 1024px) 112px, (min-width: 375px) 96px, 80px"
+              className="object-contain"
             />
           </div>
-          <div>
-            <h3 className="font-display text-lg font-bold leading-tight text-arc-midnight group-hover:text-arc-blue lg:text-2xl">
+          <div className="flex min-h-10 flex-1 items-center sm:block">
+            <h3 className="font-display text-sm font-bold leading-tight text-arc-midnight group-hover:text-arc-blue min-[390px]:text-base sm:text-lg xl:text-xl">
               {title}
             </h3>
-            <p className="mt-1.5 text-sm leading-5 text-slate-600 lg:text-base lg:leading-6">
+            <p className="sr-only sm:not-sr-only sm:mt-2 sm:text-sm sm:leading-5 sm:text-slate-600">
               {range}
             </p>
+            <span aria-hidden="true" className="mt-2 hidden text-xl text-arc-blue sm:block">
+              &rarr;
+            </span>
           </div>
-          <span
-            aria-hidden="true"
-            className="grid aspect-square place-items-center rounded-full bg-arc-mist text-arc-blue group-hover:bg-arc-blue group-hover:text-white"
-          >
-            &rarr;
-          </span>
         </Link>
       </article>
     );

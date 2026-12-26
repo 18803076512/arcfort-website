@@ -15,7 +15,7 @@ type BuyerPathListProps = {
 export function BuyerPathList({ items, inverse = false, ariaLabel }: BuyerPathListProps) {
   const borderClass = inverse ? "border-white/15" : "border-arc-line";
   const itemClass = inverse
-    ? "text-white hover:text-arc-signal"
+    ? "text-white hover:text-arc-signal-light"
     : "text-arc-midnight hover:text-arc-blue";
 
   return (
@@ -29,7 +29,10 @@ export function BuyerPathList({ items, inverse = false, ariaLabel }: BuyerPathLi
               >
                 {item.title}
               </h3>
-              <span className={inverse ? "text-arc-signal" : "text-arc-blue"} aria-hidden="true">
+              <span
+                className={inverse ? "text-arc-signal-light" : "text-arc-blue"}
+                aria-hidden="true"
+              >
                 &rarr;
               </span>
             </div>

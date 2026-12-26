@@ -1,0 +1,36 @@
+.scene {
+  position: absolute;
+  inset: auto 0 0;
+  height: 58%;
+}
+
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--color-brand-950) 0%,
+    rgb(11 31 51 / 92%) 31%,
+    rgb(11 31 51 / 65%) 48%,
+    transparent 77%,
+    rgb(5 19 35 / 90%)
+  );
+}
+
+@media (min-width: 768px) {
+  .scene {
+    inset: 0 0 0 28%;
+    height: auto;
+  }
+
+  .scene::after {
+    background: linear-gradient(
+      to right,
+      var(--color-brand-950),
+      rgb(11 31 51 / 89%) 17%,
+      rgb(11 31 51 / 63%) 37%,
+      rgb(11 31 51 / 5%) 70%
+    );
+  }
+}

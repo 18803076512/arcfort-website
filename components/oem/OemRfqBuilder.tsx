@@ -1,11 +1,12 @@
 "use client";
 
 import { type FormEvent, useRef, useState } from "react";
+import { stageRfqBrief } from "@/lib/rfq-brief";
 import { useRouter } from "next/navigation";
 import { RfqBuilderHydrationGuard } from "@/components/rfq/RfqBuilderHydrationGuard";
 import { trackAnalyticsEvent } from "@/lib/analytics-events";
 import {
-  buildOemRfqHref,
+  buildOemRfqDraft,
   getOemRfqReadiness,
   oemDestinationRegionOptions,
   oemEvidenceOptions,
@@ -88,15 +89,17 @@ export function OemRfqBuilder() {
     });
 
     router.push(
-      buildOemRfqHref({
-        productScopes,
-        services,
-        evidence,
-        projectStage,
-        quantity,
-        destinationMarket,
-        packing,
-      }),
+      stageRfqBrief(
+        buildOemRfqDraft({
+          productScopes,
+          services,
+          evidence,
+          projectStage,
+          quantity,
+          destinationMarket,
+          packing,
+        }),
+      ),
     );
   }
 
@@ -111,15 +114,21 @@ export function OemRfqBuilder() {
           <p className="text-xs font-bold uppercase tracking-[0.12em] text-sky-200">
             OEM RFQ Builder
           </p>
-          <h2 id="oem-brief-title" className="mt-2 font-display text-2xl font-bold leading-tight sm:text-3xl">
+          <h2
+            id="oem-brief-title"
+            className="mt-2 font-display text-2xl font-bold leading-tight sm:text-3xl"
+          >
             Build your OEM brief
           </h2>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-200">
-            Select what you know. Attach product lists, drawings, sample photos and artwork on
-            the RFQ form for review.
+            Select what you know. Attach product lists, drawings, sample photos and artwork on the
+            RFQ form for review.
           </p>
         </div>
-        <div aria-live="polite" className="border-l-4 border-arc-signal bg-white/10 px-3 py-2 sm:px-4 sm:py-3 lg:max-w-xs">
+        <div
+          aria-live="polite"
+          className="border-l-4 border-arc-signal bg-white/10 px-3 py-2 sm:px-4 sm:py-3 lg:max-w-xs"
+        >
           <p className="flex flex-wrap items-center justify-between gap-x-3 text-xs font-bold uppercase tracking-[0.12em] text-slate-200">
             RFQ preparation{" "}
             <span className="font-display text-lg font-bold tracking-normal text-white">

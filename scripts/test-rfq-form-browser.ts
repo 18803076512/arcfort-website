@@ -62,7 +62,10 @@ async function verifyDownloadFocus(page: Page) {
       assert.ok(
         await current.evaluate((item) => {
           const rect = item.getBoundingClientRect();
-          const center = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+          const center = document.elementFromPoint(
+            rect.x + rect.width / 2,
+            rect.y + rect.height / 2,
+          );
           return document.activeElement === item && item.contains(center);
         }),
         `Download control obscured or skipped on ${key} at step ${i + 1}`,
@@ -91,17 +94,50 @@ async function verifyHomepagePartSearch(browser: Browser) {
       if (width === 390) {
         const firstCategory = page.locator("#product-systems article a").first();
         await page.locator("[data-sticky-contact-bar]").waitFor({ state: "hidden" });
-        assert.ok(await firstCategory.evaluate((link) => link.getBoundingClientRect().bottom <= innerHeight));
+        assert.ok(
+          await firstCategory.evaluate(
+            (link) => link.getBoundingClientRect().bottom <= innerHeight,
+          ),
+        );
+      }
+      const hero = page.locator('section[aria-labelledby="home-hero-title"]');
+      for (const path of ["/distributor-supply", "/oem-service"]) {
+        const entry = hero.locator(`a[href="${path}"]`);
+        assert.ok(await entry.isVisible(), `Visible homepage sourcing link: ${path}`);
+        assert.ok(
+          await entry.evaluate((link) => {
+            const rect = link.getBoundingClientRect();
+            const center = document.elementFromPoint(
+              rect.left + rect.width / 2,
+              rect.top + rect.height / 2,
+            );
+            return rect.height >= 44 && rect.bottom <= innerHeight && link.contains(center);
+          }),
+          `Usable homepage sourcing link: ${path}`,
+        );
       }
       const search = page.getByRole("searchbox", { name: "Search by model, part name or SKU" });
       await search.fill(sku);
       await search.press("Tab");
       assert.equal(await page.locator(":focus").innerText(), "Search");
       await page.keyboard.press("Enter");
+      // The home search is a native GET. Let the browser finish its document
+      // and fragment navigation before focusing a link in the new document.
+      await page.waitForURL(`${origin}/products?q=${sku}#product-catalog`, {
+        waitUntil: "networkidle",
+      });
+      // This catalog is rendered per request, outside the static snippet audit.
+      assert.equal(await page.locator("[data-nosnippet]:not(div,section,span)").count(), 0);
+      const choices = page.getByRole("navigation", {
+        name: "Compare contact tip catalog references",
+      });
+      assert.equal(await choices.locator("a").count(), 3);
       const results = page.locator("#product-catalog");
       const productLink = results.locator('a[href$="/mig-contact-tip-m6-1-0mm"]').first();
       await productLink.focus();
+      assert.ok(await productLink.evaluate((link) => link === document.activeElement));
       await page.keyboard.press("Enter");
+      await page.waitForURL(`${origin}/products/mig-mag-torch-parts/mig-contact-tip-m6-1-0mm`);
       await page.getByRole("link", { name: "Fit Check", exact: true }).click();
       assert.match(
         await page.locator("#product-fit-check").innerText(),
@@ -147,17 +183,23 @@ async function verifyHomepagePartSearch(browser: Browser) {
       assert.equal(downloads[0], "/downloads/renqiu-ailesen-welding-catalog.pdf");
       const worksheet = page.locator("#rfq-files a[download]").first();
       assert.equal(await worksheet.getAttribute("href"), "/downloads/arcfort-rfq-template.csv");
-      assert.ok(await worksheet.evaluate((link) => {
-        const box = link.getBoundingClientRect();
-        return box.bottom <= innerHeight &&
-          link.contains(document.elementFromPoint(box.left + box.width / 2, box.bottom - 1));
-      }));
+      assert.ok(
+        await worksheet.evaluate((link) => {
+          const box = link.getBoundingClientRect();
+          return (
+            box.bottom <= innerHeight &&
+            link.contains(document.elementFromPoint(box.left + box.width / 2, box.bottom - 1))
+          );
+        }),
+      );
       await verifyDownloadFocus(page);
       await page.locator('a[href="#rfq-files"]').click();
       await page.waitForURL(`${origin}/downloads#rfq-files`);
       await page.waitForFunction(() => {
-        const top = document.querySelector('a[href="#rfq-files"]')
-          ?.closest("nav")?.getBoundingClientRect();
+        const top = document
+          .querySelector('a[href="#rfq-files"]')
+          ?.closest("nav")
+          ?.getBoundingClientRect();
         const title = document.querySelector("#rfq-files-title")?.getBoundingClientRect();
         const form = document.querySelector("#rfq-files a[download]")?.getBoundingClientRect();
         return top && title && form && title.top >= top.bottom && form.bottom < innerHeight;
@@ -265,6 +307,117 @@ async function verifyContactTipNavigation(page: Page, product: ArcfortProductDat
     }),
     `${product.sku} section links must fit without scrolling and reach existing targets`,
   );
+}
+
+async function verifySavedTipWithDifferentDraft(page: Page, saved: ArcfortProductData) {
+  const direct = tips.find((tip) => tip.sku === "AF-MIG-CT-0006");
+  assert.ok(direct);
+  await page.goto(`${origin}/products/${saved.categorySlug}/${saved.slug}`);
+  await page
+    .getByRole("button", { name: `Add ${saved.name} to RFQ list` })
+    .first()
+    .click();
+  await page
+    .getByRole("navigation", { name: "Compare contact tip catalog references" })
+    .getByRole("link", { name: direct.name, exact: true })
+    .click();
+  await page.waitForURL(`${origin}/products/${direct.categorySlug}/${direct.slug}`);
+  await page.getByRole("link", { name: "Request a Quote", exact: true }).first().click();
+  await page.waitForURL(/\/rfq\?product=/);
+  const draftUrl = new URL(page.url());
+  const draft = draftUrl.searchParams.get("product");
+  assert.ok(draft && draft.includes(`SKU: ${direct.sku}`));
+  const reference = page.locator("[data-rfq-product-reference]");
+  const requirements = page.locator("#productRequirements");
+  const quantity = page.locator("#quantity");
+  const readiness = page.locator("#quotation-readiness-title");
+  const include = page.locator("#include-saved-products");
+  const line = page.locator(`#line-quantity-${saved.categorySlug}-${saved.slug}`);
+  await line.fill("10 pcs");
+  await page.locator("#country").fill("Canada");
+  await page.locator("#message").fill("Keep this buyer note.");
+  assert.equal(await include.isChecked(), true);
+  assert.equal(await quantity.getAttribute("aria-required"), "true");
+  assert.equal(await readiness.innerText(), "Technical details needed");
+
+  await page.locator('header a[aria-label$="1 selected product"]:visible').click();
+  await page.waitForURL((url) => url.hash === "#selected-products");
+  assert.equal(new URL(page.url()).search, draftUrl.search);
+  assert.equal(await page.locator("#message").inputValue(), "Keep this buyer note.");
+  assert.equal(await requirements.inputValue(), draft);
+  assert.ok((await reference.innerText()).includes(direct.sku));
+  await requirements.fill("Please quote the saved item.");
+  assert.equal(await reference.isVisible(), false);
+  assert.equal(await quantity.getAttribute("aria-required"), "false");
+  assert.equal(await readiness.innerText(), "Ready for sales review");
+
+  await requirements.fill(draft);
+  assert.ok(await reference.isVisible());
+  assert.equal(await include.isChecked(), true);
+  const readList = () => page.evaluate(() => localStorage.getItem("arcfort-rfq-products-v1"));
+  const before = await readList();
+  assert.ok(before?.includes(saved.sku));
+  await include.uncheck();
+  const activeLines = page.locator('#selected-products input[id^="line-"]:enabled:visible');
+  assert.equal(await activeLines.count(), 0);
+  assert.equal(await readList(), before);
+  assert.equal(await requirements.inputValue(), draft);
+  assert.equal(await quantity.getAttribute("aria-required"), "true");
+  await include.check();
+  assert.equal(await line.inputValue(), "10 pcs");
+
+  // Exercise the real form serializer and response handling without contacting a provider.
+  await installIntegrityMock(page);
+  await page.locator("#name").fill("Synthetic Buyer");
+  await page.locator("#company").fill("Synthetic Distributor");
+  await page.locator("#email").fill("buyer@example.com");
+  const submit = page.getByRole("button", { name: "Submit RFQ", exact: true });
+  await submit.click();
+  await page.locator("#quantity-error").waitFor();
+  assert.equal(await page.evaluate(() => (window as IntegrityWindow).__rfqIntegrity?.count), 0);
+  await include.uncheck();
+  await quantity.fill("20 pcs");
+  await submit.click();
+  await page.waitForFunction(() => (window as IntegrityWindow).__rfqIntegrity?.count === 1);
+  const sent = await page.evaluate(() => (window as IntegrityWindow).__rfqIntegrity?.payload);
+  assert.equal(sent?.requirements, draft);
+  assert.equal(sent?.quantity, "20 pcs");
+  await page.evaluate(() => {
+    (window as IntegrityWindow).__rfqIntegrity?.resolve?.(Response.json({ ok: true }));
+  });
+  await page.getByRole("button", { name: "Submit Another RFQ" }).waitFor();
+  const submittedDetails = page.locator("[data-rfq-submitted-details]");
+  assert.deepEqual(await submittedDetails.locator("p").allInnerTexts(), [
+    "Country: Canada",
+    "Quantity or order plan: 20 pcs",
+  ]);
+  assert.equal(await readList(), before, "Omitted items must remain saved after success.");
+
+  // Another tab can see a saved list but cannot recover an in-memory builder draft.
+  await page.goto(`${origin}/rfq?brief=09ab1638-b3d6-47f5-88bb-c2a7e03df00d`);
+  await page.locator('[data-rfq-brief="missing"]').waitFor();
+  await include.waitFor();
+  assert.equal(await include.isChecked(), false);
+  await page.locator("#name").fill("Synthetic Buyer");
+  await page.locator("#company").fill("Synthetic Distributor");
+  await page.locator("#email").fill("buyer@example.com");
+  await page.locator("#country").fill("Canada");
+  await submit.click();
+  await page.locator("#quantity-error").waitFor();
+  await page.locator("#productRequirements-error").waitFor();
+  await include.check();
+  assert.equal(await line.inputValue(), "10 pcs");
+  await include.uncheck();
+  assert.equal(await readList(), before, "Missing briefs must preserve the saved list.");
+  for (const query of ["brief=", "brief=09ab1638-b3d6", "brief=a&brief=b"]) {
+    await page.goto(`${origin}/rfq?${query}`);
+    await page.locator('[data-rfq-brief="missing"]').waitFor();
+    assert.equal(await include.isChecked(), false, query);
+    assert.equal(await readList(), before, query);
+  }
+  await page.goto(`${origin}/rfq`);
+  await page.getByRole("button", { name: "Clear List" }).click();
+  await page.getByText("No products selected yet.").waitFor();
 }
 
 async function verifyProductIdentificationDrafts(browser: Browser) {
@@ -422,6 +575,7 @@ async function verifyProductIdentificationDrafts(browser: Browser) {
         await selectedProducts.getByRole("button", { name: "Clear List" }).click();
         await selectedProducts.waitFor({ state: "hidden" });
         assert.equal(await productReference.isVisible(), true);
+        await verifySavedTipWithDifferentDraft(page, product);
       }
       console.log(`Product RFQ identification: ${product.sku} at ${width}px passed`);
     }
@@ -628,6 +782,28 @@ async function verifyRfqListHydrationGuard(browser: Browser) {
         "true",
       );
       assert.ok((await page.locator("[data-rfq-count]").count()) > 0, `${path} list count`);
+      if (width === 390) {
+        await page.setViewportSize({ width: 320, height: 700 });
+        const clear = await page.evaluate(() => {
+          document.documentElement.style.fontSize = "125%";
+          const brand = document.querySelector('header a[aria-label="ArcFort Weld homepage"]');
+          const mark = brand?.querySelector("[data-brand-mark]")?.getBoundingClientRect();
+          const count = document.querySelector('header a[aria-label^="RFQ,"] [data-rfq-count]');
+          const action = count?.closest("a")?.getBoundingClientRect();
+          return (
+            brand &&
+            mark &&
+            mark.width >= 32 &&
+            action &&
+            action.width >= 44 &&
+            brand.getBoundingClientRect().right <= action.left &&
+            action.right <= innerWidth &&
+            count?.textContent === "1"
+          );
+        });
+        assert.ok(clear, "At 125% text size the logo and RFQ count must fit side by side.");
+        await page.setViewportSize({ width, height: 900 });
+      }
       await page.goto(`${origin}/rfq`, { waitUntil: "networkidle" });
       assert.equal(await page.locator("#selected-products-title + span").innerText(), "1");
       assert.ok((await page.locator("#selected-products").innerText()).includes(itemName));
@@ -639,11 +815,26 @@ async function verifyRfqListHydrationGuard(browser: Browser) {
 
 async function verifyMobileBriefAccess(browser: Browser) {
   const pages = [
-    { path: "/distributor-supply", anchor: "#distributor-rfq-builder", first: "#distributor-buyer-profile" },
-    { path: "/oem-service", anchor: "#oem-rfq-builder", first: '#oem-rfq-builder input[type="checkbox"]' },
+    {
+      path: "/distributor-supply",
+      anchor: "#distributor-rfq-builder",
+      first: "#distributor-buyer-profile",
+    },
+    {
+      path: "/oem-service",
+      anchor: "#oem-rfq-builder",
+      first: '#oem-rfq-builder input[type="checkbox"]',
+    },
   ];
-  for (const viewport of [{ width: 320, height: 700 }, { width: 390, height: 844 }]) {
-    const context = await browser.newContext({ viewport, serviceWorkers: "block", reducedMotion: "reduce" });
+  for (const viewport of [
+    { width: 320, height: 700 },
+    { width: 390, height: 844 },
+  ]) {
+    const context = await browser.newContext({
+      viewport,
+      serviceWorkers: "block",
+      reducedMotion: "reduce",
+    });
     try {
       await context.route("**/*", (route) => {
         const request = route.request();
@@ -671,16 +862,38 @@ async function verifyMobileBriefAccess(browser: Browser) {
         await waitUntilClear(first);
         const links = page.locator('nav[aria-label$="page sections"] a');
         assert.equal(await links.count(), 5);
-        assert.ok(await links.evaluateAll((items) => items.every((item) => {
-          const box = item.getBoundingClientRect();
-          return box.left >= 0 && box.right <= innerWidth && box.height >= 44;
-        })));
+        assert.ok(
+          await links.evaluateAll((items) =>
+            items.every((item) => {
+              const box = item.getBoundingClientRect();
+              return box.left >= 0 && box.right <= innerWidth && box.height >= 44;
+            }),
+          ),
+        );
         if (path === "/distributor-supply") {
           await page.locator('nav a[href="#distributor-rfq"]').click();
           await page.waitForURL(origin + path + "#distributor-rfq");
           await waitUntilClear("#distributor-rfq #name");
         }
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        const downloadsFit = await page.evaluate(() => {
+          document.documentElement.style.fontSize = "125%";
+          const links = Array.from(document.querySelectorAll("main a[download]"));
+          return (
+            links.length > 0 &&
+            links.every((link) => {
+              const box = link.getBoundingClientRect();
+              const parent = link.parentElement!.getBoundingClientRect();
+              return (
+                box.width > 0 &&
+                box.left >= Math.max(parent.left, 0) - 1 &&
+                box.right <= Math.min(parent.right, innerWidth) + 1 &&
+                link.scrollWidth <= link.clientWidth + 1
+              );
+            })
+          );
+        });
+        assert.ok(downloadsFit, `Keep ${path} downloads readable at 125% text size.`);
         console.log(`Mobile brief access: ${path} at ${viewport.width}px passed.`);
       }
     } finally {
@@ -697,12 +910,17 @@ async function verifyBuilderHydrationGuard(browser: Browser) {
     { path: "/products/tig-torch-parts", selector: "#tig-required-quantity" },
     { path: "/products/plasma-cutting-consumables", selector: "#plasma-required-quantity" },
     { path: "/products/welding-machines", selector: "#machine-quantity" },
+    { path: "/guides/welding-machine-sourcing-checklist", selector: "#machine-quantity" },
   ] as const;
 
   for (const { path, selector, ...options } of cases) {
     const context = await browser.newContext({
       serviceWorkers: "block",
       viewport: { width: 390, height: 900 },
+    });
+    // Exercise the secure fallback on every builder even in modern Chromium.
+    await context.addInitScript(() => {
+      Object.defineProperty(globalThis.crypto, "randomUUID", { value: undefined });
     });
     let delayedModules = 0;
     let blockedPosts = 0;
@@ -737,6 +955,7 @@ async function verifyBuilderHydrationGuard(browser: Browser) {
       state: "visible",
     });
     assert.ok(delayedModules > 0, `${path} must exercise delayed scripts`);
+    assert.equal(await page.evaluate(() => typeof globalThis.crypto.randomUUID), "undefined");
     assert.equal(await input.isEnabled(), true, `${path} hydrated input`);
     assert.equal(await form.locator('button[type="submit"]').isEnabled(), true, path);
     assert.ok((await form.getByRole("status").innerText()).includes("RFQ builder ready."));
@@ -753,11 +972,18 @@ async function verifyBuilderHydrationGuard(browser: Browser) {
     await form.locator('button[type="submit"]').click();
     await page.waitForURL(/\/rfq\?/);
     const url = new URL(page.url());
+    assert.deepEqual([...url.searchParams.keys()], ["brief"]);
+    assert.match(url.search, /^\?brief=[a-f0-9-]{36}$/);
+    await page.locator('[data-rfq-brief="loaded"]').waitFor();
     assert.ok(
-      url.searchParams.get("quantity") === expected ||
-        url.searchParams.get("product")?.includes(expected),
+      (await page.locator("#quantity").inputValue()) === expected ||
+        (await page.locator("#productRequirements").inputValue()).includes(expected),
       `${path} must hand the buyer's entry to RFQ`,
     );
+    await page.reload();
+    await page.locator('[data-rfq-brief="missing"]').waitFor();
+    assert.equal(await page.locator("#productRequirements").inputValue(), "");
+    assert.equal(await page.locator("#quantity").inputValue(), "");
     assert.equal(blockedPosts, 0, `${path} must not submit a real RFQ`);
     console.log(`RFQ builder hydration and handoff: ${path} passed.`);
     await context.close();
@@ -958,6 +1184,35 @@ async function verifyAttachmentCountRecovery(browser: Browser) {
             const mock = (window as IntegrityWindow).__rfqIntegrity;
             return { count: mock?.count, payload: mock?.payload };
           });
+        // A clipped page can conceal an overflowing file name. Measure the rows themselves.
+        const longWorkbook = { ...workbook, name: "Revision_".repeat(14) + "final.xlsx" };
+        const illustrated = { ...photos[0], name: "示例, 正面.jpg" };
+        const selected = page.getByRole("list", { name: "Selected attachments" });
+        await attachmentInput.setInputFiles([longWorkbook, illustrated]);
+        await selected.waitFor();
+        assert.deepEqual(await selected.locator("li bdi").allTextContents(), [
+          longWorkbook.name,
+          illustrated.name,
+        ]);
+        assert.ok(
+          await selected.locator("li").evaluateAll((rows) =>
+            rows.every((row) => {
+              const box = row.getBoundingClientRect();
+              return (
+                box.left >= 0 && box.right <= innerWidth && row.scrollWidth <= row.clientWidth + 1
+              );
+            }),
+          ),
+          `Selected attachment names must fit on ${path} at ${width}px`,
+        );
+        await attachmentInput.setInputFiles([illustrated]);
+        await selected.getByRole("listitem").nth(1).waitFor({ state: "detached" });
+        assert.deepEqual(await selected.locator("li bdi").allTextContents(), [illustrated.name]);
+        await attachmentInput.setInputFiles([]);
+        await selected.waitFor({ state: "detached" });
+        await checkDraft();
+        assert.equal((await mockState()).count, 0);
+
         const validFiles = [workbook, ...photos.slice(0, 4)];
         await attachmentInput.setInputFiles(validFiles);
         await submit.click();

@@ -22,6 +22,7 @@ const config: Config = {
           line: "#DDE3E8",
           ink: "#101820",
           signal: "#B84B0C",
+          "signal-light": "#FDBA74",
           copper: "#A94710",
         },
       },

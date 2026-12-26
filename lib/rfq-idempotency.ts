@@ -11,7 +11,7 @@ const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 const submissionTokenPattern =
   /^(\d{8})-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
-function createSecureUuid() {
+export function createSecureUuid() {
   const cryptoApi = globalThis.crypto;
 
   if (!cryptoApi) {

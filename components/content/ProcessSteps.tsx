@@ -22,7 +22,7 @@ export function ProcessSteps({ items, inverse = false }: ProcessStepsProps) {
           className="grid gap-3 py-6 sm:grid-cols-[72px_210px_1fr] sm:items-start sm:gap-6"
         >
           <span
-            className={`font-display text-3xl font-black ${inverse ? "text-arc-signal" : "text-arc-blue"}`}
+            className={`font-display text-3xl font-black ${inverse ? "text-arc-signal-light" : "text-arc-blue"}`}
           >
             {item.step}
           </span>

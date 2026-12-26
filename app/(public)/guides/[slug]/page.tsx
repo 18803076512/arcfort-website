@@ -9,10 +9,11 @@ import {
 import { DownloadCard } from "@/components/content/DownloadCard";
 import { FaqSection } from "@/components/content/FaqSection";
 import { GuideContents } from "@/components/content/GuideContents";
-import { PageSectionNav } from "@/components/content/PageSectionNav";
+import { briefSectionOffset, PageSectionNav } from "@/components/content/PageSectionNav";
 import { ProcessSteps } from "@/components/content/ProcessSteps";
 import { ProductGrid } from "@/components/content/ProductGrid";
 import { RfqCta } from "@/components/content/RfqCta";
+import { SourcingBriefLinks } from "@/components/content/SourcingLinks";
 import { StructuredData } from "@/components/content/StructuredData";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Container } from "@/components/ui/Container";
@@ -145,17 +146,22 @@ export default async function GuideDetailPage({ params }: GuideRouteProps) {
   }));
   const pageSectionLinks: Array<{ href: `#${string}`; label: string }> = [];
 
-  if (guide.componentReference) {
+  if (hasWeldingMachineRfqBuilder) {
+    pageSectionLinks.push(
+      { href: "#machine-guide-rfq-builder", label: "Online RFQ" },
+      { href: "#guide-rfq-tool", label: "Excel workbook" },
+    );
+  } else if (guide.componentReference) {
     pageSectionLinks.push({ href: "#component-reference", label: "Component Reference" });
   }
   pageSectionLinks.push({ href: "#guide-content", label: "Guide" });
   if (guide.buyerChecklist) {
     pageSectionLinks.push({ href: "#buyer-checklist", label: "Buyer Checklist" });
   }
-  pageSectionLinks.push(
-    { href: "#guide-rfq-tool", label: "RFQ Tool" },
-    { href: "#related-products", label: "Related Products" },
-  );
+  if (!hasWeldingMachineRfqBuilder) {
+    pageSectionLinks.push({ href: "#guide-rfq-tool", label: "RFQ Tool" });
+  }
+  pageSectionLinks.push({ href: "#related-products", label: "Related Products" });
 
   const componentRows: ComponentReferenceRow[] =
     guide.componentReference?.rows.map((row) => {
@@ -231,7 +237,7 @@ export default async function GuideDetailPage({ params }: GuideRouteProps) {
       <section className="bg-arc-midnight text-white">
         <Container className="py-14 sm:py-16 lg:py-20">
           <div className="max-w-5xl">
-            <p className="section-eyebrow !text-arc-signal">Technical Buyer Guide</p>
+            <p className="section-eyebrow !text-arc-signal-light">Technical Buyer Guide</p>
             <h1 className="mt-4 max-w-5xl font-display text-4xl font-black leading-tight sm:text-5xl lg:text-6xl">
               {guide.title}
             </h1>
@@ -246,7 +252,7 @@ export default async function GuideDetailPage({ params }: GuideRouteProps) {
               <time dateTime={guide.modifiedDate}>
                 Updated {formatGuideDate(guide.modifiedDate)}
               </time>
-              <Link href="/about" className="transition hover:text-arc-signal">
+              <Link href="/about" className="transition hover:text-arc-signal-light">
                 Published by {siteConfig.legalName}
               </Link>
             </div>
@@ -305,6 +311,15 @@ export default async function GuideDetailPage({ params }: GuideRouteProps) {
               Use the article to identify the evidence needed for review. Confirm the exact supplied
               product separately through quotation, drawing, sample or approved reference.
             </p>
+            {hasWeldingMachineRfqBuilder && guide.componentReference ? (
+              <Link
+                href="#component-reference"
+                className="mt-4 inline-flex min-h-11 items-center text-sm font-bold text-arc-blue underline underline-offset-4"
+              >
+                View the welding machine comparison table
+              </Link>
+            ) : null}
+            <SourcingBriefLinks guideSlug={guide.slug} />
           </div>
           <div className="grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-14">
             <GuideContents items={contentsItems} />
@@ -369,11 +384,12 @@ export default async function GuideDetailPage({ params }: GuideRouteProps) {
       {hasWeldingMachineRfqBuilder ? (
         <section
           data-nosnippet
+          id="machine-guide-rfq-builder"
           data-snippet-region="machine-guide-rfq-builder"
-          className="section-space bg-arc-frost"
+          className={`section-space bg-arc-frost ${briefSectionOffset}`}
         >
           <Container>
-            <WeldingMachineRfqBuilder />
+            <WeldingMachineRfqBuilder location="welding_machine_guide" />
           </Container>
         </section>
       ) : null}
@@ -396,7 +412,11 @@ export default async function GuideDetailPage({ params }: GuideRouteProps) {
               type={buyerToolType}
               href={buyerTool.href}
               description={buyerTool.description}
-              note="Keep each requested item or variant on a separate line and leave unknown technical values open for confirmation."
+              note={
+                hasWeldingMachineRfqBuilder
+                  ? "Use one workbook per configuration. Mark unknown details for supplier confirmation. A completed worksheet still requires technical review."
+                  : "Keep each requested item or variant on a separate line and leave unknown technical values open for confirmation."
+              }
               actionLabel={buyerTool.buttonLabel}
             />
           </div>

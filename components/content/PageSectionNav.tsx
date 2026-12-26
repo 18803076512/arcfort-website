@@ -20,12 +20,12 @@ type PageSectionNavProps = {
 export function PageSectionNav({ ariaLabel, items, compact = false }: PageSectionNavProps) {
   return (
     <nav
-      data-nosnippet
       aria-label={ariaLabel}
       className="sticky top-[var(--header-height)] z-30 border-b border-arc-line bg-white/95 backdrop-blur"
     >
       <Container className={compact ? "" : "overflow-x-auto"}>
         <div
+          data-nosnippet
           className={
             compact
               ? "flex flex-wrap justify-between gap-x-1 sm:justify-start sm:gap-x-8"
@@ -46,7 +46,9 @@ export function PageSectionNav({ ariaLabel, items, compact = false }: PageSectio
                   <span className="md:hidden">{item.shortLabel}</span>
                   <span className="hidden md:inline">{item.label}</span>
                 </>
-              ) : item.label}
+              ) : (
+                item.label
+              )}
             </Link>
           ))}
         </div>

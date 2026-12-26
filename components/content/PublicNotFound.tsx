@@ -43,7 +43,7 @@ export default function PublicNotFound() {
     <>
       <section className="bg-arc-midnight py-16 text-white sm:py-24">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <p className="text-sm font-bold uppercase tracking-[0.2em] text-arc-signal">404</p>
+          <p className="text-sm font-bold uppercase tracking-[0.2em] text-arc-signal-light">404</p>
           <h1 className="mt-3 max-w-3xl font-display text-4xl font-black leading-tight sm:text-6xl">
             We could not find that page.
           </h1>
@@ -53,7 +53,7 @@ export default function PublicNotFound() {
           </p>
           <Link
             href="/"
-            className="mt-8 inline-flex min-h-12 w-full items-center justify-center bg-arc-signal px-6 text-sm font-bold uppercase tracking-[0.14em] text-arc-midnight transition hover:bg-white sm:w-auto"
+            className="mt-8 inline-flex min-h-12 w-full items-center justify-center bg-arc-signal px-6 text-sm font-bold uppercase tracking-[0.14em] text-white transition hover:bg-arc-copper sm:w-auto"
           >
             Return Home
           </Link>

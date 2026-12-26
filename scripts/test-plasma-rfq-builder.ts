@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 
 import assert from "node:assert/strict";
+import { verifyPrivateBrief } from "./verify-rfq-brief.ts";
 import { readFileSync } from "node:fs";
 import { productCategories } from "../content/categories.ts";
 import {
-  buildPlasmaRfqHref,
+  buildPlasmaRfqDraft,
   buildPlasmaRfqPrompt,
   plasmaConsumableOptions,
 } from "../lib/plasma-rfq-builder.ts";
@@ -62,16 +63,16 @@ assert.match(unknownPrompt, /Torch family \/ model: Unknown \/ other/);
 assert.match(unknownPrompt, /Please help identify from photos or sample/);
 assert.match(unknownPrompt, /Please advise suitable trial-order quantity/);
 
-const href = buildPlasmaRfqHref({
+const draft = buildPlasmaRfqDraft({
   torchFamily: "A-81",
   components: [...plasmaConsumableOptions.slice(0, 3)],
   existingReference: "A-81 reference",
   quantity: "Trial order",
   packing: "Standard export packing",
 });
-assert.ok(href.startsWith("/rfq?product="));
-assert.match(decodeURIComponent(href), /A-81/);
-assert.match(decodeURIComponent(href), /quantity=Trial\+order/);
+verifyPrivateBrief(draft);
+assert.match(draft.productRequirements, /A-81/);
+assert.equal(draft.quantity, "Trial order");
 
 const categoryTemplateSource = readFileSync(
   new URL("../components/content/CategoryPageTemplate.tsx", import.meta.url),

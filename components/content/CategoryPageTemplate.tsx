@@ -3,8 +3,13 @@ import type { ApplicationPage, Product, ProductCategory } from "@/lib/content/sc
 import { BuyerResourceLinks } from "@/components/content/BuyerResourceLinks";
 import { Breadcrumbs } from "@/components/content/Breadcrumbs";
 import { FaqSection } from "@/components/content/FaqSection";
+import {
+  briefSectionOffset as sectionOffset,
+  PageSectionNav,
+} from "@/components/content/PageSectionNav";
 import { ProductGrid } from "@/components/content/ProductGrid";
 import { RfqCta } from "@/components/content/RfqCta";
+import { SourcingBriefLinks } from "@/components/content/SourcingLinks";
 import { MigTorchPartsRfqBuilder } from "@/components/products/MigTorchPartsRfqBuilder";
 import { PlasmaConsumablesRfqBuilder } from "@/components/products/PlasmaConsumablesRfqBuilder";
 import { TigTorchPartsRfqBuilder } from "@/components/products/TigTorchPartsRfqBuilder";
@@ -54,16 +59,22 @@ export function CategoryPageTemplate({
   const categoryPageSections = [
     { href: "#category-products", label: "Products" },
     ...(hasTechnicalSection
-      ? [{ href: "#category-component-guide", label: "Parts & Selection" }]
+      ? [
+          {
+            href: "#category-component-guide",
+            label: "Parts & Selection",
+            shortLabel: "Parts",
+          } as const,
+        ]
       : []),
-    { href: "#category-buyer-guide", label: "Buyer Guide" },
-    { href: "#category-applications", label: "Applications" },
-    { href: "#category-faq", label: "FAQ & Related" },
+    { href: "#category-buyer-guide", label: "Buyer Guide", shortLabel: "Guide" },
+    { href: "#category-applications", label: "Applications", shortLabel: "Uses" },
+    { href: "#category-faq", label: "FAQ & Related", shortLabel: "FAQ" },
   ] as const;
 
   return (
     <>
-      <div className="border-b border-arc-line bg-white py-5">
+      <div className="border-b border-arc-line bg-white py-3 sm:py-4">
         <Container>
           <Breadcrumbs
             items={[
@@ -75,25 +86,34 @@ export function CategoryPageTemplate({
         </Container>
       </div>
 
-      <section className="bg-arc-midnight text-white">
-        <Container className="py-12 sm:py-16 lg:py-20">
-          <p className="section-eyebrow !text-slate-300">Product Category</p>
-          <h1 className="mt-4 max-w-5xl font-display text-4xl font-black leading-[1.06] sm:text-5xl lg:text-6xl">
-            {category.title}
-          </h1>
-          <p className="body-large mt-6 max-w-3xl !text-slate-300">{category.description}</p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <ButtonLink href="#category-products" className="w-full sm:w-auto">
+      <section className="border-b border-arc-line bg-arc-frost lg:bg-gradient-to-r lg:from-white lg:to-arc-mist">
+        <Container className="grid gap-4 py-6 sm:py-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-10 lg:py-12">
+          <div>
+            <h1 className="text-balance font-display text-4xl font-black leading-tight text-arc-midnight sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]">
+              {category.title}
+            </h1>
+            <p className="mt-3 max-w-2xl text-base leading-6 text-slate-700 sm:text-lg sm:leading-7">
+              {category.description}
+            </p>
+          </div>
+          <div
+            data-hide-sticky-contact-when-visible
+            className="flex flex-wrap items-center gap-2 lg:flex-col lg:items-stretch xl:flex-row"
+          >
+            <a
+              href="#category-products"
+              className="button-base bg-arc-blue px-3 text-white hover:bg-arc-midnight sm:px-5"
+            >
               View Products
-            </ButtonLink>
+            </a>
             <ButtonLink
               href={
                 hasCategoryRfqBuilder
                   ? "#category-rfq-builder"
                   : `/rfq?product=${encodeURIComponent(category.title)}`
               }
-              variant="onDark"
-              className="w-full sm:w-auto"
+              variant="secondary"
+              className="px-3 sm:px-5"
             >
               {hasCategoryRfqBuilder ? "Build Product RFQ" : "Send Category RFQ"}
             </ButtonLink>
@@ -101,46 +121,50 @@ export function CategoryPageTemplate({
         </Container>
       </section>
 
-      <nav
-        aria-label={`${category.title} page sections`}
-        className="sticky top-[var(--header-height)] z-20 border-b border-arc-line bg-white/95 backdrop-blur"
+      <PageSectionNav
+        ariaLabel={`${category.title} page sections`}
+        items={categoryPageSections}
+        compact
+      />
+
+      <Section
+        id="category-products"
+        labelledBy="category-products-title"
+        className={`${sectionOffset} bg-white !py-6 sm:!py-8 lg:!py-10`}
       >
         <Container>
-          <ol className="flex min-h-14 items-center gap-6 overflow-x-auto">
-            {categoryPageSections.map((section) => (
-              <li key={section.href} className="shrink-0">
-                <a
-                  href={section.href}
-                  className="flex min-h-14 items-center text-xs font-bold uppercase tracking-[0.1em] text-arc-midnight transition hover:text-arc-blue"
-                >
-                  {section.label}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </Container>
-      </nav>
-
-      <Section id="category-products" labelledBy="category-products-title" className="bg-arc-frost">
-        <Container>
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <SectionHeading
-              id="category-products-title"
-              eyebrow="Product Range"
-              title={`${category.shortTitle} available for inquiry.`}
-              description="Published products show current sourcing references. Dimensions and compatibility should be checked against the requested model, drawing or sample before quotation."
-            />
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+            <div className="max-w-2xl">
+              <h2
+                id="category-products-title"
+                className="font-display text-2xl font-black text-arc-midnight lg:text-3xl"
+              >
+                {category.shortTitle}
+                {products.length > 0 ? (
+                  <span className="ml-3 font-mono text-base text-arc-blue">
+                    ({products.length})
+                  </span>
+                ) : null}
+              </h2>
+              <p className="mt-2 text-base leading-6 text-slate-700">
+                Check dimensions and fit against your model, drawing or sample before requesting a
+                quote.
+              </p>
+            </div>
             <ButtonLink
               href={`/rfq?product=${encodeURIComponent(category.title)}`}
-              className="w-full lg:w-auto"
+              className="w-full sm:w-auto"
             >
               Request Category Quote
             </ButtonLink>
           </div>
+          {hasMigRfqBuilder || hasTigRfqBuilder || hasPlasmaRfqBuilder ? (
+            <SourcingBriefLinks />
+          ) : null}
           {products.length > 0 ? (
             <ProductGrid
               items={products.map((product) => ({ product, category }))}
-              className="mt-10"
+              className="mt-4 sm:mt-6"
             />
           ) : (
             <div className="mt-10 grid gap-px border border-arc-line bg-arc-line md:grid-cols-2">
@@ -200,7 +224,7 @@ export function CategoryPageTemplate({
         <Section
           id="category-component-guide"
           labelledBy="category-component-guide-title"
-          className="border-y border-arc-line bg-white"
+          className={`${sectionOffset} border-y border-arc-line bg-white`}
         >
           <Container>
             <SectionHeading
@@ -408,7 +432,7 @@ export function CategoryPageTemplate({
       <Section
         id="category-buyer-guide"
         labelledBy="category-buyer-guide-title"
-        className="bg-white"
+        className={`${sectionOffset} bg-white`}
       >
         <Container>
           <div className="grid gap-10 lg:grid-cols-[0.7fr_1.3fr]">
@@ -500,7 +524,7 @@ export function CategoryPageTemplate({
       <Section
         id="category-applications"
         labelledBy="category-applications-title"
-        className="bg-arc-midnight text-white"
+        className={`${sectionOffset} bg-arc-midnight text-white`}
       >
         <Container>
           <div className="grid gap-10 lg:grid-cols-[0.68fr_1.32fr]">
@@ -561,7 +585,11 @@ export function CategoryPageTemplate({
         </Container>
       </Section>
 
-      <Section id="category-faq" labelledBy="category-related-title" className="bg-arc-frost">
+      <Section
+        id="category-faq"
+        labelledBy="category-related-title"
+        className={`${sectionOffset} bg-arc-frost`}
+      >
         <Container>
           <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr]">
             <FaqSection items={category.faq} />

@@ -1,0 +1,25 @@
+/* The RFQ count and the buyer's font size both affect the room left for the brand. */
+@media (max-width: 1279.98px) {
+  .brand {
+    min-width: 0;
+    flex: 1;
+    container: header-brand / inline-size;
+  }
+}
+
+@container header-brand (width < 10rem) {
+  .brand [data-brand-mark] {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .brand [data-brand-name] {
+    font-size: 1rem;
+  }
+}
+
+@container header-brand (width < 8.45rem) {
+  .brand [data-brand-name] {
+    display: none;
+  }
+}

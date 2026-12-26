@@ -3,9 +3,13 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/content/Breadcrumbs";
 import { BuyerPathList } from "@/components/content/BuyerPathList";
 import { FaqSection } from "@/components/content/FaqSection";
-import { briefSectionOffset as sectionOffset, PageSectionNav } from "@/components/content/PageSectionNav";
+import {
+  briefSectionOffset as sectionOffset,
+  PageSectionNav,
+} from "@/components/content/PageSectionNav";
 import { ProcessSteps } from "@/components/content/ProcessSteps";
 import { RfqCta } from "@/components/content/RfqCta";
+import { ProductGuideLinks } from "@/components/content/SourcingLinks";
 import { StructuredData } from "@/components/content/StructuredData";
 import { OemRfqBuilder } from "@/components/oem/OemRfqBuilder";
 import { ButtonLink } from "@/components/ui/ButtonLink";
@@ -181,14 +185,17 @@ export default function OemServicePage() {
               Private-label welding products
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-6 text-slate-200 sm:text-lg sm:leading-7">
-              Start with a sample or drawing. Tell us which model changes, logo placement and
-              carton design you need.
+              Start with a sample or drawing. Tell us which model changes, logo placement and carton
+              design you need.
             </p>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">
               We review the product reference, artwork, quantity and packaging before confirming
               feasibility, MOQ and lead time.
             </p>
-            <div data-hide-sticky-contact-when-visible className="mt-5 flex flex-col gap-3 sm:flex-row lg:mt-8">
+            <div
+              data-hide-sticky-contact-when-visible
+              className="mt-5 flex flex-col gap-3 sm:flex-row lg:mt-8"
+            >
               <ButtonLink href="#oem-rfq-builder">Build an OEM Brief</ButtonLink>
               <a href={oemProjectBriefHref} download className="button-base button-on-dark">
                 Download Project Brief
@@ -206,14 +213,14 @@ export default function OemServicePage() {
               className="object-cover"
               quality={90}
             />
-            <p
+            <div
               data-nosnippet
               className="absolute bottom-0 left-0 right-0 bg-arc-midnight/90 px-4 py-3 text-xs font-semibold text-slate-200"
             >
               {
                 "Representative product and packing reference. This visual is not proof of an exact SKU or production facility."
               }
-            </p>
+            </div>
           </div>
         </Container>
       </section>
@@ -258,6 +265,7 @@ export default function OemServicePage() {
               ))}
             </div>
           </div>
+          <ProductGuideLinks />
         </Container>
       </Section>
 
@@ -293,7 +301,7 @@ export default function OemServicePage() {
         className={`${sectionOffset} border-y border-arc-line bg-arc-frost`}
       >
         <Container>
-          <div className="grid overflow-hidden border border-arc-line lg:grid-cols-[1.18fr_0.82fr]">
+          <div className="grid grid-cols-1 border border-arc-line [overflow-wrap:anywhere] lg:grid-cols-[1.18fr_0.82fr]">
             <div className="p-6 sm:p-8">
               <p className="section-eyebrow">Project Inputs</p>
               <h2
@@ -322,7 +330,11 @@ export default function OemServicePage() {
                   destination requirements in one review record.
                 </p>
               </div>
-              <a href={oemProjectBriefHref} download className="button-base button-primary mt-8">
+              <a
+                href={oemProjectBriefHref}
+                download
+                className="button-base button-primary mt-8 max-w-full whitespace-normal text-center leading-snug"
+              >
                 Download OEM Project Brief
               </a>
             </div>

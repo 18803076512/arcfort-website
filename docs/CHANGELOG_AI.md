@@ -4,6 +4,252 @@ This append-only log records substantial Codex work so future sessions can under
 why it changed and which risks remain. Add the newest entry at the top, below this introduction. Do
 not include secrets, buyer PII, private prospect data or unconfirmed claims.
 
+## 2026-12-26 - Match workbook sitemap dates to the reviewed files
+
+- **Task** — Correct four August dates in the sitemap after the substantive worksheet
+  changes in db3763c on December 25. Keep the Download Center collection date consistent.
+- **Files Changed** — app/sitemap.ts, lib/content/site.ts, lib/content/rfq-workbooks.ts,
+  scripts/audit-seo.ts, scripts/test-distributor-rfq-builder.ts and this log.
+- **Data Changed** — Record each public workbook path, revision date and SHA-256 digest.
+  The XLSX files, product data, inquiry code, page copy and images remain unchanged.
+- **SEO Impact** — Only the four XLSX lastmod entries and /downloads move to 2026-12-25.
+  The Download Center structured data uses that same date. Retain all 88 routes in order.
+- **Validation** — Local build, lint, typecheck, four builder tests, SEO checks, budget and
+  secret scan passed. The previous file for each workbook triggered the revision check in
+  isolation. Restoring the four current files cleared it. Across 81 static outputs and the
+  dynamic RFQ page, only the Download Center structured date changed in the compared fields.
+- **Known Issues** — Local only. Indexing changes are unverified. Physical phone and native
+  Excel checks for the broader purchasing draft remain open.
+- **Reusable Knowledge Added** — The workbook list records dates independently. Review a
+  changed digest against the buyer-visible revision before updating the date. The distributor
+  test compares the list with all XLSX links in the Download Center.
+- **Next Recommended Action** — Check the same test copies on the owner's phone and in Excel
+  before release. Confirm the exact candidate, deployment target and rollback point.
+
+## 2026-12-26 - Keep long attachment names readable during RFQ review
+
+- **Task** — Let buyers verify every selected file before sending an inquiry from the RFQ,
+  distributor or contact page.
+- **Files Changed** — The shared RfqForm, scripts/test-rfq-form-browser.ts, the sales
+  knowledge entry on attachment review and this log.
+- **Data Changed** — None. Selection, limits, file checks, draft handling, email attachments
+  and the API remain unchanged.
+- **Visual Changes** — Number files in selection order, wrap long names within their own rows
+  and explain that choosing a new set replaces the previous selection.
+- **SEO Impact** — Compared 81 shared static HTML outputs and the dynamic RFQ page locally.
+  Only the upload instructions changed in initial page text on the three affected routes.
+  Checked metadata, structured data and links match the base revision.
+- **Validation** — On the local build of db3763c, 20 of 24 four-file selections overflowed
+  the attachment area or the viewport. All 96 checks across four selection states passed in
+  Chromium and WebKit at 320, 390, 768 and 1440 CSS pixels with the change. Synthetic draft
+  fields and selected file bytes stayed intact. The local SEO audit reached 82 of 82 pages
+  and passed 40 product paths.
+- **Known Issues** — Local checks do not establish physical phone or native Excel behavior,
+  hosted acceptance, real delivery, DNS ownership or live analytics. This change is local only.
+- **Reusable Knowledge Added** — [Reviewing selected files](../knowledge-base/sales/rfq-delivery-and-qualification.md#reviewing-selected-files)
+  explains how to detect clipped names even when there is no document overflow.
+- **Next Recommended Action** — Review the same revision in the protected preview on a phone
+  with the marked test copies. Verify the final name and replacement behavior without submitting.
+
+## 2026-12-25 - Make machine inquiries and workbook readiness clearer
+
+- **Task** — Give equipment buyers a direct choice between a guided RFQ and an Excel workbook.
+  Correct misleading checks in four templates. Keep optional measurement failures isolated from
+  the buyer journey. The date uses Beijing time.
+- **Files Changed** — The public guide template, WeldingMachineRfqBuilder, the machine prompt
+  helper, AnalyticsTracker, AnalyticsConsentSettings, useAnalyticsConsent, the analytics consent
+  and event helpers, four existing public XLSX downloads, the machine and promotion tests, a
+  consent regression test, the buyer brief decision record and this log.
+- **Data Changed** — The workbooks change 64 formulas and four summary labels in total. Preserve
+  their 37 validation rules and existing distributor quantity behavior. A machine brief can include
+  a stud welding or custom process and a request for individual workstations or an integrated
+  line feasibility review. These options record buyer input. They make no supply commitment.
+  No changes to catalog data, prices, media, provider settings, sales records or API contracts.
+- **Visual Changes** — Prioritize Online RFQ and Excel workbook in the guide navigation, retain
+  the comparison link in the guide and explain optional process entry. Report unsaved consent
+  preferences when analytics is configured. Leave analytics inactive in the default build.
+- **SEO Impact** — All 81 shared static pages retained their checked metadata and structured
+  data. Visible changes were confined to the machine guide, the machine category and a file
+  size on Downloads. The local audit reached all 82 HTML pages and checked 40 product journeys.
+- **Validation** — Build, lint, typecheck, performance budget, formatting, secret scanning,
+  RFQ, builder, promotion, SEO, internal link and snippet checks passed. LibreOffice matched
+  86 expected results across four templates, including seven reproductions of old behavior.
+  Local downloads matched all four files byte for byte. Chromium and WebKit covered both
+  phone widths with a saved product, a single-use brief and real local downloads. Keyboard
+  focus checks covered 320, 390, 768, 1280 and 1440 CSS pixels. Isolated tag simulations
+  verified withdrawal, failed storage and a throwing tag without contacting Google.
+- **Known Issues** — A browser blocking both stores can retain a local refusal only for the
+  current page. A later visit may require a new decision. Free-form evidence lists, file
+  contents, capability and commercial details remain subject to manual review. Physical phone
+  and native Excel behavior, live measurement, DNS-based ownership and hosted acceptance
+  remain unverified here. No external deployment, real inquiry, sales entry or email.
+- **Reusable Knowledge Added** — [Worksheet and brief checks](../knowledge-base/decisions/2026-12-25-buyer-brief-and-workbook-checks.md)
+  record the field interpretation, reversible test cases and scope of the indicators.
+- **Next Recommended Action** — Check the marked synthetic copies in native Excel and the
+  purchase path on a physical phone with the same candidate. Stop before a real submission.
+  Review the candidate separately before any hosted update.
+
+## 2026-12-24 - Keep The About Image Notice Clear Of The RFQ Button
+
+- **Task** — The image notice overlapped the company inquiry button by four CSS pixels at
+  viewport widths of 320, 390 and 600 pixels.
+- **Files changed** — app/(public)/about/page.tsx and this log.
+- **Data changed** — None.
+- **Visual changes** — Place the caption in normal layout below the calls to action. Reserve
+  spacing when text wraps and use the same readable caption size on phones and desktop.
+- **SEO impact** — Preserve the existing evidence notice and its data-nosnippet attribute.
+- **Known issues** — Browser measurements do not cover every device or text-size preference.
+- **Reusable knowledge** — A fixed bottom offset can collide with a wrapped action or caption.
+- **Next recommended action** — Check the company hero with enlarged text on a phone.
+
+## 2026-12-24 - Improve Contrast On Dark Purchasing Panels
+
+- **Task** — Correct low-contrast small type and links on dark navy backgrounds.
+- **Files changed** — Tailwind theme, guide, about, quality, terms, RFQ and error page templates,
+  content navigation, product and recovery components, and this log.
+- **Data changed** — None.
+- **Visual changes** — Keep the orange action background. Use a lighter orange for dark-panel
+  labels, numbered steps and inverse link hover states. Use white text on the two orange recovery
+  actions and match the normal RFQ hover treatment.
+- **SEO impact** — No change to copy, URLs, structured data or crawling controls.
+- **Known issues** — A colour-pair calculation alone does not establish readability over photos.
+- **Reusable knowledge** — The existing action orange is suitable behind white text. Use
+  text-arc-signal-light for foreground accents on navy only.
+- **Next recommended action** — Recheck mobile layout and interactive states in the release preview.
+
+## 2026-12-24 - Align Search Review With The Offline Analysis Tool
+
+- **Task** — Apply the same filter and period checks to the repository and the offline tool.
+- **Files changed** — scripts/search-console-markets.ts, scripts/test-search-console-markets.ts,
+  docs/seo/search-console-markets.md, package.json and this log.
+- **Data changed** — None. The command reads owner-supplied local CSV exports only.
+- **Visual changes** — No change to the public website.
+- **SEO impact** — Separate the equipment guide from the five commercial pages used for country
+  selection. Version the non-brand filter to include Ailesen. Reject clearly incompatible relative
+  periods and old non-brand filters.
+- **Known issues** — No current ranking can be inferred from test fixtures or DNS tokens. The
+  operator still needs to confirm the property, dates and filter direction in Search Console.
+- **Reusable knowledge** — The existing search freshness CI step now also runs all 19 market
+  tests. The offline guide comparison does not alter the scope of the market shortlist.
+- **Next recommended action** — Review two consecutive complete 28-day exports for the five pages.
+
+## 2026-12-24 - Complete RFQ Handoffs And Buyer Confirmation Details
+
+- **Task** — Keep guided RFQs usable when the browser provides getRandomValues without
+  randomUUID. Let buyers check the submitted destination and quantity alongside their saved lines.
+- **Files changed** — lib/rfq-brief.ts, lib/rfq-idempotency.ts, the public RFQ form,
+  scripts/verify-rfq-brief.ts, scripts/test-rfq-form-browser.ts and this log.
+- **Data changed** — The handoff reuses the existing secure UUID function. The submission token
+  format, single-use reference lifetime, email and storage behavior remain unchanged.
+- **Visual changes** — The confirmation uses the submitted snapshot for country and quantity.
+  The quantity label identifies machines or systems on the two equipment templates. Long values
+  wrap on small screens.
+- **SEO impact** — No new URL, public product claim, canonical or metadata change.
+- **Known issues** — A browser still needs secure randomness. Device emulation does not certify
+  a physical phone, actual receipt, hosted CI or a production release.
+- **Reusable knowledge** — The handoff tests check UUID format. Seven browser routes exercise
+  the fallback with randomUUID unavailable. Direct product checks verify the final values.
+- **Next recommended action** — Check the exact draft build on a phone before publishing.
+
+## 2026-12-23 - Keep Guided Purchasing Briefs Out Of Navigation URLs
+
+- **Task** — Pass a guided brief directly to the RFQ form in the same tab and preserve the
+  established catalog and guide links.
+- **Files changed** — The RFQ page and form, guide template, six builder components and their
+  prompt modules, lib/rfq-brief.ts, six builder test scripts, scripts/verify-rfq-brief.ts,
+  scripts/test-rfq-form-browser.ts and this log.
+- **Data changed** — The six builders hand off buyer text in memory. The query carries a random
+  single-use reference. Pending values expire after two minutes or on receipt. Neither the saved
+  catalog list nor the server-side submission and delivery protocols change. The equipment
+  destination prefills the country field. Dedicated fields own editable quantities. Builder
+  prompts no longer promise that a buyer will provide evidence. Machine analytics distinguish
+  the guide from the category via a fixed location value.
+- **Visual changes** — Add draft status and recovery messages, a saved-list choice on guided
+  requests and a specific unit-count example on the equipment builder.
+- **SEO impact** — No new public page, sitemap, product claim, structured data or canonical change.
+- **Known issues** — Reload, copying the URL, expiry or a full document navigation cannot recover
+  the brief. The form explains how to continue. A missing brief excludes any pre-existing list
+  until the buyer explicitly includes it. Empty, truncated or repeated brief references use
+  the same recovery state. Legacy incoming product parameters remain supported.
+- **Reusable knowledge** — The builder tests cover single-use references, timeout and independent
+  pending briefs. The local browser suite checks hydration, transfer, recovery and isolation of
+  saved items. Only synthetic data is used.
+- **Next recommended action** — Verify a fresh guided brief, a saved list and a copied link on
+  a phone. Check the exact candidate in CI before publication. No analytics stream is enabled.
+
+## 2026-12-23 - Review Equipment Counts And Keep Analytics Choices Reachable
+
+- **Task** — Clarify how many systems are requested on the equipment guide and builder paths.
+  Keep all optional analytics controls reachable on a short screen.
+- **Files changed** — RfqForm, lib/rfq-qualification.ts, scripts/test-rfq-email.ts,
+  components/AnalyticsTracker.tsx, app/globals.css and this log.
+- **Visual changes** — Show an equipment quantity label and example for the two equipment
+  templates. Allow the optional banner to wrap its controls and scroll inside the visible area.
+- **Data changed** — No change to the catalog, compatibility evidence, images, metadata, storage
+  or provider configuration. The existing readiness calculation separates system counts from
+  saved part quantities. No buyer information is used in the test fixtures.
+- **SEO impact** — No route, sitemap, canonical link or schema changes.
+- **Known issues** — The equipment prompts rely on the guide and builder headings. Free-form
+  requests need human review. The isolated analytics check uses a script stub. Actual reporting
+  and physical phone behavior remain unverified.
+- **Reusable knowledge** — The RFQ tests exercise both equipment entry points and mixed lists,
+  including empty or zero part quantities and a saved SKU that cannot identify a machine.
+- **Next recommended action** — Confirm both templates on a phone before publishing. Keep
+  production analytics off until the owner has a reviewed data stream and consent test.
+
+## 2026-12-22 - Keep Direct Quotes Separate From Unrelated Line Quantities
+
+- **Task** — Correct mixed catalog and saved-list drafts and reject mismatched
+  date ranges in the offline market comparison.
+- **Files changed** — RFQ form and page, RfqListLink, rfq-qualification, RFQ
+  browser and sales email tests, search-console-markets script, guide and tests,
+  the [RFQ decision](../knowledge-base/decisions/2026-12-22-rfq-draft-and-saved-items.md)
+  and this log.
+- **Visual changes** — Show a reversible saved-list choice on catalog inquiries.
+  Hide a stale reference after the buyer replaces its identifying text. Keep
+  in-page header navigation on the existing draft.
+- **Data changed** — No catalog, schema, account, mail delivery or customer data
+  changes. Excluded items remain saved after the mocked success response.
+- **SEO impact** — Retain public routes, canonicals and indexing controls. The
+  local comparison checks explicit filter dates against daily rows, flags
+  ambiguous ranges for review and excludes the latest three Pacific dates.
+- **Validation** — RFQ unit tests, nine local submission simulations across
+  three widths and fourteen synthetic market tests passed. No provider calls.
+- **Known issues** — Physical device feedback and fresh search exports remain
+  outstanding. No production deployment or inbox test is claimed here.
+- **Reusable knowledge added** — The RFQ decision and the date checks in the
+  [market guide](seo/search-console-markets.md) describe the evidence boundaries.
+- **Next recommended action** — Verify the updated mobile flow before release.
+
+## 2026-12-21 - Improve Distributor And OEM Purchasing With The Existing AF Mark
+
+- **Task** — Prepare an independent local alternative that separates the buying
+  improvements from the proposed geometric mark and keeps the existing square AF.
+- **Files changed** — Header, BrandLockup, navigation, home, product and guide
+  templates, sourcing links, supporting public pages, SEO and RFQ checks, site
+  dates, sitemap, offline market analysis and tests, design and evidence notes.
+- **Visual changes** — Retain the square AF and orange rule, existing site icon
+  and manifest. Add the industrial homepage, clear distributor and OEM entries,
+  lighter catalog, three M6 choices and a header responsive to the RFQ count.
+  Allow both download labels and order terms to wrap on narrow screens.
+- **Data changed** — Update home and catalog modification dates. Retain product
+  records, comparison caveats, illustration disclosures and RFQ delivery logic.
+  The market tool reads local exports. No real search data was added.
+- **SEO impact** — Connect ten commercial and guide paths. Align snippet controls
+  with supported HTML. Preserve routes, canonicals, schema types and indexing rules.
+- **Validation** — Local build, performance, SEO and catalog audits, lint, types,
+  RFQ UI, 11 offline market tests, 56 page-width checks, 36 text-size cases,
+  30 touch flows and 60 commercial path checks passed. Screened the static HTML
+  for the excluded graphic and verified icon and manifest parity with the base.
+- **Known issues** — Physical device review, current market reports and image
+  rights remain pending. Local QA cannot prove delivery, indexing or conversion.
+- **Reusable knowledge added** — [Mobile purchasing QA](../knowledge-base/decisions/2026-12-21-mobile-purchasing-qa.md),
+  [commercial paths](../knowledge-base/seo/commercial-paths-2026-12-21.md)
+  and [native CSV workflow](seo/search-console-markets.md).
+- **Deployment** — Local alternative on `ebe2f70`. No public release or live test.
+- **Next recommended action** — Verify phone navigation and the exact draft SKU
+  on a physical device before considering this alternative for publication.
+
 ## 2026-12-13 - Make Distributor And OEM Briefs Easier To Start
 
 - **Task** — Bring the first requested input into view after the buyer chooses a guided
@@ -9302,3 +9548,32 @@ retained database and historical report.
 - **Next Recommended Action:** Validate the exact diagnostic candidate in the existing complete
   native workflow, then use any future correlated failure to locate the server-patch/reducer
   boundary before changing application refresh behavior.
+
+## 2026-12-24 — Minimize campaign data before analytics activation
+
+- **Task** Prepare an isolated candidate on the purchasing preview base 2628217. A synthetic
+  11-digit label survived in the analytics location. Queueing also used arrays instead of
+  the Arguments objects in the Google tag example.
+- **Files Changed** `lib/source-attribution.ts`, `components/AnalyticsTracker.tsx`,
+  `scripts/test-promotion-attribution.ts` and this log.
+- **Data Changed** Future reads of the five campaign fields reject labels with seven or more
+  consecutive digits after removing allowed hyphens and underscores. This applies to analytics
+  locations and sanitized RFQ context, including values read from an older session. The snapshot
+  replacement rule stays unchanged. No stored records, products or provider settings changed.
+- **SEO Impact** No route, content, visible layout, indexability or schema edits. All nine
+  campaign links retain their UTM labels. The 81 comparable static HTML pages matched the base
+  on text, links, accessibility labels and selected metadata and schema checks.
+- **Validation** The synthetic numeric case failed on the base and passed after the fix.
+  Promotion, RFQ, build, lint, type, performance budget and secret checks passed. Ten isolated
+  Chromium/WebKit consent scenarios exercised the React tracker and four mobile purchase flows
+  passed against a local build. No Google script was loaded or real inquiry sent in these checks.
+- **Known Issues** Long numeric campaign IDs and date-only labels can be dropped. Use short
+  public labels. This heuristic cannot identify all personal data. Actual Google collection,
+  hosted mobile acceptance and release remain unverified. Analytics stays unconfigured.
+- **Reusable Knowledge Added** The regression covers numeric separators, URL-decoded input,
+  older session metadata and existing promotion links. The queue follows the
+  [Google tag setup example](https://developers.google.com/tag-platform/gtagjs/configure).
+  Existing consent requirements and the 2026-11-25 snapshot decision remain in effect.
+- **Next Recommended Action** Review the isolated patch separately from the purchasing preview.
+  Verify approved events and redaction in a dedicated GA4 test stream before enabling production.
+  Revert this scoped change alone if campaign attribution or the inquiry path regresses.

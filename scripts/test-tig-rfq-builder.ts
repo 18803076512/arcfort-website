@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 
 import assert from "node:assert/strict";
+import { verifyPrivateBrief } from "./verify-rfq-brief.ts";
 import { readFileSync } from "node:fs";
 import { productCategories } from "../content/categories.ts";
-import { buildTigRfqHref, buildTigRfqPrompt, tigPartOptions } from "../lib/tig-rfq-builder.ts";
+import { buildTigRfqDraft, buildTigRfqPrompt, tigPartOptions } from "../lib/tig-rfq-builder.ts";
 
 const tigCategory = productCategories.find((category) => category.slug === "tig-torch-parts");
 
@@ -55,7 +56,7 @@ assert.match(unknownPrompt, /Torch series \/ model: Unknown \/ other/);
 assert.match(unknownPrompt, /Please help identify from photos or sample/);
 assert.match(unknownPrompt, /Please advise suitable trial-order quantity/);
 
-const href = buildTigRfqHref({
+const draft = buildTigRfqDraft({
   torchFamily: "WP-9 / WP-20 reference group",
   assemblyArrangement: "Standard collet-body arrangement",
   components: [...tigPartOptions.slice(0, 3)],
@@ -64,10 +65,9 @@ const href = buildTigRfqHref({
   quantity: "Trial order",
   packing: "Standard export packing",
 });
-assert.ok(href.startsWith("/rfq?product="));
-const hrefUrl = new URL(href, "https://www.arcfortweld.com");
-assert.match(hrefUrl.searchParams.get("product") ?? "", /WP-9 \/ WP-20 reference group/);
-assert.equal(hrefUrl.searchParams.get("quantity"), "Trial order");
+verifyPrivateBrief(draft);
+assert.match(draft.productRequirements, /WP-9 \/ WP-20 reference group/);
+assert.equal(draft.quantity, "Trial order");
 
 const categoryTemplateSource = readFileSync(
   new URL("../components/content/CategoryPageTemplate.tsx", import.meta.url),

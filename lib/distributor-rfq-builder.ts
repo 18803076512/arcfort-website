@@ -95,7 +95,10 @@ export function getDistributorRfqReadiness(input: DistributorRfqBuilderInput) {
   };
 }
 
-export function buildDistributorRfqPrompt(input: DistributorRfqBuilderInput) {
+export function buildDistributorRfqPrompt(
+  input: DistributorRfqBuilderInput,
+  mode: "standalone" | "form" = "standalone",
+) {
   const buyerProfile = normalizeAllowedValue(
     input.buyerProfile,
     distributorBuyerProfileOptions,
@@ -126,24 +129,22 @@ export function buildDistributorRfqPrompt(input: DistributorRfqBuilderInput) {
     `Buyer profile: ${buyerProfile}`,
     `Target product categories: ${productCategories.length > 0 ? productCategories.join(", ") : "Product range to be provided"}`,
     `Sourcing stage: ${sourcingStage}`,
-    `Trial-order quantity plan: ${trialQuantity || "Please advise suitable trial quantities by product line"}`,
+    ...(mode === "standalone"
+      ? [
+          `Trial-order quantity plan: ${trialQuantity || "Please advise suitable trial quantities by product line"}`,
+        ]
+      : []),
     `Expected repeat purchasing: ${repeatPlan || "Not confirmed - buyer will review after sample or trial order"}`,
     `Destination market: ${destination || "To be provided"}`,
     `Packing requirement: ${packing}`,
-    `Available product evidence: ${evidence.length > 0 ? evidence.join(", ") : "Buyer will provide available references"}`,
-    `Current product, supplier or model references: ${currentReferences || "Can be provided in an attached product list, drawing or photo set"}`,
+    `Available product evidence: ${evidence.length > 0 ? evidence.join(", ") : "Not specified"}`,
+    `Current product, supplier or model references: ${currentReferences || "Not provided"}`,
     "Please review the attached or submitted line items, identify technical details that require confirmation, and provide itemized MOQ, packing, lead-time and delivery options before quotation.",
     "No compatibility, specification, price, certification or territory arrangement should be assumed until confirmed in writing for the requested products.",
   ].join("\n");
 }
 
-export function buildDistributorRfqHref(input: DistributorRfqBuilderInput) {
-  const params = new URLSearchParams({ product: buildDistributorRfqPrompt(input) });
+export function buildDistributorRfqDraft(input: DistributorRfqBuilderInput) {
   const quantity = normalizeBuyerValue(input.trialQuantity, 160);
-
-  if (quantity) {
-    params.set("quantity", quantity);
-  }
-
-  return `/rfq?${params.toString()}`;
+  return { productRequirements: buildDistributorRfqPrompt(input, "form"), quantity };
 }

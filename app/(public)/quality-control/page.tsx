@@ -108,12 +108,12 @@ export default function QualityControlPage() {
             </div>
           </div>
         </Container>
-        <p
+        <div
           data-nosnippet
           className="absolute bottom-4 right-4 max-w-xs bg-arc-midnight/85 px-3 py-2 text-right text-xs font-semibold text-slate-200 sm:bottom-6 sm:right-6"
         >
           Representative product-review image; inspection scope is confirmed by order
-        </p>
+        </div>
       </section>
 
       <PageSectionNav ariaLabel="Quality control page sections" items={sectionLinks} />
@@ -252,11 +252,11 @@ export default function QualityControlPage() {
               >
                 <h2 className="font-display text-xl font-black text-white">{item.area}</h2>
                 <div>
-                  <p className="caption text-arc-signal">Buyer input</p>
+                  <p className="caption text-arc-signal-light">Buyer input</p>
                   <p className="mt-2 text-sm leading-6 text-slate-300">{item.buyerInput}</p>
                 </div>
                 <div>
-                  <p className="caption text-arc-signal">Supplier confirmation</p>
+                  <p className="caption text-arc-signal-light">Supplier confirmation</p>
                   <p className="mt-2 text-sm leading-6 text-slate-300">
                     {item.supplierConfirmation}
                   </p>

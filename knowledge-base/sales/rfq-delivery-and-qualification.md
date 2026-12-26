@@ -150,6 +150,17 @@ the error disappeared and the description referenced only help. The check observ
 zero page errors and zero fetch errors. It did not perform actual screen-reader speech testing,
 submit an inquiry or establish mailbox/attachment delivery.
 
+## Reviewing Selected Files
+
+A page that clips horizontal overflow can still cut off part of a filename. On 2026-12-26, a
+local build of db3763c reproduced this in 20 of 24 four-file cases across `/rfq`, `/contact` and
+`/distributor-supply`. Check each row's content width and viewport bounds as well as the document
+width. Include a long uninterrupted name, non-Latin characters and a comma within a filename.
+
+Verify names in selection order, then replace the selection and clear it. Confirm that the form
+retains the buyer's entered requirements and country. Use synthetic files and block submissions
+during this check. Displaying selected names does not establish successful upload or delivery.
+
 ## Guided Draft Handoff
 
 The distributor, OEM, MIG/MAG, TIG, plasma and welding-machine guided builders collect a draft and

@@ -71,7 +71,7 @@ export default function Home() {
       <Section
         id="product-systems"
         labelledBy="product-systems-title"
-        className="scroll-mt-[var(--header-height)] bg-arc-frost !pb-8 !pt-3 sm:!pt-6 lg:!py-10 [&_a]:scroll-mt-24 [&_a]:scroll-mb-[calc(5rem+env(safe-area-inset-bottom))] md:[&_a]:scroll-mb-2"
+        className="scroll-mt-[var(--header-height)] bg-white !pb-8 !pt-3 sm:!pt-6 lg:!py-10 [&_a]:scroll-mt-24 [&_a]:scroll-mb-[calc(5rem+env(safe-area-inset-bottom))] md:[&_a]:scroll-mb-2"
       >
         <Container>
           <div className="flex flex-wrap items-center justify-between gap-x-2">
@@ -79,7 +79,7 @@ export default function Home() {
               id="product-systems-title"
               className="font-display text-lg font-bold leading-tight text-arc-midnight min-[360px]:text-xl min-[375px]:text-2xl sm:text-3xl lg:text-4xl"
             >
-              Product categories
+              Explore the range
             </h2>
             <Link
               href="/products"
@@ -88,7 +88,7 @@ export default function Home() {
               All products <span aria-hidden="true">&rarr;</span>
             </Link>
           </div>
-          <div className="mt-2 grid gap-2.5 sm:mt-5 md:grid-cols-2 lg:gap-4">
+          <div className="mt-2 grid grid-cols-2 gap-2.5 sm:mt-5 lg:grid-cols-3 lg:gap-4">
             {homepageProductSystems.map((system) => {
               const category = categoryMap.get(system.categorySlug);
 

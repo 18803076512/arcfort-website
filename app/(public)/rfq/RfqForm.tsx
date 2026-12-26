@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { takeRfqBrief } from "@/lib/rfq-brief";
 import { useRfqList } from "@/components/rfq/useRfqList";
 import { trackAnalyticsEvent } from "@/lib/analytics-events";
 import { siteConfig } from "@/lib/content/site";
@@ -50,7 +51,11 @@ import {
   getOrCreateRfqSubmissionAttempt,
   type RfqSubmissionAttempt,
 } from "@/lib/rfq-idempotency";
-import { buildRfqQuotationReadiness } from "@/lib/rfq-qualification";
+import {
+  isEquipmentRfq,
+  buildRfqQuotationReadiness,
+  hasUnlistedCatalogSku,
+} from "@/lib/rfq-qualification";
 import { applyRfqQuickTemplate } from "@/lib/rfq-quick-template";
 
 type RfqFormValues = RfqTextValues;
@@ -178,6 +183,7 @@ function getStoredSourceAttribution(): SourceAttribution {
 }
 
 type RfqFormProps = {
+  briefId?: string;
   initialProduct?: string;
   initialQuantity?: string;
   productReference?: { title: string; sku: string };
@@ -185,9 +191,10 @@ type RfqFormProps = {
 };
 
 export function RfqForm({
+  briefId,
   initialProduct = "",
   initialQuantity = "",
-  productReference,
+  productReference: catalogReference,
   formPlacement = "rfq_page",
 }: RfqFormProps) {
   const [values, setValues] = useState<RfqFormValues>({
@@ -197,6 +204,8 @@ export function RfqForm({
   });
   const [website, setWebsite] = useState("");
   const [startedAt] = useState(() => Date.now());
+  const lastBrief = useRef<string | undefined>(undefined);
+  const [briefStatus, setBriefStatus] = useState<"loaded" | "missing" | null>(null);
   const [isInteractive, setIsInteractive] = useState(false);
   const [attachments, setAttachments] = useState<File[]>([]);
   const [errors, setErrors] = useState<FormErrors>({});
@@ -215,9 +224,30 @@ export function RfqForm({
   const [attemptSnapshot, setAttemptSnapshot] = useState<RfqSubmissionSnapshot | null>(null);
   const submissionAttemptRef = useRef<RfqSubmissionAttempt | null>(null);
   const formStartTrackedRef = useRef(false);
-  const selectedProducts = useRfqList();
-  const hasCompleteLineItemQuantities =
+  const savedProducts = useRfqList();
+  const [includeSavedProducts, setIncludeSavedProducts] = useState(true);
+  const selectedProducts = useMemo(
+    () => (includeSavedProducts ? savedProducts : []),
+    [includeSavedProducts, savedProducts],
+  );
+  const [productLine, skuLine] = values.productRequirements.split(/\r?\n/, 2);
+  const productReference =
+    catalogReference &&
+    productLine === `Product: ${catalogReference.title}` &&
+    skuLine === `SKU: ${catalogReference.sku}`
+      ? catalogReference
+      : undefined;
+  const needsCatalogQuantity =
     selectedProducts.length > 0 &&
+    hasUnlistedCatalogSku(
+      values.productRequirements,
+      selectedProducts.map((item) => item.sku),
+    );
+  const equipment = isEquipmentRfq(values.productRequirements);
+  const hasCompleteLineItemQuantities =
+    !equipment &&
+    selectedProducts.length > 0 &&
+    !needsCatalogQuantity &&
     selectedProducts.every((item) => Boolean(item.requestedQuantity?.trim()));
   const quantityForSubmission =
     values.quantity.trim() ||
@@ -249,8 +279,24 @@ export function RfqForm({
   const fileSummary = useMemo(() => createFileSummary(attachments), [attachments]);
 
   useEffect(() => {
+    if (briefId && lastBrief.current !== briefId) {
+      lastBrief.current = briefId;
+      const draft = takeRfqBrief(briefId);
+      if (draft) {
+        setValues((current) => ({
+          ...current,
+          productRequirements: draft.productRequirements,
+          quantity: draft.quantity,
+          country: draft.country ?? current.country,
+        }));
+      } else {
+        // Never substitute unrelated saved parts for an expired or copied brief.
+        setIncludeSavedProducts(false);
+      }
+      setBriefStatus(draft ? "loaded" : "missing");
+    }
     setIsInteractive(true);
-  }, []);
+  }, [briefId]);
 
   useEffect(() => {
     if (selectedProducts.length === 0) {
@@ -287,7 +333,7 @@ export function RfqForm({
       form_entry:
         selectedProducts.length > 0
           ? "selected_products"
-          : initialProduct.trim()
+          : initialProduct.trim() || briefStatus === "loaded"
             ? "prefilled_requirement"
             : "blank_form",
       selected_product_count: selectedProducts.length,
@@ -321,6 +367,7 @@ export function RfqForm({
     setErrors((currentErrors) => ({
       ...currentErrors,
       [field]: undefined,
+      ...(field === "productRequirements" ? { quantity: undefined } : {}),
       submission: undefined,
     }));
     setAttemptReference("");
@@ -607,7 +654,10 @@ export function RfqForm({
       setSubmissionResult(result);
       setIsSubmitted(true);
       // Preserve newer shortlist work from another page or tab while this request was pending.
-      if (JSON.stringify(readRfqList()) === JSON.stringify(submittedProducts)) {
+      if (
+        submittedProducts.length > 0 &&
+        JSON.stringify(readRfqList()) === JSON.stringify(submittedProducts)
+      ) {
         clearRfqList();
       }
       const emailProviderAccepted = Boolean(result.emailProviderAccepted ?? result.emailDelivered);
@@ -689,7 +739,7 @@ export function RfqForm({
 
   if (isSubmitted && submittedSummary) {
     return (
-      <div className="border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <div className="min-w-0 border border-slate-200 bg-white p-5 shadow-sm [overflow-wrap:anywhere] sm:p-8">
         <div className="border-l-4 border-arc-signal bg-arc-frost p-5">
           <p className="text-sm font-bold uppercase tracking-[0.18em] text-arc-blue">
             Inquiry Submitted
@@ -750,6 +800,20 @@ export function RfqForm({
             <span className="font-bold text-arc-midnight">Email:</span>{" "}
             {submittedSummary.values.email}
           </p>
+          <div className="grid gap-4 sm:grid-cols-2" data-rfq-submitted-details>
+            <p>
+              <span className="font-bold text-arc-midnight">Country:</span>{" "}
+              {submittedSummary.values.country}
+            </p>
+            <p>
+              <span className="font-bold text-arc-midnight">
+                {isEquipmentRfq(submittedSummary.productRequirements)
+                  ? "Machines or systems:"
+                  : "Quantity or order plan:"}
+              </span>{" "}
+              {submittedSummary.quantity}
+            </p>
+          </div>
           <div>
             <span className="font-bold text-arc-midnight">Products:</span>
             <p className="mt-1 whitespace-pre-line leading-6">
@@ -775,6 +839,7 @@ export function RfqForm({
             setAttemptSnapshot(null);
             setSubmittedSummary(null);
             submissionAttemptRef.current = null;
+            setBriefStatus(null);
             setIsSubmitted(false);
           }}
           className="button-base button-primary mt-6"
@@ -808,6 +873,17 @@ export function RfqForm({
           </p>
         </div>
       ) : null}
+      {briefStatus && (
+        <p
+          role="status"
+          data-rfq-brief={briefStatus}
+          className="mb-3 border-l-4 border-arc-blue bg-arc-frost px-4 py-3 text-sm leading-6 text-arc-midnight"
+        >
+          {briefStatus === "loaded"
+            ? "Your brief is ready to review. It stays in this tab and will be lost if you reload."
+            : "This link contains no saved brief. Return to the builder or enter your requirements below."}
+        </p>
+      )}
       <div id="rfq-load-status" role="status" className="mb-2 text-sm text-slate-600">
         <p className="sr-only">
           {isInteractive ? "Inquiry form ready." : "Preparing the inquiry form."}
@@ -906,13 +982,13 @@ export function RfqForm({
         ) : null}
         <section
           id="selected-products"
-          hidden={Boolean(productReference) && selectedProducts.length === 0 && !listMutationError}
-          className={`scroll-mt-32 ${selectedProducts.length > 0 ? "mb-4 border border-arc-midnight bg-arc-midnight p-3 text-white sm:p-4" : "mb-2 border-b border-arc-line pb-2 text-arc-midnight"}`}
+          hidden={Boolean(productReference) && savedProducts.length === 0 && !listMutationError}
+          className={`scroll-mt-32 ${savedProducts.length > 0 ? "mb-4 border border-arc-midnight bg-arc-midnight p-3 text-white sm:p-4" : "mb-2 border-b border-arc-line pb-2 text-arc-midnight"}`}
           aria-labelledby="selected-products-title"
         >
           <div
             className={
-              selectedProducts.length > 0
+              savedProducts.length > 0
                 ? "flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
                 : "sr-only"
             }
@@ -923,13 +999,46 @@ export function RfqForm({
                   id="selected-products-title"
                   className="font-display text-lg font-black text-inherit sm:text-xl"
                 >
-                  Selected Products
+                  {savedProducts.length > 0 && !includeSavedProducts
+                    ? "Saved Products"
+                    : "Selected Products"}
                 </h2>
                 <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-sm bg-arc-midnight px-2 text-xs font-bold text-white">
-                  {selectedProducts.length}
+                  {savedProducts.length}
                 </span>
               </div>
-              {selectedProducts.length > 0 ? (
+              {savedProducts.length > 0 &&
+              (catalogReference || briefId || equipment || !includeSavedProducts) ? (
+                <>
+                  <label className="mt-1 flex min-h-11 cursor-pointer items-center gap-3 text-sm font-bold">
+                    <input
+                      type="checkbox"
+                      id="include-saved-products"
+                      className="size-5 shrink-0 accent-arc-signal"
+                      checked={includeSavedProducts}
+                      onChange={(event) => {
+                        setIncludeSavedProducts(event.target.checked);
+                        setErrors((current) => ({
+                          ...current,
+                          quantity: undefined,
+                          productRequirements: undefined,
+                          submission: undefined,
+                        }));
+                        setListMutationError("");
+                        setAttemptReference("");
+                      }}
+                    />
+                    Include my saved list in this inquiry
+                  </label>
+                  <p className="text-sm leading-6 text-slate-200">
+                    {!includeSavedProducts
+                      ? "Your list stays saved for later. Only the details in the form will be sent."
+                      : needsCatalogQuantity
+                        ? "This quote includes your list and the additional part. Enter a quantity or order plan for that part below."
+                        : "Your saved items and the details in the form will be sent together."}
+                  </p>
+                </>
+              ) : selectedProducts.length > 0 ? (
                 <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">
                   Build one inquiry from several product pages. Add quantity and a model, size or
                   drawing reference for each line when available; SKU and category details are
@@ -941,7 +1050,7 @@ export function RfqForm({
               <button
                 type="button"
                 onClick={handleClearSelectedProducts}
-                className="min-h-10 self-start border border-white/30 px-3 text-xs font-bold uppercase tracking-[0.1em] text-white transition hover:border-arc-signal hover:text-arc-signal"
+                className="min-h-10 self-start border border-white/30 px-3 text-xs font-bold uppercase tracking-[0.1em] text-white transition hover:border-arc-signal-light hover:text-arc-signal-light"
               >
                 Clear List
               </button>
@@ -966,7 +1075,7 @@ export function RfqForm({
                   <div className="min-w-0 sm:col-span-2 lg:col-span-1">
                     <Link
                       href={`/products/${item.categorySlug}/${item.slug}`}
-                      className="break-words font-bold text-white transition hover:text-arc-signal"
+                      className="break-words font-bold text-white transition hover:text-arc-signal-light"
                     >
                       {item.name}
                     </Link>
@@ -1015,7 +1124,7 @@ export function RfqForm({
                   <button
                     type="button"
                     onClick={() => handleRemoveSelectedProduct(item)}
-                    className="min-h-11 w-full border border-white/25 px-3 text-xs font-bold uppercase tracking-[0.1em] text-slate-200 transition hover:border-arc-signal hover:text-arc-signal sm:w-auto lg:shrink-0"
+                    className="min-h-11 w-full border border-white/25 px-3 text-xs font-bold uppercase tracking-[0.1em] text-slate-200 transition hover:border-arc-signal-light hover:text-arc-signal-light sm:w-auto lg:shrink-0"
                     aria-label={`Remove ${item.name} from RFQ list`}
                   >
                     Remove
@@ -1023,7 +1132,7 @@ export function RfqForm({
                 </div>
               ))}
             </div>
-          ) : (
+          ) : savedProducts.length === 0 ? (
             <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-2 gap-y-1">
               <p className="text-sm leading-6 text-slate-600">No products selected yet.</p>
               <Link
@@ -1033,7 +1142,7 @@ export function RfqForm({
                 Browse Products
               </Link>
             </div>
-          )}
+          ) : null}
         </section>
         <details className="group mb-5 border-b border-arc-line">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-2 marker:hidden">
@@ -1122,14 +1231,16 @@ export function RfqForm({
           />
           <FormField
             id="quantity"
-            label="Overall Quantity / Order Plan"
+            label={equipment ? "Number of Machines or Systems" : "Overall Quantity / Order Plan"}
             value={values.quantity}
             error={errors.quantity}
             required={!hasCompleteLineItemQuantities}
             placeholder={
-              hasCompleteLineItemQuantities
-                ? "Optional summary; line quantities are listed above"
-                : "Example: 500 pcs / mixed order"
+              equipment
+                ? "Example: 2 systems"
+                : hasCompleteLineItemQuantities
+                  ? "Optional summary; line quantities are listed above"
+                  : "Example: 500 pcs / mixed order"
             }
             onChange={(value) => updateValue("quantity", value)}
           />
@@ -1205,9 +1316,10 @@ export function RfqForm({
             />
           </label>
           <p id="attachments-help" className="mt-2 text-xs leading-5 text-slate-500">
-            Accepted: PDF, Excel, CSV, Word, JPG and PNG. Maximum 5 files and 4 MB total. File type,
-            size and content signature are checked before delivery. If you have too many photos,
-            combine them in one numbered PDF and match each item to its page.
+            Accepted: PDF, Excel, CSV, Word, JPG and PNG. Maximum 5 files and 4 MB total. Choose all
+            files together. A new selection replaces the previous one. File type, size and content
+            signature are checked before delivery. For extra photos, use one numbered PDF and match
+            each item to its page.
           </p>
           {errors.attachments ? (
             <div id="attachments-error" className="mt-2 text-sm leading-6">
@@ -1234,9 +1346,20 @@ export function RfqForm({
             </div>
           ) : null}
           {attachments.length > 0 ? (
-            <div className="mt-3 border border-slate-100 bg-slate-50 p-3 text-sm leading-6 text-slate-700">
-              {fileSummary}
-            </div>
+            <ol
+              role="list"
+              aria-label="Selected attachments"
+              className="mt-3 divide-y divide-slate-200 border border-slate-200 bg-slate-50 px-3 text-sm leading-6 text-slate-700"
+            >
+              {attachments.map((file, index) => (
+                <li key={index} className="flex items-start gap-2 py-2">
+                  <span aria-hidden="true" className="font-semibold tabular-nums text-arc-blue">
+                    {index + 1}.
+                  </span>
+                  <bdi className="min-w-0 [overflow-wrap:anywhere]">{file.name}</bdi>
+                </li>
+              ))}
+            </ol>
           ) : null}
         </div>
 

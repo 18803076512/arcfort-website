@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { guides } from "../content/guides.ts";
 
@@ -83,7 +83,13 @@ for (const requirement of regionRequirements) {
   }
 }
 
-for (const [relativePath, html] of pages) {
+// Shared navigation, picture labels and selection links can appear outside the
+// required regions above. Check every prerendered HTML document in the build.
+const documents = readdirSync(buildRoot, { recursive: true, encoding: "utf8" }).filter((file) =>
+  file.endsWith(".html"),
+);
+for (const relativePath of documents) {
+  const html = pages.get(relativePath) ?? readBuiltPage(relativePath);
   const tags = html.match(/<([a-z][a-z0-9-]*)\b[^>]*\sdata-nosnippet(?:\s|=|>)[^>]*>/gi) ?? [];
 
   for (const tag of tags) {
@@ -171,6 +177,7 @@ for (const metadata of socialMetadata) {
 }
 
 console.log("ArcFort Weld search snippet and social preview audit");
+console.log(`Static documents checked: ${documents.length}`);
 console.log(`Snippet regions checked: ${regionRequirements.length}`);
 console.log(`Guide RFQ workflows checked: ${guides.length}`);
 console.log("Distributor social preview: 1200x630 Open Graph and Twitter routes");

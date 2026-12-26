@@ -4,9 +4,13 @@ import { RfqForm } from "@/app/(public)/rfq/RfqForm";
 import { Breadcrumbs } from "@/components/content/Breadcrumbs";
 import { BuyerPathList } from "@/components/content/BuyerPathList";
 import { FaqSection } from "@/components/content/FaqSection";
-import { briefSectionOffset as sectionOffset, PageSectionNav } from "@/components/content/PageSectionNav";
+import {
+  briefSectionOffset as sectionOffset,
+  PageSectionNav,
+} from "@/components/content/PageSectionNav";
 import { ProcessSteps } from "@/components/content/ProcessSteps";
 import { RfqCta } from "@/components/content/RfqCta";
+import { ProductGuideLinks } from "@/components/content/SourcingLinks";
 import { StructuredData } from "@/components/content/StructuredData";
 import { DistributorRfqBuilder } from "@/components/distributor/DistributorRfqBuilder";
 import { ButtonLink } from "@/components/ui/ButtonLink";
@@ -292,13 +296,13 @@ export default function DistributorSupplyPage() {
               </a>
             </div>
           </div>
-          <p
+          <div
             id="distributor-hero-image-note"
             data-nosnippet
             className="mt-6 max-w-xs bg-arc-midnight/85 px-3 py-2 text-xs font-semibold text-slate-200 sm:self-end sm:text-right"
           >
             Representative product sourcing visual; exact products require line-item review
-          </p>
+          </div>
         </Container>
       </section>
 
@@ -348,6 +352,7 @@ export default function DistributorSupplyPage() {
               ))}
             </div>
           </div>
+          <ProductGuideLinks includeMachines />
         </Container>
       </Section>
 
@@ -427,7 +432,7 @@ export default function DistributorSupplyPage() {
             </dl>
           </div>
 
-          <div className="mt-14 grid overflow-hidden border border-arc-line lg:grid-cols-[1.15fr_0.85fr]">
+          <div className="mt-14 grid grid-cols-1 border border-arc-line [overflow-wrap:anywhere] lg:grid-cols-[1.15fr_0.85fr]">
             <div className="bg-white p-6 sm:p-8">
               <p className="section-eyebrow">Inquiry Checklist</p>
               <h2 className="mt-3 font-display text-2xl font-black text-arc-midnight sm:text-3xl">
@@ -444,7 +449,7 @@ export default function DistributorSupplyPage() {
               <a
                 href="/downloads/arcfort-distributor-rfq-workbook.xlsx"
                 download
-                className="button-base button-secondary mt-7"
+                className="button-base button-secondary mt-7 max-w-full whitespace-normal text-center leading-snug"
               >
                 Download Distributor Workbook
               </a>
@@ -461,7 +466,11 @@ export default function DistributorSupplyPage() {
                   </div>
                 ))}
               </dl>
-              <ButtonLink href="/shipping-payment" variant="onDark" className="mt-7 w-full">
+              <ButtonLink
+                href="/shipping-payment"
+                variant="onDark"
+                className="mt-7 w-full whitespace-normal text-center leading-snug"
+              >
                 Review Order Terms
               </ButtonLink>
             </div>

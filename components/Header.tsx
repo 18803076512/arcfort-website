@@ -1,4 +1,5 @@
 import Link from "next/link";
+import styles from "./Header.module.css";
 import { BrandLockup } from "@/components/BrandLockup";
 import { MobileNavigation } from "@/components/navigation/MobileNavigation";
 import { NavigationMenu } from "@/components/navigation/NavigationMenu";
@@ -17,9 +18,11 @@ export function Header() {
         data-snippet-region="site-header-navigation"
         className="site-container relative flex min-h-header items-center justify-between gap-3 sm:gap-5"
       >
-        <Link href="/" aria-label="ArcFort Weld homepage" className="min-w-0 shrink xl:shrink-0">
-          <BrandLockup />
-        </Link>
+        <div className={styles.brand}>
+          <Link href="/" aria-label="ArcFort Weld homepage" className="inline-flex min-w-11">
+            <BrandLockup />
+          </Link>
+        </div>
 
         <nav aria-label="Primary navigation" className="hidden items-center xl:flex">
           <ProductMegaMenu />
@@ -49,7 +52,10 @@ export function Header() {
           <RfqListLink label="Request Quote" />
         </div>
 
-        <MobileNavigation />
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3 xl:hidden">
+          <RfqListLink variant="compact" label="RFQ" />
+          <MobileNavigation />
+        </div>
       </div>
     </header>
   );

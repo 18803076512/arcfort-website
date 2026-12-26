@@ -206,6 +206,16 @@ Do not put MOQ, port, payment, lead time, category count or product count in pri
 desktop mega menu must be scannable and keyboard accessible. Mobile navigation must be a deliberate
 compact hierarchy, with no clipped groups or nested interaction traps.
 
+Use the established square AF mark with its orange rule and the configured
+ArcFort Weld short name as one homepage link. Preserve the inverse treatment on
+dark surfaces and the existing site icon. Keep a compact RFQ link and count
+beside the mobile menu. Navigation must remain usable without scripts.
+
+Keep the mark from shrinking when the RFQ count appears. Size the name to the
+space left after the actions. When even the compact name cannot fit, show only
+the mark and retain the full accessible home link name. Recheck both brief
+downloads and the order terms link at 320 CSS pixels with 125% text size.
+
 ## Homepage Blueprint
 
 The homepage is a brand and decision page, not a database dump. Preferred order:
@@ -238,6 +248,11 @@ Maximum composition:
 Do not load the hero with product counts, category counts, MOQ, payment, port, shipping or multiple
 badges. Product/place/brand evidence should be visible in the first viewport, with a hint of the next
 section on common desktop and mobile screens.
+
+Place the part search next to two plain buying paths for distributor supply
+and OEM projects. Retain the on-page category jump. Use the wide image with
+a directional overlay on desktop and bring the product detail below the
+search on phones. Avoid a second fixed quote action over a visible quote button.
 
 Keep the text area dark enough to read while allowing product detail to remain visible elsewhere
 in the hero. Retain representative-image captions. Mark the homepage action area with the shared

@@ -1,14 +1,18 @@
 #!/usr/bin/env node
 
 import assert from "node:assert/strict";
+import { stageRfqBrief, takeRfqBrief } from "../lib/rfq-brief.ts";
+import { verifyPrivateBrief } from "./verify-rfq-brief.ts";
 import { readFileSync } from "node:fs";
 import { productCategories } from "../content/categories.ts";
 import { guides } from "../content/guides.ts";
 import {
-  buildWeldingMachineRfqHref,
+  buildWeldingMachineRfqDraft,
   buildWeldingMachineRfqPrompt,
+  resolveWeldingMachineProcesses,
   weldingMachineAccessoryOptions,
   weldingMachineDocumentOptions,
+  weldingMachineArrangementOptions,
 } from "../lib/welding-machine-rfq-builder.ts";
 
 const category = productCategories.find((candidate) => candidate.slug === "welding-machines");
@@ -51,6 +55,39 @@ assert.doesNotMatch(prompt, /invented accessory/);
 assert.match(prompt, /Available compliance documents for review/);
 assert.match(prompt, /No unverified rating or certification should be assumed/);
 
+const customInput = {
+  processes: ["Stud welding"],
+  otherProcess: "  Custom\nprocess   A ",
+  application: "Workshop",
+  electricalInput: "",
+  arrangement: weldingMachineArrangementOptions.find((x) => x.startsWith("Integrated line")) ?? "",
+  accessories: [],
+  documents: [],
+  destination: "Canada",
+  quantity: "2 stations",
+  packing: "",
+};
+assert.deepEqual(resolveWeldingMachineProcesses(["Stud welding"], "  STUD   Welding "), [
+  "Stud welding",
+]);
+assert.deepEqual(resolveWeldingMachineProcesses([], "  "), []);
+assert.equal(resolveWeldingMachineProcesses([], "x".repeat(81))[0].length, 80);
+const custom = buildWeldingMachineRfqDraft(customInput);
+verifyPrivateBrief(custom);
+assert.match(custom.productRequirements, /Required process: Stud welding, Custom process A\n/);
+assert.match(custom.productRequirements, /Integrated line for feasibility review/);
+assert.doesNotMatch(custom.productRequirements, /Supplier recommendation requested/);
+assert.equal(custom.quantity, "2 stations");
+assert.equal(custom.country, "Canada");
+assert.match(
+  buildWeldingMachineRfqDraft({ ...customInput, processes: [] }).productRequirements,
+  /Required process: Custom process A\n/,
+);
+assert.match(
+  buildWeldingMachineRfqDraft({ ...customInput, otherProcess: "Stud welding" }).productRequirements,
+  /Required process: Stud welding\n/,
+);
+
 const unknownPrompt = buildWeldingMachineRfqPrompt({
   processes: [],
   application: "",
@@ -67,7 +104,7 @@ assert.match(unknownPrompt, /Not confirmed - supplier should request voltage/);
 assert.match(unknownPrompt, /Please propose an itemized standard package/);
 assert.match(unknownPrompt, /Please advise a suitable trial-order option/);
 
-const href = buildWeldingMachineRfqHref({
+const draft = buildWeldingMachineRfqDraft({
   processes: ["Plasma cutting"],
   application: "Metal cutting workshop",
   electricalInput: "Buyer will provide site record",
@@ -78,10 +115,30 @@ const href = buildWeldingMachineRfqHref({
   quantity: "3 units",
   packing: "Standard export packing",
 });
-assert.ok(href.startsWith("/rfq?product="));
-const hrefUrl = new URL(href, "https://www.arcfortweld.com");
-assert.match(hrefUrl.searchParams.get("product") ?? "", /Plasma cutting/);
-assert.equal(hrefUrl.searchParams.get("quantity"), "3 units");
+verifyPrivateBrief(draft);
+assert.match(draft.productRequirements, /Plasma cutting/);
+assert.equal(draft.quantity, "3 units");
+assert.equal(draft.country, "Saudi Arabia");
+assert.doesNotMatch(unknownPrompt, /I can provide/);
+
+// Distinct pending transfers cannot consume one another. Expiration must also
+// work if the browser suspended timers while this tab was in the background.
+const first = stageRfqBrief({ productRequirements: "Synthetic A", quantity: "1 unit" }).split(
+  "=",
+)[1];
+const second = stageRfqBrief({ productRequirements: "Synthetic B", quantity: "2 units" }).split(
+  "=",
+)[1];
+assert.notEqual(first, second);
+assert.equal(takeRfqBrief("unknown"), undefined);
+assert.equal(takeRfqBrief(second)?.quantity, "2 units");
+const originalNow = Date.now;
+try {
+  Date.now = () => originalNow() + 121_000;
+  assert.equal(takeRfqBrief(first), undefined);
+} finally {
+  Date.now = originalNow;
+}
 
 const categoryTemplateSource = readFileSync(
   new URL("../components/content/CategoryPageTemplate.tsx", import.meta.url),
@@ -112,7 +169,15 @@ assert.match(builderSource, /Continue to RFQ/);
 assert.match(builderSource, /data-hide-sticky-contact-when-visible/);
 assert.match(guideTemplateSource, /WeldingMachineRfqBuilder/);
 assert.match(guideTemplateSource, /welding-machine-sourcing-checklist/);
-assert.match(guideTemplateSource, /machine-guide-rfq-builder/);
+assert.match(guideTemplateSource, /href: "#machine-guide-rfq-builder"/);
+assert.match(guideTemplateSource, /id="machine-guide-rfq-builder"/);
+assert.match(guideTemplateSource, /href: "#guide-rfq-tool"/);
+const eventPayload = builderSource.match(
+  /trackAnalyticsEvent\("machine_rfq_builder_continue", \{([\s\S]*?)\}\);/,
+)?.[1];
+assert.ok(eventPayload);
+assert.match(eventPayload, /process_count: processCount,/);
+assert.doesNotMatch(eventPayload, /otherProcess/);
 assert.match(stickyContactSource, /IntersectionObserver/);
 assert.match(stickyContactSource, /data-hide-sticky-contact-when-visible/);
 assert.match(stickyContactSource, /usePathname/);

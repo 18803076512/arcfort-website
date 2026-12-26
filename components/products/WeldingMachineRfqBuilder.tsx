@@ -1,11 +1,13 @@
 "use client";
 
 import { type FormEvent, useRef, useState } from "react";
+import { stageRfqBrief } from "@/lib/rfq-brief";
 import { useRouter } from "next/navigation";
 import { RfqBuilderHydrationGuard } from "@/components/rfq/RfqBuilderHydrationGuard";
 import { trackAnalyticsEvent } from "@/lib/analytics-events";
 import {
-  buildWeldingMachineRfqHref,
+  buildWeldingMachineRfqDraft,
+  resolveWeldingMachineProcesses,
   weldingMachineAccessoryOptions,
   weldingMachineArrangementOptions,
   weldingMachineDocumentOptions,
@@ -13,10 +15,15 @@ import {
   weldingMachineProcessOptions,
 } from "@/lib/welding-machine-rfq-builder";
 
-export function WeldingMachineRfqBuilder() {
+export function WeldingMachineRfqBuilder({
+  location = "welding_machines_category",
+}: {
+  location?: "welding_machines_category" | "welding_machine_guide";
+}) {
   const router = useRouter();
   const interactionTrackedRef = useRef(false);
   const [processes, setProcesses] = useState<string[]>([]);
+  const [otherProcess, setOtherProcess] = useState("");
   const [application, setApplication] = useState("");
   const [electricalInput, setElectricalInput] = useState("");
   const [arrangement, setArrangement] = useState<string>(weldingMachineArrangementOptions[0]);
@@ -32,7 +39,7 @@ export function WeldingMachineRfqBuilder() {
     }
 
     const tracked = trackAnalyticsEvent("machine_rfq_builder_start", {
-      location: "welding_machines_category",
+      location,
     });
 
     if (tracked) {
@@ -53,8 +60,10 @@ export function WeldingMachineRfqBuilder() {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+    const processCount = resolveWeldingMachineProcesses(processes, otherProcess).length;
     trackAnalyticsEvent("machine_rfq_builder_continue", {
-      process_count: processes.length,
+      location,
+      process_count: processCount,
       accessory_count: accessories.length,
       document_count: documents.length,
       has_application: Boolean(application.trim()),
@@ -66,17 +75,20 @@ export function WeldingMachineRfqBuilder() {
     });
 
     router.push(
-      buildWeldingMachineRfqHref({
-        processes,
-        application,
-        electricalInput,
-        arrangement,
-        accessories,
-        documents,
-        destination,
-        quantity,
-        packing,
-      }),
+      stageRfqBrief(
+        buildWeldingMachineRfqDraft({
+          processes,
+          otherProcess,
+          application,
+          electricalInput,
+          arrangement,
+          accessories,
+          documents,
+          destination,
+          quantity,
+          packing,
+        }),
+      ),
     );
   }
 
@@ -95,8 +107,8 @@ export function WeldingMachineRfqBuilder() {
           </h3>
         </div>
         <p className="max-w-sm text-xs font-semibold leading-5 text-slate-600">
-          Buyer requirements organize the RFQ; the proposed model and technical data remain subject
-          to document review.
+          Describe the equipment you need. We will review the proposed model and its technical
+          documents before quoting.
         </p>
       </div>
 
@@ -104,9 +116,9 @@ export function WeldingMachineRfqBuilder() {
         <div className="mt-6 grid gap-5 lg:grid-cols-2">
           <fieldset className="lg:col-span-2">
             <legend className="text-xs font-bold uppercase tracking-[0.14em] text-slate-700">
-              Required welding or cutting process
+              Welding or cutting process
             </legend>
-            <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
               {weldingMachineProcessOptions.map((process) => (
                 <label
                   key={process}
@@ -122,6 +134,25 @@ export function WeldingMachineRfqBuilder() {
                 </label>
               ))}
             </div>
+            <label
+              htmlFor="machine-other-process"
+              className="mt-4 block text-sm font-bold text-arc-midnight"
+            >
+              Other process, if specified
+            </label>
+            <input
+              id="machine-other-process"
+              type="text"
+              maxLength={80}
+              value={otherProcess}
+              onChange={(event) => setOtherProcess(event.target.value)}
+              aria-describedby="machine-process-help"
+              className="mt-2 block min-h-12 w-full border-slate-300 bg-white text-sm text-arc-midnight focus:border-arc-blue focus:ring-arc-blue"
+            />
+            <p id="machine-process-help" className="mt-2 text-xs leading-5 text-slate-600">
+              Leave the process options blank to request a recommendation. We review feasibility
+              before quoting.
+            </p>
           </fieldset>
 
           <label htmlFor="machine-application" className="block">
@@ -134,7 +165,7 @@ export function WeldingMachineRfqBuilder() {
               maxLength={240}
               value={application}
               onChange={(event) => setApplication(event.target.value)}
-              placeholder="Describe material, work type, workshop use or distributor market requirement"
+              placeholder="Describe the material, work type and target output per shift, if known"
               className="mt-2 block w-full border-slate-300 bg-white text-sm text-arc-midnight placeholder:text-slate-400 focus:border-arc-blue focus:ring-arc-blue"
             />
           </label>
@@ -192,7 +223,7 @@ export function WeldingMachineRfqBuilder() {
             <input
               id="machine-destination"
               type="text"
-              maxLength={120}
+              maxLength={100}
               value={destination}
               onChange={(event) => setDestination(event.target.value)}
               placeholder="Country where the equipment will be installed or sold"
@@ -249,7 +280,7 @@ export function WeldingMachineRfqBuilder() {
               htmlFor="machine-quantity"
               className="block text-xs font-bold uppercase tracking-[0.14em] text-slate-700"
             >
-              Quantity or trial-order plan
+              Number of machines or systems
             </label>
             <input
               id="machine-quantity"
@@ -257,7 +288,7 @@ export function WeldingMachineRfqBuilder() {
               maxLength={120}
               value={quantity}
               onChange={(event) => setQuantity(event.target.value)}
-              placeholder="Example: 2 trial units / 20 units for distributor review"
+              placeholder="Example: 2 systems"
               className="mt-2 block min-h-12 w-full border-slate-300 bg-white text-sm text-arc-midnight placeholder:text-slate-400 focus:border-arc-blue focus:ring-arc-blue"
             />
           </div>

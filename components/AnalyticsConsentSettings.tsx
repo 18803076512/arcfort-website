@@ -8,7 +8,7 @@ type AnalyticsConsentSettingsProps = {
 };
 
 export function AnalyticsConsentSettings({ analyticsAvailable }: AnalyticsConsentSettingsProps) {
-  const { consent, loaded } = useAnalyticsConsent();
+  const { consent, loaded, unsaved } = useAnalyticsConsent();
 
   if (!analyticsAvailable) {
     return (
@@ -20,15 +20,19 @@ export function AnalyticsConsentSettings({ analyticsAvailable }: AnalyticsConsen
 
   const statusLabel = !loaded
     ? "Loading preference"
-    : consent === "granted"
-      ? "Analytics allowed"
-      : consent === "denied"
-        ? "Analytics declined"
-        : "No preference selected";
+    : unsaved
+      ? "Analytics off on this page. Your browser could not save your choice. Check this setting on your next visit."
+      : consent === "granted"
+        ? "Analytics allowed"
+        : consent === "denied"
+          ? "Analytics declined"
+          : "No preference selected";
 
   return (
     <div data-analytics-available="true" className="mt-4 border border-slate-200 bg-arc-frost p-4">
-      <p className="text-sm font-bold text-arc-midnight">Current status: {statusLabel}</p>
+      <p role="status" className="text-sm font-bold text-arc-midnight">
+        Current status: {statusLabel}
+      </p>
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">
         <button
           type="button"

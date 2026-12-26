@@ -1,11 +1,12 @@
 "use client";
 
 import { type FormEvent, useRef, useState } from "react";
+import { stageRfqBrief } from "@/lib/rfq-brief";
 import { useRouter } from "next/navigation";
 import { RfqBuilderHydrationGuard } from "@/components/rfq/RfqBuilderHydrationGuard";
 import { trackAnalyticsEvent } from "@/lib/analytics-events";
 import {
-  buildMigRfqHref,
+  buildMigRfqDraft,
   migPackingOptions,
   migPartOptions,
   migTorchArrangementOptions,
@@ -69,15 +70,17 @@ export function MigTorchPartsRfqBuilder({ torchFamilies }: MigTorchPartsRfqBuild
     });
 
     router.push(
-      buildMigRfqHref({
-        torchFamily: selectedFamily,
-        torchArrangement,
-        components,
-        wireReference,
-        partReference,
-        quantity,
-        packing,
-      }),
+      stageRfqBrief(
+        buildMigRfqDraft({
+          torchFamily: selectedFamily,
+          torchArrangement,
+          components,
+          wireReference,
+          partReference,
+          quantity,
+          packing,
+        }),
+      ),
     );
   }
 
