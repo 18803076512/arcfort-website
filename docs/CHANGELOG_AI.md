@@ -4,6 +4,31 @@ This append-only log records substantial Codex work so future sessions can under
 why it changed and which risks remain. Add the newest entry at the top, below this introduction. Do
 not include secrets, buyer PII, private prospect data or unconfirmed claims.
 
+## 2026-12-26 - Keep long attachment names readable during RFQ review
+
+- **Task** — Let buyers verify every selected file before sending an inquiry from the RFQ,
+  distributor or contact page.
+- **Files Changed** — The shared RfqForm, scripts/test-rfq-form-browser.ts, the sales
+  knowledge entry on attachment review and this log.
+- **Data Changed** — None. Selection, limits, file checks, draft handling, email attachments
+  and the API remain unchanged.
+- **Visual Changes** — Number files in selection order, wrap long names within their own rows
+  and explain that choosing a new set replaces the previous selection.
+- **SEO Impact** — Compared 81 shared static HTML outputs and the dynamic RFQ page locally.
+  Only the upload instructions changed in initial page text on the three affected routes.
+  Checked metadata, structured data and links match the base revision.
+- **Validation** — On the local build of db3763c, 20 of 24 four-file selections overflowed
+  the attachment area or the viewport. All 96 checks across four selection states passed in
+  Chromium and WebKit at 320, 390, 768 and 1440 CSS pixels with the change. Synthetic draft
+  fields and selected file bytes stayed intact. The local SEO audit reached 82 of 82 pages
+  and passed 40 product paths.
+- **Known Issues** — Local checks do not establish physical phone or native Excel behavior,
+  hosted acceptance, real delivery, DNS ownership or live analytics. This change is local only.
+- **Reusable Knowledge Added** — [Reviewing selected files](../knowledge-base/sales/rfq-delivery-and-qualification.md#reviewing-selected-files)
+  explains how to detect clipped names even when there is no document overflow.
+- **Next Recommended Action** — Review the same revision in the protected preview on a phone
+  with the marked test copies. Verify the final name and replacement behavior without submitting.
+
 ## 2026-12-25 - Make machine inquiries and workbook readiness clearer
 
 - **Task** — Give equipment buyers a direct choice between a guided RFQ and an Excel workbook.

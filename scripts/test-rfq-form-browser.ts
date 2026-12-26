@@ -1184,6 +1184,35 @@ async function verifyAttachmentCountRecovery(browser: Browser) {
             const mock = (window as IntegrityWindow).__rfqIntegrity;
             return { count: mock?.count, payload: mock?.payload };
           });
+        // A clipped page can conceal an overflowing file name. Measure the rows themselves.
+        const longWorkbook = { ...workbook, name: "Revision_".repeat(14) + "final.xlsx" };
+        const illustrated = { ...photos[0], name: "示例, 正面.jpg" };
+        const selected = page.getByRole("list", { name: "Selected attachments" });
+        await attachmentInput.setInputFiles([longWorkbook, illustrated]);
+        await selected.waitFor();
+        assert.deepEqual(await selected.locator("li bdi").allTextContents(), [
+          longWorkbook.name,
+          illustrated.name,
+        ]);
+        assert.ok(
+          await selected.locator("li").evaluateAll((rows) =>
+            rows.every((row) => {
+              const box = row.getBoundingClientRect();
+              return (
+                box.left >= 0 && box.right <= innerWidth && row.scrollWidth <= row.clientWidth + 1
+              );
+            }),
+          ),
+          `Selected attachment names must fit on ${path} at ${width}px`,
+        );
+        await attachmentInput.setInputFiles([illustrated]);
+        await selected.getByRole("listitem").nth(1).waitFor({ state: "detached" });
+        assert.deepEqual(await selected.locator("li bdi").allTextContents(), [illustrated.name]);
+        await attachmentInput.setInputFiles([]);
+        await selected.waitFor({ state: "detached" });
+        await checkDraft();
+        assert.equal((await mockState()).count, 0);
+
         const validFiles = [workbook, ...photos.slice(0, 4)];
         await attachmentInput.setInputFiles(validFiles);
         await submit.click();

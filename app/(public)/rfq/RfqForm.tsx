@@ -1316,9 +1316,10 @@ export function RfqForm({
             />
           </label>
           <p id="attachments-help" className="mt-2 text-xs leading-5 text-slate-500">
-            Accepted: PDF, Excel, CSV, Word, JPG and PNG. Maximum 5 files and 4 MB total. File type,
-            size and content signature are checked before delivery. If you have too many photos,
-            combine them in one numbered PDF and match each item to its page.
+            Accepted: PDF, Excel, CSV, Word, JPG and PNG. Maximum 5 files and 4 MB total. Choose all
+            files together. A new selection replaces the previous one. File type, size and content
+            signature are checked before delivery. For extra photos, use one numbered PDF and match
+            each item to its page.
           </p>
           {errors.attachments ? (
             <div id="attachments-error" className="mt-2 text-sm leading-6">
@@ -1345,9 +1346,20 @@ export function RfqForm({
             </div>
           ) : null}
           {attachments.length > 0 ? (
-            <div className="mt-3 border border-slate-100 bg-slate-50 p-3 text-sm leading-6 text-slate-700">
-              {fileSummary}
-            </div>
+            <ol
+              role="list"
+              aria-label="Selected attachments"
+              className="mt-3 divide-y divide-slate-200 border border-slate-200 bg-slate-50 px-3 text-sm leading-6 text-slate-700"
+            >
+              {attachments.map((file, index) => (
+                <li key={index} className="flex items-start gap-2 py-2">
+                  <span aria-hidden="true" className="font-semibold tabular-nums text-arc-blue">
+                    {index + 1}.
+                  </span>
+                  <bdi className="min-w-0 [overflow-wrap:anywhere]">{file.name}</bdi>
+                </li>
+              ))}
+            </ol>
           ) : null}
         </div>
 
