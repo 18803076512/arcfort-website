@@ -85,11 +85,17 @@ Review these events by source, medium, campaign and content:
 
 - Distributor landing-page sessions
 - `buyer_tool_download_click` with `asset_key=distributor_sourcing_guide`
-- `rfq_link_click`
+- `rfq_builder_link_click` with `destination=distributor`
+- `distributor_rfq_builder_start` and `distributor_rfq_builder_continue`
+- `rfq_link_click` with `destination=embedded_distributor_rfq` or `destination=rfq_page`
 - `rfq_form_start`
 - `rfq_submit_success`
 - `contact_email_click`
 - `contact_whatsapp_click`
+
+A buyer can start the brief by scrolling directly to it or go straight to the inquiry form.
+Compare these paths separately. Keep `generate_lead` as the only lead key event. Each successful
+submission can also emit `rfq_submit_success`, so adding those two events would double count it.
 
 `rfq_form_start` is recorded once after a consented buyer first interacts with the form. It contains
 only the interaction type, form entry type, selected-product count and a controlled

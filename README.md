@@ -856,9 +856,13 @@ Advertising storage, ad user data and ad personalization remain denied.
   `rfq_submit_error`, `rfq_submit_success`.
 - GA4 recommended lead event after a successful RFQ: `generate_lead`.
 - Email link clicks: `contact_email_click`.
-- WhatsApp link clicks: `contact_whatsapp_click`.
-- RFQ link clicks: `rfq_link_click`.
-- Catalog and buyer-tool clicks: `catalog_download_click`, `buyer_tool_download_click`.
+- `contact_whatsapp_click` covers approved HTTPS WhatsApp hosts and the WhatsApp send action.
+- `rfq_link_click` covers links to the RFQ page and embedded inquiry forms.
+- `rfq_builder_link_click` records a click to a known brief builder. Its `destination` is
+  `distributor`, `oem`, `mig`, `tig`, `plasma`, `machine_category` or `machine_guide`.
+  Count the first interaction separately using the corresponding `*_rfq_builder_start` event.
+- `catalog_download_click` and `buyer_tool_download_click` measure file link clicks. The TIG
+  switch identification CSV uses `asset_key=tig_torch_switch_identification`.
 
 Tracked contact, RFQ and download link events include a non-personal `link_placement` value such as
 `header`, `footer`, `sticky_contact`, `navigation`, `sidebar` or `page_content`. This supports CTA
@@ -870,8 +874,9 @@ the GA4 data stream:
 
 1. Mark `generate_lead` as a key event.
 2. Do not assign a lead value or currency until a real internal lead-value policy exists.
-3. In Enhanced Measurement, avoid browser-history page-view tracking because the application sends
-   sanitized SPA page views itself.
+3. Review Enhanced Measurement before enabling collection. Disable automatic history page views,
+   outbound click, file download, site search and form interaction events to prevent duplicate
+   counts or automatic capture of URLs, search terms and form details.
 4. Verify one `page_view` per navigation and one `generate_lead` per successful RFQ in DebugView.
 5. Verify `page_referrer` contains only an HTTP(S) origin, or an explicit empty string for a direct
    or invalid referrer. The tag configuration and manual page views both override Google's default
