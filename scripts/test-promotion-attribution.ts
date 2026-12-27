@@ -2,6 +2,7 @@
 
 import assert from "node:assert/strict";
 import "./test-analytics-consent.ts";
+import "./test-analytics-links.ts";
 import { readFileSync } from "node:fs";
 import { buildAnalyticsPageLocation } from "../lib/analytics-campaign.ts";
 import { buildRfqLeadSourceSummary } from "../lib/rfq-lead-source.ts";
@@ -448,13 +449,10 @@ assert.match(
   distributorPageSource,
   /initialProduct="Distributor mixed welding and cutting product inquiry"/,
 );
-assert.match(analyticsTrackerSource, /"#distributor-rfq-form": "embedded_distributor_rfq"/);
-assert.match(analyticsTrackerSource, /embedded_distributor_rfq/);
 assert.match(contactPageSource, /href="#contact-inquiry-form"/);
 assert.match(contactPageSource, /id="contact-inquiry-form"/);
 assert.match(contactPageSource, /formPlacement="contact_page"/);
 assert.match(contactPageSource, /initialProduct="General welding and cutting product inquiry"/);
-assert.match(analyticsTrackerSource, /"#contact-inquiry-form": "embedded_contact_rfq"/);
 
 for (const eventName of ["rfq_submit_start", "rfq_submit_success", "generate_lead"]) {
   const eventSource = rfqFormSource.match(
@@ -481,23 +479,8 @@ for (const forbiddenParameter of [
   );
 }
 
-for (const eventName of [
-  "contact_email_click",
-  "contact_whatsapp_click",
-  "buyer_tool_download_click",
-]) {
-  assert.match(analyticsTrackerSource, new RegExp(`eventName: "${eventName}"`));
-}
-
-assert.match(analyticsTrackerSource, /arcfort-oem-project-brief\.xlsx/);
-assert.match(analyticsTrackerSource, /arcfort-distributor-rfq-workbook\.xlsx/);
-assert.match(analyticsTrackerSource, /assetKey: "oem_project_brief"/);
-assert.match(analyticsTrackerSource, /arcfort-plasma-consumables-rfq\.xlsx/);
-assert.match(analyticsTrackerSource, /assetKey: "plasma_consumables_rfq_workbook"/);
-assert.match(analyticsTrackerSource, /arcfort-welding-machine-rfq\.xlsx/);
-assert.match(analyticsTrackerSource, /assetKey: "welding_machine_rfq_workbook"/);
-assert.match(analyticsTrackerSource, /url\.pathname\.split\("\."\)\.at\(-1\)/);
-
+assert.match(analyticsTrackerSource, /getTrackedLinkEvent\(href, window\.location\)/);
+assert.match(analyticsTrackerSource, /trackAnalyticsEvent\(trackedEvent\.eventName,/);
 assert.match(analyticsTrackerSource, /link_placement: getLinkPlacement\(anchor\)/);
 
 for (const placement of [

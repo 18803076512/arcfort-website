@@ -4,6 +4,32 @@ This append-only log records substantial Codex work so future sessions can under
 why it changed and which risks remain. Add the newest entry at the top, below this introduction. Do
 not include secrets, buyer PII, private prospect data or unconfirmed claims.
 
+## 2026-12-27 - Measure brief links and correct WhatsApp attribution
+
+- **Task** — Distinguish clicks to seven RFQ builders from a first edit and a successful
+  inquiry. Recognize the distributor Direct Inquiry anchor and the TIG identification CSV.
+  Match WhatsApp by protocol and host so a search for "whatsapp" retains its RFQ destination.
+- **Files Changed** — components/AnalyticsTracker.tsx, lib/analytics-links.ts,
+  scripts/test-analytics-links.ts, scripts/test-promotion-attribution.ts,
+  scripts/test-distributor-rfq-builder.ts, README.md, docs/promotion/distributor-campaign-playbook.md
+  and this log.
+- **Data Changed** — Add `rfq_builder_link_click` with seven fixed destination values and
+  `tig_torch_switch_identification` as an asset key. The click classifier excludes URLs, link
+  text and buyer inputs. Consent, submission and lead generation behavior stay unchanged.
+- **SEO Impact** — No change to page content, visuals, links, indexing rules or sitemaps.
+- **Validation** — Based on the deployed PR #197 tree. Local build, lint, type checking,
+  promotion, RFQ, all six builder suites, SEO checks and performance budget passed. Chromium
+  and WebKit each tested all 23 builder links on 11 pages at 390 and 1440 px. An isolated
+  mock tag verified sanitized settings before startup, a single page view in the command
+  queue, consent withdrawal, touch, keyboard, TIG and contact events. No form was submitted.
+- **Known Issues** — This local candidate has not been released. Historical reporting cannot
+  recover builder clicks that were never tracked. Physical devices and actual collection of
+  these new events require separate verification.
+- **Reusable Knowledge Added** — The promotion tests cover the classifier, all nine public
+  files and the existing startup order. Compare brief clicks, edits and leads separately.
+- **Next Recommended Action** — After release, verify the new destinations in GA4 DebugView
+  with consent and annotate the first complete reporting day for each new event.
+
 ## 2026-12-27 - Prevent the Google tag from issuing an automatic first page view
 
 - **Task** — Enable consent-based GA4 on the production website without recording a second

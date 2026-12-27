@@ -5,10 +5,10 @@ import { usePathname } from "next/navigation";
 import Script from "next/script";
 import { useEffect, useRef } from "react";
 import { buildAnalyticsPageLocation } from "@/lib/analytics-campaign";
+import { getTrackedLinkEvent } from "@/lib/analytics-links";
 import { useAnalyticsConsent } from "@/components/analytics/useAnalyticsConsent";
 import {
   type AnalyticsConsentSettings,
-  type AnalyticsEventParams,
   analyticsReadyEvent,
   trackAnalyticsEvent,
   trackAnalyticsPageView,
@@ -30,101 +30,6 @@ const analyticsOnlyConsent: AnalyticsConsentSettings = {
   ...deniedConsent,
   analytics_storage: "granted",
 };
-
-const downloadAssets: Record<string, { eventName: string; assetKey: string }> = {
-  "/downloads/arcfort-distributor-rfq-workbook.xlsx": {
-    eventName: "buyer_tool_download_click",
-    assetKey: "distributor_rfq_workbook",
-  },
-  "/downloads/arcfort-distributor-sourcing-guide.pdf": {
-    eventName: "buyer_tool_download_click",
-    assetKey: "distributor_sourcing_guide",
-  },
-  "/downloads/renqiu-ailesen-welding-catalog.pdf": {
-    eventName: "catalog_download_click",
-    assetKey: "welding_catalog",
-  },
-  "/downloads/arcfort-public-product-list.csv": {
-    eventName: "buyer_tool_download_click",
-    assetKey: "public_product_list",
-  },
-  "/downloads/arcfort-rfq-template.csv": {
-    eventName: "buyer_tool_download_click",
-    assetKey: "rfq_template",
-  },
-  "/downloads/arcfort-oem-project-brief.xlsx": {
-    eventName: "buyer_tool_download_click",
-    assetKey: "oem_project_brief",
-  },
-  "/downloads/arcfort-plasma-consumables-rfq.xlsx": {
-    eventName: "buyer_tool_download_click",
-    assetKey: "plasma_consumables_rfq_workbook",
-  },
-  "/downloads/arcfort-welding-machine-rfq.xlsx": {
-    eventName: "buyer_tool_download_click",
-    assetKey: "welding_machine_rfq_workbook",
-  },
-};
-
-type TrackedLinkEvent = {
-  eventName: string;
-  params: AnalyticsEventParams;
-};
-
-const embeddedRfqDestinations: Record<string, string> = {
-  "#distributor-rfq-form": "embedded_distributor_rfq",
-  "#contact-inquiry-form": "embedded_contact_rfq",
-};
-
-function getTrackedLinkEvent(href: string): TrackedLinkEvent | null {
-  if (href.startsWith("mailto:")) {
-    return {
-      eventName: "contact_email_click",
-      params: { contact_method: "email" },
-    };
-  }
-
-  if (href.includes("wa.me") || href.includes("whatsapp")) {
-    return {
-      eventName: "contact_whatsapp_click",
-      params: { contact_method: "whatsapp" },
-    };
-  }
-
-  try {
-    const url = new URL(href, window.location.origin);
-
-    const embeddedRfqDestination = embeddedRfqDestinations[url.hash];
-
-    if (
-      url.origin === window.location.origin &&
-      (url.pathname === "/rfq" || embeddedRfqDestination)
-    ) {
-      return {
-        eventName: "rfq_link_click",
-        params: {
-          destination: embeddedRfqDestination ?? "rfq_page",
-        },
-      };
-    }
-
-    const download = downloadAssets[url.pathname];
-
-    if (url.origin === window.location.origin && download) {
-      return {
-        eventName: download.eventName,
-        params: {
-          asset_key: download.assetKey,
-          file_type: url.pathname.split(".").at(-1) ?? "file",
-        },
-      };
-    }
-  } catch {
-    return null;
-  }
-
-  return null;
-}
 
 function getLinkPlacement(anchor: HTMLAnchorElement) {
   if (anchor.closest("[data-sticky-contact-bar]")) {
@@ -294,7 +199,7 @@ export function AnalyticsTracker() {
         return;
       }
 
-      const trackedEvent = getTrackedLinkEvent(href);
+      const trackedEvent = getTrackedLinkEvent(href, window.location);
 
       if (!trackedEvent) {
         return;

@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { verifyPrivateBrief } from "./verify-rfq-brief.ts";
 import { spawnSync } from "node:child_process";
 import { readFileSync, statSync } from "node:fs";
+import { getTrackedLinkEvent } from "../lib/analytics-links.ts";
 import { rfqWorkbookRevisions } from "../lib/content/rfq-workbooks.ts";
 import {
   buildDistributorRfqDraft,
@@ -73,7 +74,6 @@ assert.equal(
 const pageSource = readFileSync("app/(public)/distributor-supply/page.tsx", "utf8");
 const componentSource = readFileSync("components/distributor/DistributorRfqBuilder.tsx", "utf8");
 const downloadsSource = readFileSync("app/(public)/downloads/page.tsx", "utf8");
-const analyticsSource = readFileSync("components/AnalyticsTracker.tsx", "utf8");
 const sitemapSource = readFileSync("app/sitemap.ts", "utf8");
 
 assert.match(pageSource, /<DistributorRfqBuilder \/>/);
@@ -88,7 +88,13 @@ assert.match(componentSource, /distributor_rfq_builder_start/);
 assert.match(componentSource, /distributor_rfq_builder_continue/);
 assert.match(componentSource, /arcfort-distributor-rfq-workbook\.xlsx/);
 assert.match(downloadsSource, /arcfort-distributor-rfq-workbook\.xlsx/);
-assert.match(analyticsSource, /distributor_rfq_workbook/);
+assert.equal(
+  getTrackedLinkEvent(
+    "/downloads/arcfort-distributor-rfq-workbook.xlsx",
+    new URL("https://www.arcfortweld.com/distributor-supply"),
+  )?.params.asset_key,
+  "distributor_rfq_workbook",
+);
 assert.match(sitemapSource, /\.\.\.rfqWorkbookRevisions/);
 const workbookPaths = rfqWorkbookRevisions.map((workbook) => workbook.path);
 assert.equal(new Set(workbookPaths).size, workbookPaths.length);
