@@ -382,6 +382,29 @@ const analyticsTrackerSource = readFileSync(
   new URL("../components/AnalyticsTracker.tsx", import.meta.url),
   "utf8",
 );
+// A stream-level config alone can arrive too late to suppress the tag's default page view.
+const pageSettings = analyticsTrackerSource.match(
+  /const pageSettings = \{([\s\S]*?)\n      \};/,
+)?.[1];
+assert.ok(pageSettings);
+assert.match(pageSettings, /send_page_view: false/);
+assert.match(pageSettings, /page_location: buildAnalyticsPageLocation\(/);
+assert.match(pageSettings, /page_referrer: sanitizeReferrerOrigin\(document.referrer\)/);
+const startup = [
+  'gtag("consent", "default", deniedConsent)',
+  'gtag("consent", "update", analyticsOnlyConsent)',
+  'gtag("set", pageSettings)',
+  'gtag("js", new Date())',
+  'gtag("config", gaId, pageSettings)',
+  "trackAnalyticsPageView(pathname)",
+];
+let lastIndex = -1;
+for (const command of startup) {
+  const index = analyticsTrackerSource.indexOf(command);
+  assert.ok(index > lastIndex, `Missing or out-of-order analytics command: ${command}`);
+  lastIndex = index;
+}
+
 const rfqApiSource = readFileSync(new URL("../app/api/rfq/route.ts", import.meta.url), "utf8");
 const formStartEvent = rfqFormSource.match(
   /trackAnalyticsEvent\("rfq_form_start",\s*\{([\s\S]*?)\}\);/,

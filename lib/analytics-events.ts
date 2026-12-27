@@ -24,6 +24,7 @@ export type AnalyticsConsentSettings = {
 
 export interface GtagFunction {
   (command: "js", target: Date): void;
+  (command: "set", fields: AnalyticsEventParams): void;
   (command: "config", target: string, params?: AnalyticsEventParams): void;
   (command: "event", target: string, params?: AnalyticsEventParams): void;
   (command: "consent", target: "default" | "update", params: AnalyticsConsentSettings): void;

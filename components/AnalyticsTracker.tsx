@@ -227,16 +227,7 @@ export function AnalyticsTracker() {
       const gtag = ensureGtag();
       const pagePath = pathname.startsWith("/") ? pathname.split(/[?#]/, 1)[0] : "/";
 
-      if (!initializedRef.current) {
-        gtag("consent", "default", deniedConsent);
-        gtag("consent", "update", analyticsOnlyConsent);
-        gtag("js", new Date());
-        initializedRef.current = true;
-      } else {
-        gtag("consent", "update", analyticsOnlyConsent);
-      }
-
-      gtag("config", gaId, {
+      const pageSettings = {
         allow_ad_personalization_signals: false,
         allow_google_signals: false,
         page_location: buildAnalyticsPageLocation({
@@ -248,7 +239,20 @@ export function AnalyticsTracker() {
         page_referrer: sanitizeReferrerOrigin(document.referrer),
         page_title: document.title,
         send_page_view: false,
-      });
+      };
+
+      if (!initializedRef.current) {
+        gtag("consent", "default", deniedConsent);
+      }
+      gtag("consent", "update", analyticsOnlyConsent);
+      // The tag can issue a default page view on "js", before it reads the stream config.
+      // Set sanitized page fields globally first and refresh them on client navigation.
+      gtag("set", pageSettings);
+      if (!initializedRef.current) {
+        gtag("js", new Date());
+        initializedRef.current = true;
+      }
+      gtag("config", gaId, pageSettings);
     } catch {
       // A missing or faulty tag must not take down the app or the RFQ form.
       Reflect.set(window, `ga-disable-${gaId}`, true);

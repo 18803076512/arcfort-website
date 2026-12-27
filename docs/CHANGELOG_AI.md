@@ -4,6 +4,29 @@ This append-only log records substantial Codex work so future sessions can under
 why it changed and which risks remain. Add the newest entry at the top, below this introduction. Do
 not include secrets, buyer PII, private prospect data or unconfirmed claims.
 
+## 2026-12-27 - Prevent the Google tag from issuing an automatic first page view
+
+- **Task** — Enable consent-based GA4 on the production website without recording a second
+  page view or sending the original address of an inquiry page.
+- **Files Changed** — components/AnalyticsTracker.tsx, lib/analytics-events.ts,
+  scripts/test-promotion-attribution.ts and this log. No visual or routing changes.
+- **Data Changed** — Before the tag starts, set the sanitized location, origin-only referrer,
+  advertising restrictions and disabled automatic page views. Refresh them on navigation.
+  Keep the explicit per-stream configuration and the site's manual page view. Measurement
+  configuration stays in the production environment. No buyer or catalog data changed.
+- **SEO Impact** — No change to content, indexing, structured data, URLs or sitemap.
+- **Validation** — Intercepted the public tag's outgoing requests in an isolated Chromium
+  session with synthetic input. The previous build attempted two page views, one containing
+  a raw test query. The corrected build attempted one sanitized page view and a separate
+  consented link event. No analytics requests or form posts left the fixture. The production
+  build, promotion tests, RFQ tests and lint passed.
+- **Known Issues** — Local interception cannot establish production rollout, GA4 reporting
+  or lead attribution. A reporting-side review is still required.
+- **Reusable Knowledge Added** — Test the actual tag's outgoing events as well as the
+  command queue. The promotion test now checks that global settings precede initialization.
+- **Next Recommended Action** — Verify the deployed consent flow and check Realtime in
+  the intended GA4 property. Count a successful RFQ only once.
+
 ## 2026-12-26 - Match workbook sitemap dates to the reviewed files
 
 - **Task** — Correct four August dates in the sitemap after the substantive worksheet
