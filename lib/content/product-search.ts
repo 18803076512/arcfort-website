@@ -29,7 +29,11 @@ function normalizeMillimetres(value: string) {
 }
 
 function prepareCatalogSearch(query: string) {
-  const folded = query.normalize("NFKC").toLowerCase();
+  // Treat diameter signs as notation only when they prefix a single metric size.
+  const folded = query
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/(?<![a-z0-9])[øφ⌀](?=\s*\d+(?:[.,]\d{1,2})?\s*(?:mm\b|毫米))/gu, " ");
   const measured = normalizeMillimetres(folded);
   // A full ArcFort code is one identifier. Keep any accompanying words and measurements.
   const normalized = normalizeSearchText(measured).replace(
@@ -41,7 +45,8 @@ function prepareCatalogSearch(query: string) {
   // A comparison, tolerance or range cannot be narrowed to an exact catalog dimension.
   const qualified =
     /[<>≤≥≠≈±∓~≲≳]|[+]\s*\/?\s*[-−]/u.test(folded) ||
-    /(?:^|\s)[+−-]\s*\d+(?:[.,]\d+)?\s*(?:mm\b|毫米)/u.test(folded) ||
+    // A mathematical minus is a sign even without a space. Keep separators like M6-1.0mm.
+    /(?:−|(?:^|\s)[+-])\s*\d+(?:[.,]\d+)?\s*(?:mm\b|毫米)/u.test(folded) ||
     /(?<![a-z0-9.,])\d+(?:[.,]\d+)?\s*(?:mm|毫米)?\s*(?:[-–—−/]|to|至)\s*\d+(?:[.,]\d+)?\s*(?:mm\b|毫米)/u.test(folded);
   const ambiguous = qualified || /\d\s*,\s*\d|\d+\.\d{3,}\s*(?:mm\b|毫米)/u.test(measured);
   return {

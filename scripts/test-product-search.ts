@@ -121,6 +121,9 @@ function measuredSearch(q: string, category?: string) {
 for (const q of [
   "MIG contact tip 1,0 mm",
   "MIG Contact Tip M6 1.0mm",
+  "MIG contact tip Ø1.0mm",
+  "导电嘴Φ1,0毫米",
+  "M6 ⌀ 1.00 mm",
   "导电嘴1,0 mm",
   "導電嘴１，０毫米",
   "M6 导电嘴1,0 mm",
@@ -131,6 +134,7 @@ for (const q of [
 assert.deepEqual(measuredSearch("0,8mm"), ["AF-TEST-CT-0000"]);
 assert.deepEqual(measuredSearch("1,2 mm"), ["AF-TEST-CT-0002"]);
 assert.deepEqual(measuredSearch("11,0 mm"), ["AF-TEST-CT-0003"]);
+assert.deepEqual(measuredSearch("Ø11,0 mm"), ["AF-TEST-CT-0003"]);
 assert.deepEqual(measuredSearch("1,0 mm", "tig-torch-parts"), []);
 for (const q of [
   "MIG сопло",
@@ -159,6 +163,8 @@ for (const q of [
   "MIG contact tip ≤1.0mm",
   "导电嘴≥1,0mm",
   "MIG contact tip -1.0mm",
+  "导电嘴−1.0毫米",
+  "导电嘴−Ø1,0mm",
   "MIG contact tip 0.8–1.0 mm",
   "MIG contact tip 0.8 mm to 1.2 mm",
   "导电嘴0.8至1.0毫米",
@@ -196,6 +202,8 @@ assert.deepEqual(measuredSearch("AF-TEST-CT-0001 AF-TEST-CT-0002"), []);
 
 for (const [q, hint] of [
   ["MIG сопло", "language"],
+  ["MIG ø", "language"],
+  ["MIG Ø1.0mm сопло", "language"],
   ["MIG contact tip 1,000 mm", "measurement"],
   ["导电嘴1,0 mm", undefined],
 ] as const) {
