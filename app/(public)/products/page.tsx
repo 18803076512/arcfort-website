@@ -24,6 +24,7 @@ import { getDisplayEligibleProductImageAssets } from "@/lib/content/product-imag
 import {
   getProductCatalogPage,
   hasProductCatalogParameters,
+  isTigSwitchQuery,
   type ProductCatalogSearchParams,
 } from "@/lib/content/product-search";
 import { getAllProducts } from "@/lib/content/products";
@@ -406,6 +407,40 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                 The item may use another market name or may not be published yet. Send the SKU,
                 drawing, current part photo, model reference and quantity for quotation review.
               </p>
+              {catalog.searchHint === "measurement" ? (
+                <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600">
+                  For a single size, enter up to two decimal places followed by mm, without thousands
+                  separators. For a range or tolerance, send the original requirement for review.
+                </p>
+              ) : catalog.searchHint === "language" ? (
+                <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600">
+                  Try the English part name or the full ArcFort code. You can keep the original
+                  wording in your RFQ.
+                </p>
+              ) : null}
+              {isTigSwitchQuery(catalog.query) ? (
+                <div className="mt-4 max-w-3xl text-sm leading-7 text-slate-600">
+                  <p>
+                    For a TIG switch, include the torch model, mounting position and a clear photo
+                    of the connector face. Leave unknown wiring details blank.
+                  </p>
+                  <div className="flex flex-wrap gap-x-5">
+                    <Link
+                      href="/guides/tig-torch-switch-replacement-compatibility"
+                      className="inline-flex min-h-11 items-center font-bold text-arc-blue underline underline-offset-4 hover:text-arc-copper"
+                    >
+                      Identify a TIG torch switch
+                    </Link>
+                    <a
+                      href="/downloads/arcfort-tig-torch-switch-identification.csv"
+                      download
+                      className="inline-flex min-h-11 items-center font-bold text-arc-blue underline underline-offset-4 hover:text-arc-copper"
+                    >
+                      Download switch checklist (CSV)
+                    </a>
+                  </div>
+                </div>
+              ) : null}
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                 <ButtonLink
                   href={`/rfq?product=${encodeURIComponent(
