@@ -538,6 +538,7 @@ async function verifyProductFinderNavigation(browser: Browser) {
       await waitForCatalogUrl("", "", "", "#product-finder");
       await catalog.getByText(baselineSummary, { exact: true }).waitFor();
       await assertNativeFilters("", "", "clear filters");
+      await page.getByRole("heading", { name: "Compare contact tips", exact: true }).waitFor();
 
       await queryInput.fill("ceramic");
       await categoryInput.selectOption("tig-torch-parts");
@@ -547,6 +548,7 @@ async function verifyProductFinderNavigation(browser: Browser) {
       await catalog.getByText(secondSearchSummary, { exact: true }).waitFor();
       assert.equal(await catalog.getByText("AF-TIG-CC-0007", { exact: true }).count(), 1);
       await assertNativeFilters("ceramic", "tig-torch-parts", "keyword search");
+      assert.equal(await page.locator("#catalog-tip-title").count(), 0);
 
       await page.goBack();
       await waitForCatalogUrl("", "", "", "#product-finder");
@@ -593,6 +595,10 @@ async function verifyCatalogPrecision(browser: Browser) {
     ["AF-PLA-SH-0010", "AF-PLA-SH-0010"],
     ["导电嘴1,00毫米", "AF-MIG-CT-0005"],
     ["MIG contact tip Ø1.0mm", "AF-MIG-CT-0005"],
+    ["AF-MIG-CT-0004", "AF-MIG-CT-0004"],
+    ["AF-MIG-CT-0006", "AF-MIG-CT-0006"],
+    ["导电嘴0.8毫米", "AF-MIG-CT-0004"],
+    ["1.2 mm", "AF-MIG-CT-0006"],
     ["导电嘴−.8mm", "measurement"],
     ["MIG contact tip >1.0 mm", "measurement"],
     ["MIG contact tip 1,000 mm", "measurement"],
@@ -625,6 +631,11 @@ async function verifyCatalogPrecision(browser: Browser) {
       const response = await page.goto(origin + "/products", { waitUntil: "networkidle" });
       assert.equal(response?.status(), 200);
       const catalog = page.locator("#product-catalog");
+      const tipPanel = page.locator('section[aria-labelledby="catalog-tip-title"]');
+      assert.match(
+        await tipPanel.innerText(),
+        /Compare an old 15AK contact tip \(AF-MIG-CT-0005\)/,
+      );
       const input = page.getByRole("searchbox", { name: "Product name, component or SKU" });
       const submit = page.getByRole("button", { name: "Search Products", exact: true });
       async function assertResults(q: string, expected: string) {
@@ -637,6 +648,19 @@ async function verifyCatalogPrecision(browser: Browser) {
         await page.locator('meta[name="robots"][content*="noindex"]').first().waitFor({
           state: "attached",
         });
+        if (expected.startsWith("AF-MIG-CT-")) {
+          const title = catalog.locator("article h3 a").first();
+          const path = await title.getAttribute("href");
+          assert.ok(path, label);
+          assert.equal(await tipPanel.locator("h2").textContent(), await title.textContent(), label);
+          const anchor =
+            expected === "AF-MIG-CT-0006" ? "product-specifications" : "product-fit-check";
+          const detail = tipPanel.getByRole("link", { name: new RegExp(expected + "$") });
+          assert.equal(await detail.getAttribute("href"), path + "#" + anchor, label);
+          assert.doesNotMatch(await tipPanel.innerText(), /15AK/, label);
+        } else {
+          assert.equal(await tipPanel.count(), 0, label);
+        }
         const rfq = catalog.getByRole("link", { name: "Send Product RFQ", exact: true });
         if (expected.startsWith("AF-")) {
           await catalog.getByText("Showing 1-1 of 1 products", { exact: true }).waitFor();
@@ -650,6 +674,7 @@ async function verifyCatalogPrecision(browser: Browser) {
           assert.equal(target.origin, origin, label);
           assert.equal(target.pathname, "/rfq", label);
           assert.equal(target.searchParams.get("product"), q, label);
+          assert.equal(target.searchParams.get("from"), "catalog-search", label);
           if (expected === "measurement") await catalog.getByText(/For a single size/).waitFor();
           if (expected === "language") await catalog.getByText(/Try the English part name/).waitFor();
         }

@@ -55,6 +55,7 @@ import {
   isEquipmentRfq,
   buildRfqQuotationReadiness,
   hasUnlistedCatalogSku,
+  selectedLinePlan,
 } from "@/lib/rfq-qualification";
 import { applyRfqQuickTemplate } from "@/lib/rfq-quick-template";
 
@@ -184,6 +185,7 @@ function getStoredSourceAttribution(): SourceAttribution {
 
 type RfqFormProps = {
   briefId?: string;
+  fromCatalogSearch?: boolean;
   initialProduct?: string;
   initialQuantity?: string;
   productReference?: { title: string; sku: string };
@@ -192,6 +194,7 @@ type RfqFormProps = {
 
 export function RfqForm({
   briefId,
+  fromCatalogSearch = false,
   initialProduct = "",
   initialQuantity = "",
   productReference: catalogReference,
@@ -225,7 +228,7 @@ export function RfqForm({
   const submissionAttemptRef = useRef<RfqSubmissionAttempt | null>(null);
   const formStartTrackedRef = useRef(false);
   const savedProducts = useRfqList();
-  const [includeSavedProducts, setIncludeSavedProducts] = useState(true);
+  const [includeSavedProducts, setIncludeSavedProducts] = useState(!fromCatalogSearch);
   const selectedProducts = useMemo(
     () => (includeSavedProducts ? savedProducts : []),
     [includeSavedProducts, savedProducts],
@@ -237,21 +240,25 @@ export function RfqForm({
     skuLine === `SKU: ${catalogReference.sku}`
       ? catalogReference
       : undefined;
+  const hasSearchRequirement = fromCatalogSearch && Boolean(values.productRequirements.trim());
   const needsCatalogQuantity =
     selectedProducts.length > 0 &&
-    hasUnlistedCatalogSku(
-      values.productRequirements,
-      selectedProducts.map((item) => item.sku),
-    );
+    (hasSearchRequirement ||
+      hasUnlistedCatalogSku(
+        values.productRequirements,
+        selectedProducts.map((item) => item.sku),
+      ));
   const equipment = isEquipmentRfq(values.productRequirements);
   const hasCompleteLineItemQuantities =
     !equipment &&
     selectedProducts.length > 0 &&
     !needsCatalogQuantity &&
     selectedProducts.every((item) => Boolean(item.requestedQuantity?.trim()));
+  const quantity = values.quantity.trim();
   const quantityForSubmission =
-    values.quantity.trim() ||
-    (hasCompleteLineItemQuantities ? "See selected product line quantities" : "");
+    hasSearchRequirement && quantity === selectedLinePlan
+      ? ""
+      : quantity || (hasCompleteLineItemQuantities ? selectedLinePlan : "");
   const productRequirementsForSubmission = useMemo(
     () => buildRfqProductRequirements(selectedProducts, values.productRequirements),
     [selectedProducts, values.productRequirements],
@@ -413,6 +420,10 @@ export function RfqForm({
       },
       requiredFields,
     );
+
+    if (hasSearchRequirement && !quantityForSubmission) {
+      nextErrors.quantity = "Enter a quantity or order plan for the searched item.";
+    }
 
     if (selectedProducts.length === 0 && !values.productRequirements.trim()) {
       nextErrors.productRequirements =
@@ -832,6 +843,7 @@ export function RfqForm({
               ...initialValues,
               productRequirements: initialProduct,
             });
+            if (fromCatalogSearch) setIncludeSavedProducts(false);
             setAttachments([]);
             setErrors({});
             setSubmissionResult(null);
@@ -1008,7 +1020,11 @@ export function RfqForm({
                 </span>
               </div>
               {savedProducts.length > 0 &&
-              (catalogReference || briefId || equipment || !includeSavedProducts) ? (
+              (fromCatalogSearch ||
+                catalogReference ||
+                briefId ||
+                equipment ||
+                !includeSavedProducts) ? (
                 <>
                   <label className="mt-1 flex min-h-11 cursor-pointer items-center gap-3 text-sm font-bold">
                     <input
@@ -1231,7 +1247,13 @@ export function RfqForm({
           />
           <FormField
             id="quantity"
-            label={equipment ? "Number of Machines or Systems" : "Overall Quantity / Order Plan"}
+            label={
+              equipment
+                ? "Number of Machines or Systems"
+                : hasSearchRequirement
+                  ? "Quantity or order plan for the searched item"
+                  : "Overall Quantity / Order Plan"
+            }
             value={values.quantity}
             error={errors.quantity}
             required={!hasCompleteLineItemQuantities}
