@@ -39,6 +39,7 @@ let activePath = "",
   navigationChecks = 0,
   galleryChecks = 0,
   finderChecks = 0,
+  precisionChecks = 0,
   rfqListChecks = 0,
   status = "FAIL";
 let browser: Browser | undefined;
@@ -587,6 +588,114 @@ async function verifyProductFinderNavigation(browser: Browser) {
   }
 }
 
+async function verifyCatalogPrecision(browser: Browser) {
+  const cases = [
+    ["AF-PLA-SH-0010", "AF-PLA-SH-0010"],
+    ["导电嘴1,00毫米", "AF-MIG-CT-0005"],
+    ["MIG contact tip Ø1.0mm", "AF-MIG-CT-0005"],
+    ["导电嘴−.8mm", "measurement"],
+    ["MIG contact tip >1.0 mm", "measurement"],
+    ["MIG contact tip 1,000 mm", "measurement"],
+    ["AF-MIG-CT-0005 1.2mm", "conflict"],
+    ["MIG сопло", "language"],
+    ["TIG torch switch", "guide"],
+    ["MIG Torch Switch", "AF-MIG-MS-0032"],
+  ] as const;
+  for (const width of [320, 390, 768, 1440]) {
+    const touch = width < 768;
+    const context = await browser.newContext({
+      viewport: { width, height: 900 },
+      serviceWorkers: "block",
+      hasTouch: touch,
+      isMobile: touch,
+    });
+    try {
+      await context.route("**/*", (route) => {
+        const req = route.request();
+        const target = new URL(req.url());
+        if (target.origin !== origin || !["GET", "HEAD"].includes(req.method())) {
+          refused.push(req.method() + " " + target.origin);
+          return route.abort();
+        }
+        return route.continue();
+      });
+      const page = await context.newPage();
+      const pageErrors: string[] = [];
+      page.on("pageerror", (error) => pageErrors.push(error.message));
+      const response = await page.goto(origin + "/products", { waitUntil: "networkidle" });
+      assert.equal(response?.status(), 200);
+      const catalog = page.locator("#product-catalog");
+      const input = page.getByRole("searchbox", { name: "Product name, component or SKU" });
+      const submit = page.getByRole("button", { name: "Search Products", exact: true });
+      async function assertResults(q: string, expected: string) {
+        const label = width + "px / " + q;
+        await page.waitForURL(
+          (url) => url.pathname === "/products" && url.searchParams.get("q") === q,
+        );
+        await catalog.getByText("Search: “" + q + "” | All categories", { exact: true }).waitFor();
+        assert.equal(await input.inputValue(), q, label);
+        await page.locator('meta[name="robots"][content*="noindex"]').first().waitFor({
+          state: "attached",
+        });
+        const rfq = catalog.getByRole("link", { name: "Send Product RFQ", exact: true });
+        if (expected.startsWith("AF-")) {
+          await catalog.getByText("Showing 1-1 of 1 products", { exact: true }).waitFor();
+          assert.equal(await catalog.getByText(expected, { exact: true }).count(), 1, label);
+          assert.equal(await rfq.count(), 0, label);
+        } else {
+          await catalog.getByText("No matching products", { exact: true }).waitFor();
+          const href = await rfq.getAttribute("href");
+          assert.ok(href, label);
+          const target = new URL(href, origin);
+          assert.equal(target.origin, origin, label);
+          assert.equal(target.pathname, "/rfq", label);
+          assert.equal(target.searchParams.get("product"), q, label);
+          if (expected === "measurement") await catalog.getByText(/For a single size/).waitFor();
+          if (expected === "language") await catalog.getByText(/Try the English part name/).waitFor();
+        }
+        const guide = catalog.locator(
+          'a[href="/guides/tig-torch-switch-replacement-compatibility"]',
+        );
+        const sheet = catalog.locator(
+          'a[download][href="/downloads/arcfort-tig-torch-switch-identification.csv"]',
+        );
+        for (const link of [guide, sheet]) {
+          assert.equal(await link.count(), expected === "guide" ? 1 : 0, label);
+          if (expected === "guide") {
+            const box = await link.boundingBox();
+            assert.ok(box && box.height >= 44 && box.x >= 0 && box.x + box.width <= width + 1, label);
+          }
+        }
+        assert.ok(
+          await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+          label,
+        );
+        precisionChecks++;
+      }
+      for (const [q, expected] of cases) {
+        await input.fill(q);
+        if (touch) await submit.tap();
+        else await input.press("Enter");
+        await assertResults(q, expected);
+        if (expected === "guide" || q === "导电嘴1,00毫米") {
+          await catalog.screenshot({
+            path: output + "/catalog-" + width + "-" + expected + ".png",
+            animations: "disabled",
+          });
+        }
+      }
+      await page.goBack();
+      await assertResults("TIG torch switch", "guide");
+      await page.goForward();
+      await assertResults("MIG Torch Switch", "AF-MIG-MS-0032");
+      assert.deepEqual(pageErrors, [], width + "px catalog errors");
+    } finally {
+      await context.close();
+    }
+  }
+  assert.equal(precisionChecks, (cases.length + 2) * 4);
+}
+
 async function verifyProductGalleryHydration(browser: Browser) {
   const path = "/products/mig-mag-torch-parts/mig-gas-nozzle-for-mb15";
   for (const width of [390, 1440]) {
@@ -903,6 +1012,7 @@ try {
   await verifyNativeNavigationHydration(browser);
   await verifyProductGalleryHydration(browser);
   await verifyProductFinderNavigation(browser);
+  await verifyCatalogPrecision(browser);
   assert.deepEqual(refused, [], "Unexpected external or mutating request.");
   assert.deepEqual(errors, [], "Public hydration regression; see bounded local report.");
   status = "PASS";
@@ -925,6 +1035,7 @@ try {
         navigationChecks,
         galleryChecks,
         finderChecks,
+        precisionChecks,
         rfqListChecks,
         errors,
         refused,

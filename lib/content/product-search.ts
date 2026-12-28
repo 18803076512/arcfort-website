@@ -17,6 +17,57 @@ function normalizeSearchText(value: string) {
     .trim();
 }
 
+// Preserve explicit dimensions as whole tokens. A comma without a clear unit is ambiguous.
+function normalizeMillimetres(value: string) {
+  return value.replace(
+    /(?<![a-z0-9.,])(\d+)(?:[.,](\d{1,2}))?\s*(?:mm\b|毫米)/gu,
+    (_match, whole: string, fraction = "") => {
+      const decimal = fraction.replace(/0+$/, "");
+      return " " + whole + (decimal ? "." + decimal : "") + "mm ";
+    },
+  );
+}
+
+function prepareCatalogSearch(query: string) {
+  const input = query.normalize("NFKC").toLowerCase();
+  const folded = input
+    // Expand .8mm and ,8mm before checking signs so they cannot match a suffix of 1.8mm.
+    .replace(/(?<![a-z0-9.,])([.,]\d+)(?=\s*(?:mm\b|毫米))/gu, "0$1")
+    // Treat diameter signs as notation only when they prefix a single metric size.
+    .replace(/(?<![a-z0-9])[øφ⌀](?=\s*\d+(?:[.,]\d{1,2})?\s*(?:mm\b|毫米))/gu, " ");
+  const measured = normalizeMillimetres(folded);
+  // A full ArcFort code is one identifier. Keep any accompanying words and measurements.
+  const normalized = normalizeSearchText(measured).replace(
+    /(?<![a-z0-9])af ?([a-z]{3,4}) ?([a-z]{2}) ?(\d{4})(?![a-z0-9])/g,
+    "af$1$2$3",
+  );
+  // Never turn mixed-script input into a broader English search by dropping letters.
+  const unsupported = /[\p{L}\p{M}\p{N}]/u.test(folded.replace(/[a-z0-9\p{Script=Han}]/gu, ""));
+  // A comparison, tolerance or range cannot be narrowed to an exact catalog dimension.
+  const qualified =
+    /[<>≤≥≠≈±∓~≲≳]|[+]\s*\/?\s*[-−]/u.test(folded) ||
+    // A mathematical minus is a sign even without a space. Keep separators like M6-1.0mm.
+    /(?:−|(?:^|\s)[+-])\s*\d+(?:[.,]\d+)?\s*(?:mm\b|毫米)/u.test(folded) ||
+    /(?<![a-z0-9.,])(?:\d+(?:[.,]\d+)?|[.,]\d+)\s*(?:mm|毫米)?\s*(?:[-–—−/]|to|至)\s*\d+(?:[.,]\d+)?\s*(?:mm\b|毫米)/u.test(folded);
+  const ambiguous =
+    qualified ||
+    /(?:^|[^a-z0-9])\d+\s+[.,]\s*\d+\s*(?:mm\b|毫米)/u.test(input) ||
+    /\d\s*,\s*\d|\d+\.\d{3,}\s*(?:mm\b|毫米)/u.test(measured);
+  return {
+    normalized,
+    hint: ambiguous ? "measurement" : unsupported ? "language" : undefined,
+    blocked: unsupported || ambiguous || (query.length > 0 && !normalized),
+  };
+}
+
+export function isTigSwitchQuery(query: string) {
+  const words = query.normalize("NFKC").toLowerCase().trim().replace(/[-\s]+/g, " ");
+  return (
+    /^(?:tig|gtaw) (?:(?:welding )?(?:torch|gun) )?switch(?:es)?$/.test(words) ||
+    /^(?:tig|gtaw) ?(?:焊[枪槍] ?)?(?:开关|開關)$/u.test(words)
+  );
+}
+
 function normalizeCompactText(value: string) {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, "");
 }
@@ -143,8 +194,14 @@ function scoreProduct(
   const queryHasHan = hanCharacters.test(normalizedQuery);
   // A compact SKU within a mixed query identifies the SKU without dropping the other terms.
   const matchesExactSku = !queryHasHan && compactQuery.length > 0 && compactQuery === compactSku;
-  const matchesTerm = (term: string) =>
-    searchableText.includes(term) || (queryHasHan && term === compactSku);
+  const matchesTerm = (term: string) => {
+    if (/^af[a-z]{5,6}\d{4}$/.test(term)) return term === compactSku;
+    if (/^\d+(?:\.\d+)?mm$/.test(term)) {
+      // 1.0 mm must not match 11.0 mm, a SKU fragment, or an unrelated number.
+      return normalizeMillimetres(searchableText).split(/\s+/).includes(term);
+    }
+    return searchableText.includes(term) || (queryHasHan && term === compactSku);
+  };
 
   if (!matchesExactSku && !termGroups.every((terms) => terms.some(matchesTerm))) {
     return null;
@@ -209,9 +266,12 @@ export function getProductCatalogPage({
   const query = rawQuery.trim().replace(/\s+/g, " ").slice(0, 100);
   const requestedCategorySlug = getFirstValue(searchParams.category) ?? "";
   const categorySlug = categoryMap.has(requestedCategorySlug) ? requestedCategorySlug : "";
-  const normalizedQuery = normalizeSearchText(query.normalize("NFKC"));
+  const {
+    normalized: normalizedQuery,
+    blocked: hasUnsupportedQuery,
+    hint: searchHint,
+  } = prepareCatalogSearch(query);
   const termGroups = getSearchTermGroups(normalizedQuery);
-  const hasUnsupportedQuery = query.length > 0 && normalizedQuery.length === 0;
 
   const matchingProducts = products
     .filter((product) => !categorySlug || product.categorySlug === categorySlug)
@@ -266,6 +326,7 @@ export function getProductCatalogPage({
   return {
     query,
     categorySlug,
+    searchHint,
     selectedCategory: categorySlug ? categoryMap.get(categorySlug) : undefined,
     currentPage,
     totalPages,

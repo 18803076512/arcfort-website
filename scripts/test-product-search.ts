@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { getProductCatalogPage } from "../lib/content/product-search.ts";
+import { getProductCatalogPage, isTigSwitchQuery } from "../lib/content/product-search.ts";
 import type { Product, ProductCategory } from "../lib/content/schemas.ts";
 
 const categories = [
@@ -101,6 +101,128 @@ function search(query: string, category?: string) {
   }).items.map(({ product }) => product.slug);
 }
 
+// Synthetic diameters check search precision without publishing a product claim.
+const measuredProducts = ["0.8", "1.0", "1.2", "11.0", "1.8"].map((size, i) => ({
+  ...products[0],
+  sku: "AF-TEST-CT-000" + i,
+  slug: "synthetic-tip-" + i,
+  title: "MIG Contact Tip M6 " + size + "mm",
+  specifications: [],
+}));
+
+function measuredSearch(q: string, category?: string) {
+  return getProductCatalogPage({
+    products: measuredProducts,
+    categories,
+    searchParams: { q, category },
+  }).items.map(({ product }) => product.sku);
+}
+
+for (const q of [
+  "MIG contact tip 1,0 mm",
+  "MIG Contact Tip M6 1.0mm",
+  "MIG contact tip Ø1.0mm",
+  "导电嘴Φ1,0毫米",
+  "M6 ⌀ 1.00 mm",
+  "导电嘴1,0 mm",
+  "導電嘴１，０毫米",
+  "M6 导电嘴1,0 mm",
+  "1mm",
+]) {
+  assert.deepEqual(measuredSearch(q), ["AF-TEST-CT-0001"], q);
+}
+for (const q of ["0,8mm", ".8mm", "Ø.8 mm", "M6 ,8mm", "导电嘴Φ,8毫米", "M6-0.8mm"]) {
+  assert.deepEqual(measuredSearch(q), ["AF-TEST-CT-0000"], q);
+}
+assert.deepEqual(measuredSearch("1.8mm"), ["AF-TEST-CT-0004"]);
+assert.deepEqual(measuredSearch(".0mm"), []);
+assert.deepEqual(measuredSearch("1,2 mm"), ["AF-TEST-CT-0002"]);
+assert.deepEqual(measuredSearch("11,0 mm"), ["AF-TEST-CT-0003"]);
+assert.deepEqual(measuredSearch("Ø11,0 mm"), ["AF-TEST-CT-0003"]);
+assert.deepEqual(measuredSearch("1,0 mm", "tig-torch-parts"), []);
+for (const q of [
+  "MIG сопло",
+  "TIG 스위치",
+  "MIG contact tip 1,000 mm",
+  "MIG contact tip 1.000mm",
+  "MIG contact tip 1,0",
+  "MIG contact tip 1, 0 mm",
+  "AF-TEST-CT-0001 1.2mm",
+  "AFTESTCT0001 сопло",
+  "导电嘴1.0mm 1,2mm",
+]) {
+  assert.deepEqual(measuredSearch(q), [], q);
+}
+assert.deepEqual(search("MIG сопло"), []);
+assert.deepEqual(search("TIG 스위치"), []);
+for (const q of ["TIG torch switch", "GTAW gun switch", "TIG焊枪开关", "ＴＩＧ 開關"]) {
+  assert.equal(isTigSwitchQuery(q), true, q);
+}
+for (const q of ["MIG torch switch", "TIG torch", "TIG switch cable", "MIG TIG switch"]) {
+  assert.equal(isTigSwitchQuery(q), false, q);
+}
+
+for (const q of [
+  "MIG contact tip >1.0 mm",
+  "MIG contact tip ≤1.0mm",
+  "导电嘴≥1,0mm",
+  "MIG contact tip -1.0mm",
+  "导电嘴−1.0毫米",
+  "导电嘴−Ø1,0mm",
+  "导电嘴−.8mm",
+  "−.0mm",
+  "−,8 mm",
+  "−Ø.8mm",
+  ".8–1.0mm",
+  "MIG contact tip 1 ,8 mm",
+  "1 .8mm",
+  "MIG contact tip 0.8–1.0 mm",
+  "MIG contact tip 0.8 mm to 1.2 mm",
+  "导电嘴0.8至1.0毫米",
+  "MIG contact tip 1.0 ± 0.1 mm",
+  "AF-TEST-CT-0001 <1 mm",
+]) {
+  const result = getProductCatalogPage({
+    products: measuredProducts,
+    categories,
+    searchParams: { q },
+  });
+  assert.equal(result.totalMatches, 0, q);
+  assert.equal(result.searchHint, "measurement", q);
+  assert.equal(result.query, q);
+}
+assert.deepEqual(measuredSearch("M6 1,00 mm"), ["AF-TEST-CT-0001"]);
+assert.deepEqual(measuredSearch("AF-TEST-CT-0001 1 mm"), ["AF-TEST-CT-0001"]);
+assert.deepEqual(measuredSearch("M6-1.0mm"), ["AF-TEST-CT-0001"]);
+
+const sameSuffixProducts = [
+  { ...products[2], sku: "AF-PLA-SH-0010", title: "Plasma Shield" },
+  { ...products[1], sku: "AF-TIG-GL-0010", description: "Plasma workshop supply list." },
+];
+for (const q of ["AF-PLA-SH-0010", "AF PLA SH 0010", "AFPLASH0010"]) {
+  const result = getProductCatalogPage({
+    products: sameSuffixProducts,
+    categories,
+    searchParams: { q },
+  });
+  assert.deepEqual(result.items.map(({ product }) => product.sku), ["AF-PLA-SH-0010"], q);
+}
+assert.deepEqual(measuredSearch("AF-TEST-CT-0001 1,0 mm"), ["AF-TEST-CT-0001"]);
+assert.deepEqual(measuredSearch("AFTESTCT0001 1,2 mm"), []);
+assert.deepEqual(measuredSearch("AF-TEST-CT-0001 AF-TEST-CT-0002"), []);
+
+for (const [q, hint] of [
+  ["MIG сопло", "language"],
+  ["MIG ø", "language"],
+  ["MIG Ø1.0mm сопло", "language"],
+  ["MIG contact tip 1,000 mm", "measurement"],
+  ["导电嘴1,0 mm", undefined],
+] as const) {
+  const result = getProductCatalogPage({ products, categories, searchParams: { q } });
+  assert.equal(result.searchHint, hint);
+  assert.equal(result.query, q);
+}
+
 assert.deepEqual(search("plasma cutter consumables"), ["plasma-electrode"]);
 assert.deepEqual(search("TIG gun parts"), ["tig-ceramic-cup"]);
 assert.deepEqual(search("GTAW torch components"), ["tig-ceramic-cup"]);
@@ -181,6 +303,9 @@ const productFinderSource = readFileSync(
   "utf8",
 );
 
+assert.match(productCenterSource, /isTigSwitchQuery\(catalog\.query\)/);
+assert.match(productCenterSource, /href="\/guides\/tig-torch-switch-replacement-compatibility"/);
+assert.match(productCenterSource, /href="\/downloads\/arcfort-tig-torch-switch-identification\.csv"/);
 assert.match(productCenterSource, /id="product-finder"/);
 assert.match(productCenterSource, /productListWhatsAppHref/);
 assert.match(productCenterSource, /faqJsonLd\(\[\.\.\.productCenterFaq\]\)/);
