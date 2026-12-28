@@ -16,11 +16,13 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { homepageProductSystems } from "@/content/homepage";
 import { getAllProductCategories } from "@/lib/content/categories";
 import { breadcrumbJsonLd, collectionPageJsonLd, faqJsonLd } from "@/lib/content/jsonld";
+import { getProductFitCheck } from "@/lib/content/product-fit-check";
 import {
   getProductImageDisclosureLabel,
   getProductImageEvidenceState,
 } from "@/lib/content/product-image-evidence";
 import { getDisplayEligibleProductImageAssets } from "@/lib/content/product-images";
+import { getContactTipReference } from "@/lib/content/product-presentation";
 import {
   getProductCatalogPage,
   hasProductCatalogParameters,
@@ -157,9 +159,6 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   const categories = getAllProductCategories();
   const categoryMap = new Map(categories.map((category) => [category.slug, category]));
   const products = getAllProducts();
-  const tip = products.find((product) => product.sku === "AF-MIG-CT-0005");
-  const tipImage =
-    tip && getDisplayEligibleProductImageAssets(tip).find((asset) => asset.role === "main");
   const productsByCategory = new Map(
     categories.map((category) => [
       category.slug,
@@ -173,6 +172,15 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   });
   const paginationPages = getPaginationPages(catalog.currentPage, catalog.totalPages);
   const hasCatalogParameters = hasProductCatalogParameters(resolvedSearchParams);
+  const match = catalog.query && catalog.totalMatches === 1 ? catalog.items[0]?.product : undefined;
+  const tip = !hasCatalogParameters
+    ? products.find((product) => product.sku === "AF-MIG-CT-0005")
+    : match && getContactTipReference(match)
+      ? match
+      : undefined;
+  const tipImage =
+    tip && getDisplayEligibleProductImageAssets(tip).find((asset) => asset.role === "main");
+  const tipCheck = tip && getProductFitCheck(tip.sku);
 
   return (
     <>
@@ -215,7 +223,11 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
 
       <section className="border-b border-arc-line bg-arc-frost lg:bg-gradient-to-r lg:from-white lg:to-arc-mist">
         <Container className="grid items-center gap-5 py-5 sm:py-8 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:py-12">
-          <div className="min-w-0">
+          <div
+            className={
+              tip ? "min-w-0" : "min-w-0 lg:col-span-2 lg:mx-auto lg:w-full lg:max-w-3xl"
+            }
+          >
             <h1 className="text-balance font-display text-4xl font-black leading-tight text-arc-midnight sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]">
               Welding &amp; cutting <span className="text-arc-blue">product catalog</span>
             </h1>
@@ -282,7 +294,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                   id="catalog-tip-title"
                   className="font-display text-lg font-bold text-arc-midnight sm:text-xl"
                 >
-                  Compare contact tips
+                  {hasCatalogParameters ? tip.title : "Compare contact tips"}
                 </h2>
                 <span className="font-mono text-sm font-bold text-arc-blue">MIG / MAG</span>
               </div>
@@ -305,10 +317,14 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
               <div className="px-3 pb-2 pt-3 sm:px-6 sm:pt-5">
                 <ContactTipReferences categorySlug={tip.categorySlug} />
                 <Link
-                  href={`/products/${tip.categorySlug}/${tip.slug}#product-fit-check`}
+                  href={`/products/${tip.categorySlug}/${tip.slug}#${tipCheck ? "product-fit-check" : "product-specifications"}`}
                   className="inline-flex min-h-11 items-center text-sm font-bold text-arc-blue underline underline-offset-4 hover:text-arc-copper"
                 >
-                  Compare an old 15AK contact tip ({tip.sku})
+                  {!hasCatalogParameters
+                    ? `Compare an old 15AK contact tip (${tip.sku})`
+                    : tipCheck
+                      ? `Check fit for ${tip.sku}`
+                      : `Review specifications for ${tip.sku}`}
                 </Link>
               </div>
             </section>
@@ -445,7 +461,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                 <ButtonLink
                   href={`/rfq?product=${encodeURIComponent(
                     catalog.query || catalog.selectedCategory?.title || "Product reference",
-                  )}`}
+                  )}&from=catalog-search`}
                   className="w-full sm:w-auto"
                 >
                   Send Product RFQ

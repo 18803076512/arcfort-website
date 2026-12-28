@@ -243,6 +243,7 @@ async function verifyContactTipCards(page: Page) {
   assert.equal(tips.length, tipSkus.length);
   await page.goto(`${origin}/products?q=导电嘴#product-catalog`);
   const catalog = page.locator("#product-catalog");
+  assert.equal(await page.locator("#catalog-tip-title").count(), 0);
   for (const tip of tips) {
     const card = catalog.locator("article").filter({
       has: page.getByText(tip.sku, { exact: true }),
@@ -307,6 +308,123 @@ async function verifyContactTipNavigation(page: Page, product: ArcfortProductDat
     }),
     `${product.sku} section links must fit without scrolling and reach existing targets`,
   );
+}
+
+async function verifyUnmatchedSearchDraft(page: Page, saved: ArcfortProductData) {
+  const key = "arcfort-rfq-products-v1";
+  const readList = () => page.evaluate((k) => localStorage.getItem(k), key);
+  const before = await readList();
+  assert.ok(before && before.includes(saved.sku) && before.includes("10 pcs"));
+  const query = "TIG torch switch";
+  await page.goto(`${origin}/products?q=${encodeURIComponent(query)}#product-catalog`);
+  await page
+    .locator("#product-catalog")
+    .getByRole("link", { name: "Send Product RFQ", exact: true })
+    .click();
+  await page.waitForURL(
+    (url) => url.pathname === "/rfq" && url.searchParams.get("product") === query,
+  );
+  assert.equal(new URL(page.url()).searchParams.get("from"), "catalog-search");
+  const include = page.locator("#include-saved-products");
+  const line = page.locator(`#line-quantity-${saved.categorySlug}-${saved.slug}`);
+  const requirements = page.locator("#productRequirements");
+  const quantity = page.locator("#quantity");
+  const submit = page.getByRole("button", { name: "Submit RFQ", exact: true });
+  const another = page.getByRole("button", { name: "Submit Another RFQ", exact: true });
+  const payload = () => page.evaluate(() => (window as IntegrityWindow).__rfqIntegrity?.payload);
+  const fillContact = async () => {
+    await page.locator("#name").fill("Synthetic Buyer");
+    await page.locator("#company").fill("Synthetic Distributor");
+    await page.locator("#email").fill("buyer@example.com");
+    await page.locator("#country").fill("Canada");
+  };
+  const succeed = async () => {
+    await page.evaluate(() => {
+      (window as IntegrityWindow).__rfqIntegrity?.resolve?.(Response.json({ ok: true }));
+    });
+    await another.click();
+    await include.waitFor();
+    assert.equal(await include.isChecked(), false);
+    assert.equal(await requirements.inputValue(), query);
+    assert.equal(await quantity.inputValue(), "");
+  };
+
+  await include.waitFor();
+  assert.equal(await include.isChecked(), false);
+  assert.equal(await line.count(), 0);
+  assert.equal(await requirements.inputValue(), query);
+  assert.equal(await quantity.inputValue(), "");
+  assert.equal(await quantity.getAttribute("aria-required"), "true");
+  assert.equal(await readList(), before);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+
+  // A saved quantity applies only to its own line, even after the buyer opts in.
+  await installIntegrityMock(page);
+  await fillContact();
+  await include.check();
+  assert.equal(await line.inputValue(), "10 pcs");
+  await requirements.fill("");
+  assert.equal(await quantity.getAttribute("aria-required"), "false");
+  await requirements.fill(query);
+  assert.equal(await quantity.getAttribute("aria-required"), "true");
+  for (const invalid of ["", "See selected product line quantities"]) {
+    await quantity.fill(invalid);
+    await submit.click();
+    await page.locator("#quantity-error").waitFor();
+    assert.equal(await page.evaluate(() => (window as IntegrityWindow).__rfqIntegrity?.count), 0);
+  }
+
+  await quantity.fill("20 pcs");
+  await submit.click();
+  await page.waitForFunction(() => (window as IntegrityWindow).__rfqIntegrity?.count === 1);
+  const combined = await payload();
+  assert.ok(combined?.token);
+  assert.equal(combined.quantity, "20 pcs");
+  assert.ok(combined.requirements.includes(saved.sku));
+  assert.ok(combined.requirements.includes("Requested quantity: 10 pcs"));
+  assert.ok(combined.requirements.endsWith(query));
+  await page.evaluate(() => {
+    (window as IntegrityWindow).__rfqIntegrity?.resolve?.(
+      Response.json({ ok: false, message: "Synthetic delivery failure." }, { status: 502 }),
+    );
+  });
+  await page.getByRole("alert").getByText("Synthetic delivery failure.").waitFor();
+  assert.ok((await page.locator("#rfq-fallback-details").inputValue()).includes(saved.sku));
+  assert.equal(await readList(), before);
+
+  // Retrying with the saved part removed must produce a new, search-only request.
+  await include.uncheck();
+  assert.equal(await page.locator("#rfq-fallback-details").count(), 0);
+  assert.equal(await requirements.inputValue(), query);
+  assert.equal(await quantity.inputValue(), "20 pcs");
+  await submit.click();
+  await page.waitForFunction(() => (window as IntegrityWindow).__rfqIntegrity?.count === 2);
+  const single = await payload();
+  assert.ok(single?.token);
+  assert.notEqual(single.token, combined.token);
+  assert.equal(single.requirements, query);
+  assert.equal(single.quantity, "20 pcs");
+  await succeed();
+  assert.equal(await readList(), before);
+
+  // A successful combined attempt must reset consent and preserve a newer shortlist.
+  await fillContact();
+  await include.check();
+  await quantity.fill("25 pcs");
+  await submit.click();
+  await page.waitForFunction(() => (window as IntegrityWindow).__rfqIntegrity?.count === 3);
+  const newer = before.replace("10 pcs", "30 pcs");
+  const other = await page.context().newPage();
+  try {
+    await other.goto(`${origin}/products`);
+    await other.evaluate(({ key, newer }) => localStorage.setItem(key, newer), { key, newer });
+  } finally {
+    await other.close();
+  }
+  await succeed();
+  assert.equal(await readList(), newer);
+  await include.check();
+  assert.equal(await line.inputValue(), "30 pcs");
 }
 
 async function verifySavedTipWithDifferentDraft(page: Page, saved: ArcfortProductData) {
@@ -415,6 +533,7 @@ async function verifySavedTipWithDifferentDraft(page: Page, saved: ArcfortProduc
     assert.equal(await include.isChecked(), false, query);
     assert.equal(await readList(), before, query);
   }
+  await verifyUnmatchedSearchDraft(page, saved);
   await page.goto(`${origin}/rfq`);
   await page.getByRole("button", { name: "Clear List" }).click();
   await page.getByText("No products selected yet.").waitFor();

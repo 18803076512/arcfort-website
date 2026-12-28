@@ -57,7 +57,7 @@ export function hasUnlistedCatalogSku(details: string, selectedSkus: string[]) {
   return false;
 }
 
-const selectedLinePlan = "See selected product line quantities";
+export const selectedLinePlan = "See selected product line quantities";
 
 function hasBuyerQuantityEvidence(quantity: string, productText: string) {
   const trimmedQuantity = quantity.trim();

@@ -14,6 +14,7 @@ import { RfqForm } from "./RfqForm";
 type RfqPageProps = {
   searchParams: Promise<{
     product?: string;
+    from?: string | string[];
     quantity?: string;
     brief?: string;
   }>;
@@ -106,6 +107,8 @@ export default async function RfqPage({ searchParams }: RfqPageProps) {
           productLine === `Product: ${product.title}` && skuLine === `SKU: ${product.sku}`,
       )
     : undefined;
+  const fromCatalogSearch =
+    params.from === "catalog-search" && Boolean(initialProduct.trim()) && !directProduct;
   const emailHref = buildEmailHref({ subject: "ArcFort Weld RFQ by email" });
   const whatsappHref = buildWhatsAppHref();
 
@@ -188,7 +191,12 @@ export default async function RfqPage({ searchParams }: RfqPageProps) {
               </p>
             </div>
             <RfqForm
-              key={briefId}
+              key={
+                fromCatalogSearch
+                  ? JSON.stringify(["search", initialProduct, initialQuantity])
+                  : briefId
+              }
+              fromCatalogSearch={fromCatalogSearch}
               briefId={briefId}
               initialProduct={initialProduct}
               initialQuantity={initialQuantity}

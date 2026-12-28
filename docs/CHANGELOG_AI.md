@@ -4,6 +4,29 @@ This append-only log records substantial Codex work so future sessions can under
 why it changed and which risks remain. Add the newest entry at the top, below this introduction. Do
 not include secrets, buyer PII, private prospect data or unconfirmed claims.
 
+## 2026-12-29 - Keep unmatched catalog requests separate from saved products
+
+- **Task** — Match the catalog panel to a single contact tip and let buyers choose whether
+  to include saved products in an inquiry started from an empty search result.
+- **Files Changed** — app/(public)/products/page.tsx, app/(public)/rfq/page.tsx,
+  app/(public)/rfq/RfqForm.tsx, lib/rfq-qualification.ts, scripts/test-public-hydration.ts,
+  scripts/test-rfq-form-browser.ts and this log.
+- **Data Changed** — No product, evidence, pricing, storage or email schema changes. The
+  search link adds a fixed `from=catalog-search` marker. Saved quantities apply to their
+  own lines. A nonempty searched item still needs a separate quantity or order plan.
+- **SEO Impact** — Filtered pages retain existing indexing rules. CT0006 links to its own
+  specifications. Only CT0004 and CT0005 link to their existing contact tip fit checks.
+  The unfiltered catalog keeps its comparison panel.
+- **Validation** — Isolated JavaScript checks on the bfbbe2d6 source covered 174 search
+  assertions, 40 active product codes, 23 catalog cases and 28 form scenarios. The browser
+  suites now cover the panel, opt-in, retry and a changed list in a second tab.
+- **Known Issues** — Cloud startup failed during preparation. Build, type checking, lint
+  and browser execution still need candidate CI evidence. No live inquiry was sent.
+- **Reusable Knowledge Added** — A nonmatching query can be free text without a SKU line.
+  Preserve its origin through navigation so a saved SKU cannot satisfy its quantity check.
+- **Next Recommended Action** — Run the quality checks on the candidate branch and inspect
+  the catalog and RFQ browser results before considering a production release.
+
 ## 2026-12-27 - Measure brief links and correct WhatsApp attribution
 
 - **Task** — Distinguish clicks to seven RFQ builders from a first edit and a successful
