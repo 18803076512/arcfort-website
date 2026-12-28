@@ -102,7 +102,7 @@ function search(query: string, category?: string) {
 }
 
 // Synthetic diameters check search precision without publishing a product claim.
-const measuredProducts = ["0.8", "1.0", "1.2", "11.0"].map((size, i) => ({
+const measuredProducts = ["0.8", "1.0", "1.2", "11.0", "1.8"].map((size, i) => ({
   ...products[0],
   sku: "AF-TEST-CT-000" + i,
   slug: "synthetic-tip-" + i,
@@ -131,7 +131,11 @@ for (const q of [
 ]) {
   assert.deepEqual(measuredSearch(q), ["AF-TEST-CT-0001"], q);
 }
-assert.deepEqual(measuredSearch("0,8mm"), ["AF-TEST-CT-0000"]);
+for (const q of ["0,8mm", ".8mm", "Ø.8 mm", "M6 ,8mm", "导电嘴Φ,8毫米", "M6-0.8mm"]) {
+  assert.deepEqual(measuredSearch(q), ["AF-TEST-CT-0000"], q);
+}
+assert.deepEqual(measuredSearch("1.8mm"), ["AF-TEST-CT-0004"]);
+assert.deepEqual(measuredSearch(".0mm"), []);
 assert.deepEqual(measuredSearch("1,2 mm"), ["AF-TEST-CT-0002"]);
 assert.deepEqual(measuredSearch("11,0 mm"), ["AF-TEST-CT-0003"]);
 assert.deepEqual(measuredSearch("Ø11,0 mm"), ["AF-TEST-CT-0003"]);
@@ -165,6 +169,13 @@ for (const q of [
   "MIG contact tip -1.0mm",
   "导电嘴−1.0毫米",
   "导电嘴−Ø1,0mm",
+  "导电嘴−.8mm",
+  "−.0mm",
+  "−,8 mm",
+  "−Ø.8mm",
+  ".8–1.0mm",
+  "MIG contact tip 1 ,8 mm",
+  "1 .8mm",
   "MIG contact tip 0.8–1.0 mm",
   "MIG contact tip 0.8 mm to 1.2 mm",
   "导电嘴0.8至1.0毫米",

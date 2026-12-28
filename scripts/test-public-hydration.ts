@@ -592,6 +592,8 @@ async function verifyCatalogPrecision(browser: Browser) {
   const cases = [
     ["AF-PLA-SH-0010", "AF-PLA-SH-0010"],
     ["导电嘴1,00毫米", "AF-MIG-CT-0005"],
+    ["MIG contact tip Ø1.0mm", "AF-MIG-CT-0005"],
+    ["导电嘴−.8mm", "measurement"],
     ["MIG contact tip >1.0 mm", "measurement"],
     ["MIG contact tip 1,000 mm", "measurement"],
     ["AF-MIG-CT-0005 1.2mm", "conflict"],
