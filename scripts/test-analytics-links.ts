@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
-import { getTrackedLinkEvent } from "../lib/analytics-links.ts";
+import { getCatalogAnalyticsPath, getTrackedLinkEvent } from "../lib/analytics-links.ts";
 
 const home = new URL("https://www.arcfortweld.com/");
 const builders = [
@@ -72,6 +72,18 @@ assert.deepEqual(getTrackedLinkEvent(noMatchLink, catalog), {
 });
 assert.equal(getTrackedLinkEvent("https://example.org" + noMatchLink, catalog), null);
 assert.equal(getTrackedLinkEvent(noMatchLink.slice(4), new URL("/rfq", home)), null);
+assert.equal(getCatalogAnalyticsPath(true, "TIG switch"), "no_match");
+assert.equal(getCatalogAnalyticsPath(false, "TIG switch"), undefined);
+assert.equal(getCatalogAnalyticsPath(true, "  "), undefined);
+for (const separator of ["\n", "\r", "\r\n", "\u2028", "\u2029"]) {
+  const product = "part A" + separator + "part B";
+  const query = new URLSearchParams({ product, from: "catalog-search" });
+  assert.equal(getCatalogAnalyticsPath(true, product), undefined);
+  assert.deepEqual(getTrackedLinkEvent("/rfq?" + query, catalog), {
+    eventName: "rfq_link_click",
+    params: { destination: "rfq_page" },
+  });
+}
 
 for (const href of [
   "/rfq",

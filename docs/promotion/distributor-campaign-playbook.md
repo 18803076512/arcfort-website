@@ -104,22 +104,36 @@ catalog origin. Embedded distributor forms use `distributor_landing`, standalone
 
 ### Inquiries after an empty search
 
-Register `catalog_path` and `catalog_hint` as event-scoped custom dimensions in the correct
-GA4 property before using standard reports. Check consent and Enhanced Measurement per the
-README. Verify the actual parameters in DebugView. Record the first complete reporting day
-in the property time zone. Do not backfill past events or classify missing values as matches.
+Check the GA4 property linked to the production stream. Verify these event-scoped custom
+dimensions before reporting. Reuse existing definitions and register only missing ones with
+the property owner's approval. The website cannot register them.
+
+| Parameter      | Use in the report                                                          |
+| -------------- | -------------------------------------------------------------------------- |
+| `search_mode`  | Include `query` and `query_and_category`. Exclude category-only views.     |
+| `page_number`  | Select the value `1` for the first page. Never sum page numbers.           |
+| `catalog_path` | Select `no_match` for the numerator and at each step of the closed funnel. |
+| `catalog_hint` | Group empty results by the guidance shown on the search page.              |
+
+Use the [consent and Enhanced Measurement checklist](../../README.md#search-console-and-analytics) and confirm the
+event parameters in DebugView. Check a known match, an empty search and a direct RFQ.
+Use only `www.arcfortweld.com` and exclude test traffic. Start with the first complete day
+in the property's time zone after verification. Do not backfill earlier days.
 
 1. For the search-result mix, use `product_catalog_search` with `search_mode` equal to `query`
-   or `query_and_category` on page 1. Divide the number carrying `catalog_path=no_match`
-   by all eligible event occurrences. Use event counts only when these parameters are available.
-   This measures result views. Repeat visits, history and changed queries can each count.
+   or `query_and_category` and `page_number=1`. Divide the number carrying `catalog_path=no_match`
+   by all eligible event occurrences. Leave the denominator unfiltered by path and hint.
+   Report the rate as unavailable when the denominator is zero or tracking is unverified.
+   A missing label alone cannot prove a match. Repeat visits and history can count again.
 2. Inspect `catalog_hint` on those empty results only. The fixed labels describe the displayed
    guidance: `measurement`, `language`, `tig_switch` or `other`. They reveal no query text and
    cannot establish which part was wanted, compatibility, or the cause of an empty result.
 3. In a closed exploration, look for `product_catalog_search`, `rfq_link_click`, `rfq_form_start`,
    `rfq_submit_start` and `generate_lead` in order with `catalog_path=no_match` on each step.
-   Allow intervening actions. Separate direct visits to a copied form link. The marker describes
-   entry, even if the draft is edited or the saved list is added. It is not a session identifier.
+   Apply the mode and page filters only to the search step. Later events omit both fields.
+   Allow intervening actions. Count users in sequence. A user can span several sessions or
+   inquiries. A copied form link alone cannot start the funnel. The marker describes the
+   entry even if the draft changes. Multiline product links are excluded from this marker.
 4. Review `rfq_validation_error` and `rfq_submit_error` separately. Retries can repeat starts
    and errors. Never divide independent event totals to infer unique buyer conversion.
    Use only `generate_lead` as the lead key event. Check actual receipts and qualified inquiries

@@ -358,16 +358,29 @@ async function verifyUnmatchedSearchDraft(page: Page, saved: ArcfortProductData)
   assert.equal(await readList(), before);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
 
-  await page.evaluate(() => {
-    const events: unknown[] = [];
-    Reflect.set(window, "__catalogFormEvents", events);
-    Reflect.set(window, "gtag", (cmd: string, name: string, params: unknown) => {
-      if (cmd === "event" && /^(rfq_form_|rfq_submit_|rfq_validation_|generate_lead)/.test(name)) {
-        events.push({ name, params });
-      }
+  const recordFormEvents = () =>
+    page.evaluate(() => {
+      const events: unknown[] = [];
+      Reflect.set(window, "__catalogFormEvents", events);
+      Reflect.set(window, "gtag", (cmd: string, name: string, params: unknown) => {
+        if (
+          cmd === "event" &&
+          /^(rfq_form_|rfq_submit_|rfq_validation_|generate_lead)/.test(name)
+        ) {
+          events.push({ name, params });
+        }
+      });
+      localStorage.setItem("arcfort_analytics_consent", "granted");
     });
-    localStorage.setItem("arcfort_analytics_consent", "granted");
-  });
+  const readFormEvents = () =>
+    page.evaluate(() => {
+      localStorage.removeItem("arcfort_analytics_consent");
+      return Reflect.get(window, "__catalogFormEvents") as {
+        name: string;
+        params: Record<string, unknown>;
+      }[];
+    });
+  await recordFormEvents();
 
   // A saved quantity applies only to its own line, even after the buyer opts in.
   await installIntegrityMock(page);
@@ -437,13 +450,7 @@ async function verifyUnmatchedSearchDraft(page: Page, saved: ArcfortProductData)
   await include.check();
   assert.equal(await line.inputValue(), "30 pcs");
 
-  const events = await page.evaluate(() => {
-    localStorage.removeItem("arcfort_analytics_consent");
-    return Reflect.get(window, "__catalogFormEvents") as {
-      name: string;
-      params: Record<string, unknown>;
-    }[];
-  });
+  const events = await readFormEvents();
   const counts: Record<string, number> = {};
   for (const { name, params } of events) {
     assert.equal(params.catalog_path, "no_match");
@@ -462,6 +469,23 @@ async function verifyUnmatchedSearchDraft(page: Page, saved: ArcfortProductData)
     rfq_submit_success: 2,
     generate_lead: 2,
   });
+
+  // A hand-built multiline link still carries the draft but lacks the catalog analytics label.
+  const manual = new URLSearchParams({ product: "part A\r\npart B", from: "catalog-search" });
+  await page.goto(origin + "/rfq?" + manual);
+  await include.waitFor();
+  assert.equal(await include.isChecked(), false);
+  assert.equal(await requirements.inputValue(), "part A\npart B");
+  await recordFormEvents();
+  await quantity.focus();
+  const manualEvents = await readFormEvents();
+  assert.deepEqual(
+    manualEvents.map((event) => event.name),
+    ["rfq_form_start"],
+  );
+  assert.ok(!("catalog_path" in manualEvents[0].params));
+  assert.doesNotMatch(JSON.stringify(manualEvents), /part A|part B|catalog-search/);
+  assert.equal(await readList(), newer);
 }
 
 async function verifySavedTipWithDifferentDraft(page: Page, saved: ArcfortProductData) {

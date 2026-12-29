@@ -455,7 +455,10 @@ assert.match(contactPageSource, /id="contact-inquiry-form"/);
 assert.match(contactPageSource, /formPlacement="contact_page"/);
 assert.match(contactPageSource, /initialProduct="General welding and cutting product inquiry"/);
 
-assert.match(rfqFormSource, /const catalogPath = fromCatalogSearch \? "no_match" : undefined;/);
+assert.match(
+  rfqFormSource,
+  /const catalogPath = getCatalogAnalyticsPath\(fromCatalogSearch, initialProduct\);/,
+);
 for (const eventName of [
   "rfq_form_start",
   "rfq_validation_error",
