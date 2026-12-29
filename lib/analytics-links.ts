@@ -113,9 +113,21 @@ export function getTrackedLinkEvent(
   const embedded = embeddedRfqDestinations[target];
   // Updating the selected items or jumping within /rfq is not a new visit to the form.
   if (embedded || (url.pathname === "/rfq" && !/^(?:[?#]|$)/.test(href.trim()))) {
+    const sources = url.searchParams.getAll("from");
+    const products = url.searchParams.getAll("product");
+    const fromCatalogSearch =
+      url.pathname === "/rfq" &&
+      sources.length === 1 &&
+      sources[0] === "catalog-search" &&
+      products.length === 1 &&
+      Boolean(products[0].trim()) &&
+      !/[\r\n]/.test(products[0]);
     return {
       eventName: "rfq_link_click",
-      params: { destination: embedded ?? "rfq_page" },
+      params: {
+        destination: embedded ?? "rfq_page",
+        ...(fromCatalogSearch ? { catalog_path: "no_match" } : {}),
+      },
     };
   }
 

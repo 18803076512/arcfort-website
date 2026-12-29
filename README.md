@@ -852,6 +852,10 @@ Advertising storage, ad user data and ad personalization remain denied.
   origins without paths or query strings.
 - Product views: `view_item`.
 - Product search result summaries: `product_catalog_search`.
+  Empty text-search results carry `catalog_path=no_match` and a fixed `catalog_hint` on the
+  result event. The same path label follows the dedicated RFQ link and form events. See the
+  [measurement instructions](docs/promotion/distributor-campaign-playbook.md#inquiries-after-an-empty-search)
+  for custom dimensions, consent checks and counting rules.
 - RFQ validation, start, error and success events: `rfq_validation_error`, `rfq_submit_start`,
   `rfq_submit_error`, `rfq_submit_success`.
 - GA4 recommended lead event after a successful RFQ: `generate_lead`.

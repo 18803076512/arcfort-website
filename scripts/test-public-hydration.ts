@@ -604,6 +604,7 @@ async function verifyCatalogPrecision(browser: Browser) {
     ["MIG contact tip 1,000 mm", "measurement"],
     ["AF-MIG-CT-0005 1.2mm", "conflict"],
     ["MIG сопло", "language"],
+    ["TIG torch zztest", "unknown"],
     ["TIG torch switch", "guide"],
     ["MIG Torch Switch", "AF-MIG-MS-0032"],
   ] as const;
@@ -624,6 +625,14 @@ async function verifyCatalogPrecision(browser: Browser) {
           return route.abort();
         }
         return route.continue();
+      });
+      await context.addInitScript(() => {
+        localStorage.setItem("arcfort_analytics_consent", "granted");
+        const events: unknown[] = [];
+        Reflect.set(window, "__catalogEvents", events);
+        Reflect.set(window, "gtag", (cmd: string, event: string, params: unknown) => {
+          if (cmd === "event" && event === "product_catalog_search") events.push(params);
+        });
       });
       const page = await context.newPage();
       const pageErrors: string[] = [];
@@ -697,11 +706,37 @@ async function verifyCatalogPrecision(browser: Browser) {
         );
         precisionChecks++;
       }
+      let searchCount = 0;
       for (const [q, expected] of cases) {
         await input.fill(q);
         if (touch) await submit.tap();
         else await input.press("Enter");
         await assertResults(q, expected);
+        // Adjacent searches can have the same length, category, page and result count.
+        await page.waitForFunction(
+          (n) => Reflect.get(window, "__catalogEvents").length >= n,
+          ++searchCount,
+        );
+        const events = await page.evaluate(() => {
+          window.dispatchEvent(new Event("arcfort:analytics-ready"));
+          return Reflect.get(window, "__catalogEvents") as Record<string, unknown>[];
+        });
+        assert.equal(events.length, searchCount, "A ready notification must not count twice.");
+        const matched = expected.startsWith("AF-");
+        const hint =
+          expected === "guide"
+            ? "tig_switch"
+            : expected === "measurement" || expected === "language"
+              ? expected
+              : "other";
+        assert.deepEqual(events.at(-1), {
+          search_mode: "query",
+          query_length_group: q.length <= 10 ? "1-10" : q.length <= 30 ? "11-30" : "31-100",
+          category_slug: "all",
+          result_count: matched ? 1 : 0,
+          page_number: 1,
+          ...(matched ? {} : { catalog_path: "no_match", catalog_hint: hint }),
+        });
         if (expected === "guide" || q === "导电嘴1,00毫米") {
           await catalog.screenshot({
             path: output + "/catalog-" + width + "-" + expected + ".png",

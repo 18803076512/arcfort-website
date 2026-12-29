@@ -358,6 +358,17 @@ async function verifyUnmatchedSearchDraft(page: Page, saved: ArcfortProductData)
   assert.equal(await readList(), before);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
 
+  await page.evaluate(() => {
+    const events: unknown[] = [];
+    Reflect.set(window, "__catalogFormEvents", events);
+    Reflect.set(window, "gtag", (cmd: string, name: string, params: unknown) => {
+      if (cmd === "event" && /^(rfq_form_|rfq_submit_|rfq_validation_|generate_lead)/.test(name)) {
+        events.push({ name, params });
+      }
+    });
+    localStorage.setItem("arcfort_analytics_consent", "granted");
+  });
+
   // A saved quantity applies only to its own line, even after the buyer opts in.
   await installIntegrityMock(page);
   await fillContact();
@@ -425,6 +436,32 @@ async function verifyUnmatchedSearchDraft(page: Page, saved: ArcfortProductData)
   assert.equal(await readList(), newer);
   await include.check();
   assert.equal(await line.inputValue(), "30 pcs");
+
+  const events = await page.evaluate(() => {
+    localStorage.removeItem("arcfort_analytics_consent");
+    return Reflect.get(window, "__catalogFormEvents") as {
+      name: string;
+      params: Record<string, unknown>;
+    }[];
+  });
+  const counts: Record<string, number> = {};
+  for (const { name, params } of events) {
+    assert.equal(params.catalog_path, "no_match");
+    assert.equal(params.form_placement, "rfq_page");
+    assert.doesNotMatch(
+      JSON.stringify(params),
+      /TIG torch switch|Synthetic Buyer|Synthetic Distributor|buyer@example|Canada|10 pcs|20 pcs|25 pcs|catalog-search/i,
+    );
+    counts[name] = (counts[name] ?? 0) + 1;
+  }
+  assert.deepEqual(counts, {
+    rfq_form_start: 1,
+    rfq_validation_error: 2,
+    rfq_submit_start: 3,
+    rfq_submit_error: 1,
+    rfq_submit_success: 2,
+    generate_lead: 2,
+  });
 }
 
 async function verifySavedTipWithDifferentDraft(page: Page, saved: ArcfortProductData) {
