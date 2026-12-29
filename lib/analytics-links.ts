@@ -68,6 +68,14 @@ type TrackedLinkEvent = {
   params: AnalyticsEventParams;
 };
 
+// Catalog links use one normalized line, even when a buyer pastes a list.
+// Keep measurement independent of how the form handles a saved list or edited draft.
+export function getCatalogAnalyticsPath(fromCatalogSearch: boolean, product: string) {
+  return fromCatalogSearch && product.trim() && !/[\r\n\u2028\u2029]/.test(product)
+    ? "no_match"
+    : undefined;
+}
+
 // Match the resolved target, but keep the href, query, fragment and buyer text out of the event.
 export function getTrackedLinkEvent(
   href: string,
@@ -115,18 +123,15 @@ export function getTrackedLinkEvent(
   if (embedded || (url.pathname === "/rfq" && !/^(?:[?#]|$)/.test(href.trim()))) {
     const sources = url.searchParams.getAll("from");
     const products = url.searchParams.getAll("product");
-    const fromCatalogSearch =
-      url.pathname === "/rfq" &&
-      sources.length === 1 &&
-      sources[0] === "catalog-search" &&
-      products.length === 1 &&
-      Boolean(products[0].trim()) &&
-      !/[\r\n]/.test(products[0]);
+    const catalogPath = getCatalogAnalyticsPath(
+      url.pathname === "/rfq" && sources.length === 1 && sources[0] === "catalog-search",
+      products.length === 1 ? products[0] : "",
+    );
     return {
       eventName: "rfq_link_click",
       params: {
         destination: embedded ?? "rfq_page",
-        ...(fromCatalogSearch ? { catalog_path: "no_match" } : {}),
+        ...(catalogPath ? { catalog_path: catalogPath } : {}),
       },
     };
   }

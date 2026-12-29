@@ -13,6 +13,7 @@ import {
 import { takeRfqBrief } from "@/lib/rfq-brief";
 import { useRfqList } from "@/components/rfq/useRfqList";
 import { trackAnalyticsEvent } from "@/lib/analytics-events";
+import { getCatalogAnalyticsPath } from "@/lib/analytics-links";
 import { siteConfig } from "@/lib/content/site";
 import {
   buildRfqProductRequirements,
@@ -241,7 +242,7 @@ export function RfqForm({
       ? catalogReference
       : undefined;
   // Keep the entry path stable when a buyer edits the request or changes saved items.
-  const catalogPath = fromCatalogSearch ? "no_match" : undefined;
+  const catalogPath = getCatalogAnalyticsPath(fromCatalogSearch, initialProduct);
   const hasSearchRequirement = fromCatalogSearch && Boolean(values.productRequirements.trim());
   const needsCatalogQuantity =
     selectedProducts.length > 0 &&

@@ -4,6 +4,36 @@ This append-only log records substantial Codex work so future sessions can under
 why it changed and which risks remain. Add the newest entry at the top, below this introduction. Do
 not include secrets, buyer PII, private prospect data or unconfirmed claims.
 
+## 2026-12-29 - Align catalog inquiry labels and the GA4 reporting scope
+
+- **Task** — Hand-built multiline RFQ links were excluded from the empty-search click count
+  but could still label the form. Use one analytics rule for both steps. Document how to
+  distinguish first-page text searches from category browsing and pagination.
+- **Files Changed** — lib/analytics-links.ts, app/(public)/rfq/RfqForm.tsx,
+  scripts/test-analytics-links.ts, scripts/test-promotion-attribution.ts,
+  scripts/test-rfq-form-browser.ts, docs/promotion/distributor-campaign-playbook.md and this log.
+- **Data Changed** — Omit the origin label on multiline requirements. Preserve the original
+  editable draft, quantity rules, saved list, consent checks and RFQ delivery behavior.
+  No GA4 administration, buyer records, product data or DNS changes.
+- **SEO Impact** — No changes to URLs, indexing rules, copy, layout, schema or public assets.
+- **Prior Release** — [PR #201](https://github.com/18803076512/arcfort-website/pull/201)
+  reached [production](https://www.arcfortweld.com/) at `45a9fc8`. The
+  [main checks](https://github.com/18803076512/arcfort-website/actions/runs/52424033789)
+  passed all 74 steps after retrying an isolated runner port conflict. The live RFQ status
+  reported readiness for capture, attachments and buyer confirmation. The browser review
+  blocked third-party delivery and live submissions. These results apply to the prior release.
+- **Validation** — Reproduced CR, LF and CRLF overcounting on the prior build at 390 and
+  1440 px. The candidate passed the same controls, the RFQ browser suite, promotion, RFQ and
+  product-search tests, lint, type checking, build, performance budgets, internal links,
+  snippet checks and secret scanning. Synthetic catalog checks at 320, 768 and 1440 px
+  distinguished first-page searches, combined category queries, browsing and pagination.
+- **Known Issues** — A copied single-line link still identifies the entry without proving
+  an earlier search. GA4 receipt and current Search Console data remain unverified.
+- **Reusable Knowledge Added** — The playbook specifies four event dimensions and restricts
+  search mode and page filters to the first step of the closed funnel.
+- **Next Recommended Action** — Review this candidate separately. In the intended GA4 property,
+  verify the dimensions, consent and DebugView before starting a complete reporting period.
+
 ## 2026-12-29 - Measure inquiries started from an unmatched catalog search
 
 - **Task** — Distinguish consented empty-search visits, RFQ link clicks and form outcomes.
