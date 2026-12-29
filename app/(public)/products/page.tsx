@@ -181,11 +181,20 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   const tipImage =
     tip && getDisplayEligibleProductImageAssets(tip).find((asset) => asset.role === "main");
   const tipCheck = tip && getProductFitCheck(tip.sku);
+  const tigSwitch = isTigSwitchQuery(catalog.query);
+  const catalogHint =
+    catalog.searchHint === "measurement" || catalog.searchHint === "language"
+      ? catalog.searchHint
+      : tigSwitch
+        ? "tig_switch"
+        : "other";
 
   return (
     <>
       {hasCatalogParameters ? (
         <ProductCatalogTracker
+          key={catalog.query}
+          catalogHint={catalogHint}
           hasQuery={Boolean(catalog.query)}
           queryLength={catalog.query.length}
           categorySlug={catalog.categorySlug}
@@ -434,7 +443,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                   wording in your RFQ.
                 </p>
               ) : null}
-              {isTigSwitchQuery(catalog.query) ? (
+              {tigSwitch ? (
                 <div className="mt-4 max-w-3xl text-sm leading-7 text-slate-600">
                   <p>
                     For a TIG switch, include the torch model, mounting position and a clear photo

@@ -64,11 +64,26 @@ for (const [file, asset] of Object.entries(assets)) {
   assert.equal(getTrackedLinkEvent("https://example.org" + href, home), null);
 }
 
+const catalog = new URL("/products?q=private", home);
+const noMatchLink = "/rfq?product=private%20term%20%26%20other&from=catalog-search";
+assert.deepEqual(getTrackedLinkEvent(noMatchLink, catalog), {
+  eventName: "rfq_link_click",
+  params: { destination: "rfq_page", catalog_path: "no_match" },
+});
+assert.equal(getTrackedLinkEvent("https://example.org" + noMatchLink, catalog), null);
+assert.equal(getTrackedLinkEvent(noMatchLink.slice(4), new URL("/rfq", home)), null);
+
 for (const href of [
   "/rfq",
   "/rfq#selected-products",
   "/rfq?product=whatsapp",
   "/rfq?product=wa.me",
+  "/rfq?from=catalog-search",
+  "/rfq?from=catalog-search&product=%20",
+  "/rfq?from=other&product=private",
+  "/rfq?product=Product%3A%20item%0ASKU%3A%20AF-MIG-CT-0004&from=catalog-search",
+  noMatchLink + "&from=catalog-search",
+  noMatchLink + "&product=other",
 ]) {
   assert.deepEqual(getTrackedLinkEvent(href, home), {
     eventName: "rfq_link_click",

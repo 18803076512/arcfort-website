@@ -97,11 +97,33 @@ A buyer can start the brief by scrolling directly to it or go straight to the in
 Compare these paths separately. Keep `generate_lead` as the only lead key event. Each successful
 submission can also emit `rfq_submit_success`, so adding those two events would double count it.
 
-`rfq_form_start` is recorded once after a consented buyer first interacts with the form. It contains
-only the interaction type, form entry type, selected-product count and a controlled
-`form_placement` value. `form_placement=distributor_landing` identifies the embedded distributor
-form; `form_placement=rfq_page` identifies the standalone RFQ page. Buyer contact details, inquiry
-text, product references and uploaded file details are not included in this event.
+The first consented interaction with a mounted form emits `rfq_form_start` once. It records
+interaction type, entry type, selected-product count, form placement and an optional fixed
+catalog origin. Embedded distributor forms use `distributor_landing`, standalone forms use
+`rfq_page`. Buyer contact and request text stay out of the event.
+
+### Inquiries after an empty search
+
+Register `catalog_path` and `catalog_hint` as event-scoped custom dimensions in the correct
+GA4 property before using standard reports. Check consent and Enhanced Measurement per the
+README. Verify the actual parameters in DebugView. Record the first complete reporting day
+in the property time zone. Do not backfill past events or classify missing values as matches.
+
+1. For the search-result mix, use `product_catalog_search` with `search_mode` equal to `query`
+   or `query_and_category` on page 1. Divide the number carrying `catalog_path=no_match`
+   by all eligible event occurrences. Use event counts only when these parameters are available.
+   This measures result views. Repeat visits, history and changed queries can each count.
+2. Inspect `catalog_hint` on those empty results only. The fixed labels describe the displayed
+   guidance: `measurement`, `language`, `tig_switch` or `other`. They reveal no query text and
+   cannot establish which part was wanted, compatibility, or the cause of an empty result.
+3. In a closed exploration, look for `product_catalog_search`, `rfq_link_click`, `rfq_form_start`,
+   `rfq_submit_start` and `generate_lead` in order with `catalog_path=no_match` on each step.
+   Allow intervening actions. Separate direct visits to a copied form link. The marker describes
+   entry, even if the draft is edited or the saved list is added. It is not a session identifier.
+4. Review `rfq_validation_error` and `rfq_submit_error` separately. Retries can repeat starts
+   and errors. Never divide independent event totals to infer unique buyer conversion.
+   Use only `generate_lead` as the lead key event. Check actual receipts and qualified inquiries
+   in the private sales ledger independently. Never send buyer text, search terms or RFQ IDs.
 
 The distributor landing page uses the same production RFQ component as `/rfq`. It retains server
 validation, BotID, attachment checks, Resend delivery, buyer confirmation, idempotency, attribution

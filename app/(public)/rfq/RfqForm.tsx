@@ -240,6 +240,8 @@ export function RfqForm({
     skuLine === `SKU: ${catalogReference.sku}`
       ? catalogReference
       : undefined;
+  // Keep the entry path stable when a buyer edits the request or changes saved items.
+  const catalogPath = fromCatalogSearch ? "no_match" : undefined;
   const hasSearchRequirement = fromCatalogSearch && Boolean(values.productRequirements.trim());
   const needsCatalogQuantity =
     selectedProducts.length > 0 &&
@@ -345,6 +347,7 @@ export function RfqForm({
             : "blank_form",
       selected_product_count: selectedProducts.length,
       form_placement: formPlacement,
+      catalog_path: catalogPath,
     });
 
     if (tracked) {
@@ -538,6 +541,7 @@ export function RfqForm({
         attachment_count: attachments.length,
         selected_product_count: selectedProducts.length,
         form_placement: formPlacement,
+        catalog_path: catalogPath,
       });
       return;
     }
@@ -569,6 +573,7 @@ export function RfqForm({
         quotation_readiness: quotationReadiness.status,
         confirmed_signal_count: quotationReadiness.confirmedSignals.length,
         form_placement: formPlacement,
+        catalog_path: catalogPath,
       });
 
       const formData = new FormData();
@@ -650,6 +655,7 @@ export function RfqForm({
           attachment_count: attachments.length,
           selected_product_count: selectedProducts.length,
           form_placement: formPlacement,
+          catalog_path: catalogPath,
         });
         return;
       }
@@ -693,11 +699,13 @@ export function RfqForm({
         quotation_readiness: quotationReadiness.status,
         confirmed_signal_count: quotationReadiness.confirmedSignals.length,
         form_placement: formPlacement,
+        catalog_path: catalogPath,
       });
       trackAnalyticsEvent("generate_lead", {
         lead_source: selectedProducts.length > 0 ? "rfq_shortlist" : "rfq_form",
         quotation_readiness: quotationReadiness.status,
         form_placement: formPlacement,
+        catalog_path: catalogPath,
         items: analyticsItems.length > 0 ? analyticsItems : undefined,
       });
     } catch (error) {
@@ -717,6 +725,7 @@ export function RfqForm({
         attachment_count: attachments.length,
         selected_product_count: selectedProducts.length,
         form_placement: formPlacement,
+        catalog_path: catalogPath,
       });
     } finally {
       setIsSubmitting(false);

@@ -5,6 +5,7 @@ import { useAnalyticsConsent } from "@/components/analytics/useAnalyticsConsent"
 import { analyticsReadyEvent, trackAnalyticsEvent } from "@/lib/analytics-events";
 
 type ProductCatalogTrackerProps = {
+  catalogHint: "measurement" | "language" | "tig_switch" | "other";
   hasQuery: boolean;
   queryLength: number;
   categorySlug: string;
@@ -29,6 +30,7 @@ function getQueryLengthGroup(queryLength: number) {
 }
 
 export function ProductCatalogTracker({
+  catalogHint,
   hasQuery,
   queryLength,
   categorySlug,
@@ -54,7 +56,10 @@ export function ProductCatalogTracker({
         return;
       }
 
+      const noMatch = hasQuery && resultCount === 0;
       const tracked = trackAnalyticsEvent("product_catalog_search", {
+        catalog_path: noMatch ? "no_match" : undefined,
+        catalog_hint: noMatch ? catalogHint : undefined,
         search_mode:
           hasQuery && categorySlug ? "query_and_category" : hasQuery ? "query" : "category_or_page",
         query_length_group: getQueryLengthGroup(queryLength),
@@ -72,7 +77,7 @@ export function ProductCatalogTracker({
     window.addEventListener(analyticsReadyEvent, trackProductSearch);
 
     return () => window.removeEventListener(analyticsReadyEvent, trackProductSearch);
-  }, [categorySlug, consent, hasQuery, pageNumber, queryLength, resultCount]);
+  }, [catalogHint, categorySlug, consent, hasQuery, pageNumber, queryLength, resultCount]);
 
   return null;
 }

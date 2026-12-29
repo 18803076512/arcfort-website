@@ -423,6 +423,7 @@ for (const parameter of [
   "form_entry",
   "selected_product_count",
   "form_placement",
+  "catalog_path",
 ]) {
   assert.match(
     formStartEvent[1],
@@ -454,13 +455,25 @@ assert.match(contactPageSource, /id="contact-inquiry-form"/);
 assert.match(contactPageSource, /formPlacement="contact_page"/);
 assert.match(contactPageSource, /initialProduct="General welding and cutting product inquiry"/);
 
-for (const eventName of ["rfq_submit_start", "rfq_submit_success", "generate_lead"]) {
-  const eventSource = rfqFormSource.match(
-    new RegExp(`trackAnalyticsEvent\\("${eventName}",\\s*\\{([\\s\\S]*?)\\}\\);`),
+assert.match(rfqFormSource, /const catalogPath = fromCatalogSearch \? "no_match" : undefined;/);
+for (const eventName of [
+  "rfq_form_start",
+  "rfq_validation_error",
+  "rfq_submit_start",
+  "rfq_submit_error",
+  "rfq_submit_success",
+  "generate_lead",
+]) {
+  const pattern = new RegExp(
+    `trackAnalyticsEvent\\("${eventName}",\\s*\\{([\\s\\S]*?)\\}\\);`,
+    "g",
   );
-
-  assert.ok(eventSource, `${eventName} event must exist.`);
-  assert.match(eventSource[1], /\bform_placement\b/);
+  const occurrences = [...rfqFormSource.matchAll(pattern)];
+  assert.equal(occurrences.length, eventName === "rfq_submit_error" ? 2 : 1, eventName);
+  for (const [, params] of occurrences) {
+    assert.match(params, /\bform_placement\b/);
+    assert.match(params, /\bcatalog_path: catalogPath,/);
+  }
 }
 
 for (const forbiddenParameter of [

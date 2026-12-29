@@ -4,6 +4,29 @@ This append-only log records substantial Codex work so future sessions can under
 why it changed and which risks remain. Add the newest entry at the top, below this introduction. Do
 not include secrets, buyer PII, private prospect data or unconfirmed claims.
 
+## 2026-12-29 - Measure inquiries started from an unmatched catalog search
+
+- **Task** — Distinguish consented empty-search visits, RFQ link clicks and form outcomes.
+  Count different same-length queries separately when the result totals match.
+- **Files Changed** — app/(public)/products/page.tsx, components/analytics/ProductCatalogTracker.tsx,
+  lib/analytics-links.ts, app/(public)/rfq/RfqForm.tsx, scripts/test-analytics-links.ts,
+  scripts/test-promotion-attribution.ts, scripts/test-public-hydration.ts,
+  scripts/test-rfq-form-browser.ts, docs/promotion/distributor-campaign-playbook.md,
+  README.md and this log.
+- **Data Changed** — Add optional fixed event values for catalog origin and displayed hint.
+  Preserve existing consent, destinations, lead event and RFQ payload. Send no search text,
+  buyer fields or inquiry identifiers to analytics.
+- **SEO Impact** — No change to visible copy, product facts, links, indexing or canonical URLs.
+- **Validation** — Isolated JavaScript tests exercised consent, equal-length queries, mocked
+  link classification, validation, retry and both submit error branches. Full build, type
+  checks, lint and Chromium regression runs remain pending on the candidate commit.
+- **Known Issues** — Real collection and reporting require separate verification. The analytics
+  connector reported a subscription requirement. No current market ranking is established.
+- **Reusable Knowledge Added** — The campaign playbook separates search result views, ordered
+  funnel steps, repeat attempts and ledger-confirmed sales outcomes.
+- **Next Recommended Action** — Verify the candidate in CI, then review custom dimensions and
+  DebugView in the intended GA4 property before interpreting the first complete reporting day.
+
 ## 2026-12-29 - Keep unmatched catalog requests separate from saved products
 
 - **Task** — Match the catalog panel to a single contact tip and let buyers choose whether
