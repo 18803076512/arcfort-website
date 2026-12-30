@@ -1,3 +1,4 @@
+import { getPhotoGuide, ProductPhotoGuide } from "@/components/content/ProductPhotoGuide";
 import { ProductGalleryViewer } from "@/components/content/ProductGalleryViewer";
 import type { Product } from "@/lib/content/schemas";
 import { getProductImageEvidenceState } from "@/lib/content/product-image-evidence";
@@ -12,6 +13,9 @@ export function ProductGallery({ product }: ProductGalleryProps) {
   const [mainImage] = images;
 
   if (!mainImage) {
+    const guide = getPhotoGuide(product.sku, product.mainImage);
+    if (guide) return <ProductPhotoGuide guide={guide} />;
+
     return (
       <div data-nosnippet data-snippet-region="product-visual">
         <figure className="border border-arc-line bg-arc-frost">

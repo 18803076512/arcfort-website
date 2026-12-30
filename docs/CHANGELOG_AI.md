@@ -4,6 +4,42 @@ This append-only log records substantial Codex work so future sessions can under
 why it changed and which risks remain. Add the newest entry at the top, below this introduction. Do
 not include secrets, buyer PII, private prospect data or unconfirmed claims.
 
+## 2026-12-30 - Guide buyers when an existing part image is disputed
+
+- **Task** — Integrate the two identification guides into the local catalog candidate
+  `4828de2`. Retain the earlier standalone correction `81d760d` separately for comparison.
+- **Files Changed** — ProductPhotoGuide, ProductGallery, ProductVisual, image holds and
+  selectors, the built-image audit, browser tests, source audit, task queue and this log.
+- **Data Changed** — The switch guide asks for the body, mounting points and wire ends.
+  The spot electrode guide asks for the contact face, side profile and holder reference.
+  Both accept drawing or model details as alternatives. Keep the conflicting originals
+  and their provenance in place. No new photos, technical claims or approvals.
+- **SEO Impact** — Exclude guide text from snippets. Check the two withheld paths across
+  generated HTML, React payloads and sitemap, including escaped and encoded slashes.
+  Preserve product URLs, inquiry links, sitemap entries and search-image rules.
+- **Validation** — Built 96 pages. Checked all 40 products, 120 related product placements,
+  26 catalog links and 163 documents for withheld paths. The image audit rejected both
+  images in each of four controlled URL representations. Verified search, identification
+  and RFQ prefill at 320, 390, 768 and 1440 px. Verified both guides and inquiry links
+  with JavaScript disabled. No live submission or external write.
+- **Browser Regression** — The first run passed 40 list checks, 120 page loads and five
+  navigation checks before a 390 px thumbnail was still disabled at network idle. Hold
+  scripts until the initial disabled state is observed, then release them and require an
+  actual click, pressed state and changed full image URL. The focused rerun passed the
+  phone, desktop and script-disabled gallery cases on the same build. A subsequent
+  narrow-screen search returned to the finder unexpectedly. The touch test now scrolls
+  back to the form before each new query. Eight explicit Change Search journeys at
+  320 and 390 px reached the expected parts without changing production interaction code.
+- **Known Issues** — Publication remains BLOCKED. The two production pages still used
+  the disputed photos during read-only verification. Direct URLs and external caches
+  can retain old copies. All 40 active main images still need exact identity and usage
+  evidence. No approval for this specific release has been obtained.
+- **Reusable Knowledge Added** — The source audit documents why the page 19 connector and
+  the photo shared with a plasma nozzle cannot identify the two advertised parts.
+- **Next Recommended Action** — Verify existing originals for AF-MIG-MS-0032 and
+  AF-CON-SE-0040 against matching labels or drawings and documented public website rights.
+  Record reviewer and date, rerun product and release checks and confirm the release target.
+
 ## 2026-12-30 - Help buyers compare catalog parts and check their inquiry list
 
 - **Task** — Prepare a local update for the 40 public products across six categories. Retain

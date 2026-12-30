@@ -1,5 +1,22 @@
 # Product Image Source Audit
 
+## 2026-12-30 review of two disputed images
+
+This review supersedes the historical visual assessments for AF-MIG-MS-0032 and AF-CON-SE-0040
+below. Retain the original assessments and file lineage for comparison.
+
+- AF-MIG-MS-0032 — The image on PDF page 19 is a connector. The cited pages 19–21 do not
+  establish the identity of a separate torch switch. The earlier internal note about switch
+  appearance cannot support use of that image.
+- AF-CON-SE-0040 — The original image is also recorded for plasma nozzle AF-PLA-NZ-0008.
+  The series on PDF page 58 does not establish the electrode's specific variant or material.
+
+The local correction suppresses both paths from page rendering and image search projections.
+Existing public file URLs and external caches can still serve historical copies. For replacement
+evidence and review steps, see [the media guide](../knowledge-base/assets/product-image-governance.md).
+
+## Historical record
+
 Initial audit date: 2026-06-29
 
 Asset-registry migration review: 2026-08-21

@@ -1,6 +1,6 @@
-import { getProductImageHold } from "./product-image-holds.ts";
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { getProductImageHold } from "./product-image-holds.ts";
 import { productImageAssets } from "../data/product-image-assets.ts";
 import type { ProductImageAsset } from "@/lib/content/schemas";
 import { isSearchEligibleProductImageAsset } from "./product-image-evidence.ts";

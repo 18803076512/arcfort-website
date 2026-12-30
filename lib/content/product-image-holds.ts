@@ -3,7 +3,7 @@
 const imageReviewHolds = new Map([
   [
     "/images/products/mig-torch-switch.jpg",
-    "The catalog illustration on PDF page 19 shows a connector, not a torch switch.",
+    "The catalog illustration on PDF page 19 shows a connector.",
   ],
   [
     "/images/products/spot-welding-electrode.jpg",
@@ -14,3 +14,5 @@ const imageReviewHolds = new Map([
 export function getProductImageHold(publicPath: string) {
   return imageReviewHolds.get(publicPath);
 }
+
+export const heldProductImagePaths = [...imageReviewHolds.keys()];

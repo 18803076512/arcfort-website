@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
-import { getProductImageHold } from "../lib/content/product-image-holds.ts";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { getProductImageHold, heldProductImagePaths } from "../lib/content/product-image-holds.ts";
 import path from "node:path";
 import { isSearchEligibleProductImageAsset } from "../lib/content/product-image-evidence.ts";
 import { productImageAssets } from "../lib/data/product-image-assets.ts";
@@ -35,6 +35,20 @@ function getStructuredDataScripts(html: string) {
 }
 
 const sitemap = readRequiredFile(sitemapPath);
+// A recommendation or category card can reintroduce an image even if its own page is clean.
+// Check published documents and RSC payloads, without treating server manifests as page content.
+const publicDocuments = readdirSync(buildRoot, { recursive: true, encoding: "utf8" }).filter(
+  (file) => /\.(?:html|rsc)$/.test(file) || file === "sitemap.xml.body",
+);
+for (const file of publicDocuments) {
+  const document = readRequiredFile(path.join(buildRoot, file))
+    .replace(/%252f|%2f/gi, "/")
+    .replaceAll("\\/", "/");
+  for (const held of heldProductImagePaths) {
+    if (document.includes(held)) errors.push(`${file} contains a withheld product image: ${held}`);
+  }
+}
+
 let publicAssetsChecked = 0;
 let withheld = 0;
 let publicReferenceAssetsChecked = 0;
@@ -56,13 +70,6 @@ for (const asset of productImageAssets) {
 
   if (getProductImageHold(asset.publicPath)) {
     withheld += 1;
-    for (const value of [asset.publicPath, encodeURIComponent(asset.publicPath)]) {
-      if (html.includes(value) || sitemap.includes(value)) {
-        errors.push(
-          `${asset.assetId} is withheld but still appears on its page or in the sitemap.`,
-        );
-      }
-    }
     continue;
   }
   publicAssetsChecked += 1;
@@ -117,6 +124,7 @@ if (errors.length > 0) {
 }
 
 console.log("Built product-image evidence audit passed.");
+console.log(`Built documents checked for withheld paths: ${publicDocuments.length}`);
 console.log(`Withheld images excluded: ${withheld}`);
 console.log(`Public image assets checked: ${publicAssetsChecked}`);
 console.log(

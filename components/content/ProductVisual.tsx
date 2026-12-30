@@ -1,3 +1,4 @@
+import { getPhotoGuide, ProductPhotoGuide } from "@/components/content/ProductPhotoGuide";
 import Image from "next/image";
 import {
   getProductImageDisclosureLabel,
@@ -72,6 +73,9 @@ export function ProductVisual({
       </div>
     );
   }
+
+  const guide = getPhotoGuide(sku, mainImage);
+  if (guide) return <ProductPhotoGuide guide={guide} compact />;
 
   return (
     <div
