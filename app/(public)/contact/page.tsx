@@ -9,6 +9,7 @@ import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { breadcrumbJsonLd, webPageJsonLd } from "@/lib/content/jsonld";
+import { getRfqPreviews } from "@/lib/content/product-previews";
 import { buildMetadata } from "@/lib/content/seo";
 import { buildEmailHref, buildWhatsAppHref, siteConfig } from "@/lib/content/site";
 
@@ -223,6 +224,7 @@ export default function ContactPage() {
           </div>
           <div data-disable-sticky-contact-bar>
             <RfqForm
+              productPreviews={getRfqPreviews()}
               initialProduct="General welding and cutting product inquiry"
               formPlacement="contact_page"
             />

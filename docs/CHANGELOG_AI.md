@@ -4,6 +4,45 @@ This append-only log records substantial Codex work so future sessions can under
 why it changed and which risks remain. Add the newest entry at the top, below this introduction. Do
 not include secrets, buyer PII, private prospect data or unconfirmed claims.
 
+## 2026-12-30 - Help buyers compare catalog parts and check their inquiry list
+
+- **Task** — Prepare a local update for the 40 public products across six categories. Retain
+  existing routes, distinguish family photos from exact variants and withhold two disputed images.
+- **Files Changed** — Updated `data/import/products.csv`, generated product data, the console
+  shadow, product and homepage adapters, product templates, category navigation and the RFQ,
+  contact and distributor pages. Added `ProductMenuImage`, `RfqProductImage`, server-side preview
+  selection and image holds. Shared the copy profiles between the importer and inquiry prompts.
+  Updated the generator, evidence audits, tests, reports and media guidance.
+- **Data Changed** — Revised 38 descriptions and linked 26 products to 13 pages in the existing
+  company PDF. Three source drafts remain unchanged. Corrected process labels for welding wire,
+  spot electrodes and stud welding equipment and accessories. Four summary cards now lead with
+  the application. The full tables still retain non-applicable thread entries. Reused published
+  length references for the three M6 tips, keeping CT0006 separate from the two 15AK references.
+  Added selection questions for 33 products without seeding quantities or changing RFQ delivery.
+- **Visual Changes** — Added family previews to both menus, mobile category browsing and saved
+  or direct inquiries. A stale list item retains its text but loses the preview when the catalog
+  identity no longer matches. Buyers can open the full image by selecting the main photo.
+- **SEO Impact** — Preserved product URLs, titles, search descriptions and redirects. Refreshed
+  product center and product template modification dates. Excluded family photos from product
+  search metadata and the sitemap. No new exact-image claims or indexing requests.
+- **Validation** — Compared the CSV against base `6c0e6e6` and checked the generated catalog,
+  technical facts, compatibility, image register, product search, inquiry templates, production
+  build, SEO and performance budgets. Checked all 40 built product pages and tested menus,
+  reference lengths, thumbnails, removal and stale entries at 320, 390, 768 and 1440 px.
+  Verified the main image state, question prompts and 120 related product placements against
+  the catalog. The RFQ browser suite, lint, type checking and secret scan passed. The public
+  hydration suite passed 120 page loads, 68 search checks and 40 list checks with no page errors.
+- **Known Issues** — Release QA is `BLOCKED`. No active SKU has a verified exact main image with
+  approved website rights. The candidate retains 38 main photos as family references. The MIG
+  switch image shows a connector and the spot electrode photo duplicates a plasma nozzle.
+  No originals, image approvals, compatibility records or publication decisions were changed.
+  No production change or live inquiry was made.
+- **Reusable Knowledge Added** — `knowledge-base/assets/product-image-governance.md` records
+  why each photo was withheld and how to verify its replacement before removing the hold.
+- **Next Recommended Action** — Obtain labeled originals and written website-use evidence for
+  AF-MIG-MS-0032 and AF-CON-SE-0040 first. Verify the remaining main photos by SKU, then rerun
+  media and release checks before requesting publication.
+
 ## 2026-12-29 - Align catalog inquiry labels and the GA4 reporting scope
 
 - **Task** — Hand-built multiline RFQ links were excluded from the empty-search click count

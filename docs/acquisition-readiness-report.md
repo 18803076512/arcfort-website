@@ -35,7 +35,7 @@ ArcFort Weld is live; its public routes passed the latest technical crawl audit,
 | Organic search    | Search Console export for 2026-06-26 through 2026-08-09                                              | Historical: 8 clicks and 422 impressions recorded                                                       | Review overdue since 2026-09-12; obtain a new native Search Console export and compare equivalent periods.                                       |
 | Website RFQ       | Production status and governed delivery checks                                                       | Delivery mode: email; sales email configured, buyer confirmation configured, attachment path configured | Preserve recorded owner receipt and attachment observations; recover missing original timestamps, timezones and provider records where available |
 | Email / WhatsApp  | arcfortweld@outlook.com and +86-18803076512 are visible across major buyer paths                     | Direct fallback contacts available                                                                      | Track non-PII click and qualified-inquiry outcomes                                                                                               |
-| Product catalog   | 40 active pages across 6 categories, 0 governed public series and 10 catalog-series evidence records | 40 active products retain legacy-reference main images; 0 have search-eligible exact main images        | Replace legacy references with rights-approved exact-product views, then verify product and series relationships                                 |
+| Product catalog   | 40 active pages across 6 categories, 0 governed public series and 10 catalog-series evidence records | 38 active products retain legacy-reference main images; 0 have search-eligible exact main images        | Replace legacy references with rights-approved exact-product views, then verify product and series relationships                                 |
 | Distributor / OEM | Dedicated service pages, builders and buyer workbooks                                                | Operational buyer preparation paths are published                                                       | Review completed workbooks and qualified RFQs, not page count                                                                                    |
 
 ## RFQ And Delivery Evidence
@@ -58,13 +58,14 @@ RFQ strict records require the reference, applicable UTC times and reviewer attr
 - Total product records: 43
 - Active products with registered public main-image files: 40
 - Active products without registered public main-image files: 0
-- Active products using retained legacy-reference main images: 40
+- Main images withheld from display for review: AF-MIG-MS-0032, AF-CON-SE-0040
+- Active products using retained legacy-reference main images: 38
 - Active products with search-eligible exact main images: 0
 - Active products still requiring exact main-image evidence: 40
 - Active products whose structured source type is still `unknown`: 18
 - Registered image assets: 46
 - Search-eligible exact image assets: 0
-- Legacy public reference image assets: 43
+- Registered legacy reference image assets: 43
 - Blocked image assets: 3
 - Image assets with approved usage rights: 0
 - Image assets with unknown source: 9

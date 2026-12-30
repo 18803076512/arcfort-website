@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { getProductImageHold } from "../lib/content/product-image-holds.ts";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { validateProductImageAssets } from "./product-image-asset-utils.ts";
@@ -27,6 +28,7 @@ function csvEscape(value: string) {
 }
 
 function getPriority(product: ProductImportRow, asset: ImageAssetRow) {
+  if (getProductImageHold(asset.public_path)) return "P0";
   if (product.status === "active" && asset.role === "main" && asset.source_kind === "unknown") {
     return "P0";
   }
@@ -47,6 +49,8 @@ function getPriority(product: ProductImportRow, asset: ImageAssetRow) {
 
 function getRequiredActions(asset: ImageAssetRow, inspection: ImageInspection | undefined) {
   const actions: string[] = [];
+  const hold = getProductImageHold(asset.public_path);
+  if (hold) actions.push(`Display withheld. ${hold} Request an approved replacement`);
 
   if (asset.publication_status === "blocked") {
     actions.push("Capture and approve a dedicated exact-product image before publication");

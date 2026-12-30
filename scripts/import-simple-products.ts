@@ -14,7 +14,7 @@ import {
   slugify,
   validateProductRows,
 } from "./product-import-utils.ts";
-import { createProductEditorialCopy } from "./product-copy-profiles.ts";
+import { createProductEditorialCopy } from "../lib/content/product-copy-profiles.ts";
 import { siteConfig } from "../lib/content/site.ts";
 
 type ExistingProduct = {

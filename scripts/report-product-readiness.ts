@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { getProductImageHold } from "../lib/content/product-image-holds.ts";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import {
@@ -159,7 +160,7 @@ function buildReport(
     (entry) => entry.evidence.hasSearchEligibleExactMainImage,
   );
   const activeLegacyMainImageRows = activeMainImageEvidence.filter(
-    (entry) => entry.evidence.asset?.publication_status === "legacy_reference",
+    (entry) => entry.evidence.asset?.publication_status === "legacy_reference" && !getProductImageHold(entry.row.main_image),
   );
   const activeMainImageEvidenceGaps = activeMainImageEvidence.filter(
     (entry) => !entry.evidence.hasSearchEligibleExactMainImage,
@@ -195,6 +196,7 @@ function buildReport(
     `- Active products with registered public main images: ${activeRowsWithRegisteredPublicMainImages.length}`,
     `- Active products with search-eligible exact main images: ${activeRowsWithSearchEligibleExactMainImages.length}`,
     `- Active products using retained legacy-reference main images: ${activeLegacyMainImageRows.length}`,
+    `- Main images withheld from display for review: ${activeRows.filter((row) => getProductImageHold(row.main_image)).map((row) => row.sku).join(", ") || "None"}`,
     `- Active products still requiring exact main-image evidence: ${activeMainImageEvidenceGaps.length}`,
     `- Products with blocked main-image assets: ${blockedMainImageRows.length}`,
     `- Products whose CSV image status is needs_photo or placeholder: ${imageReviewRows.length}`,
@@ -219,7 +221,7 @@ function buildReport(
     "",
     "## Active Main-Image Evidence Gap Queue",
     "",
-    "Every active product below has a retained public reference image but still lacks one or more controls required for a rights-approved, exact-product, search-eligible main image.",
+    "Each product below lacks one or more controls required for a rights-approved, exact-product, search-eligible main image.",
     "",
     formatMainImageEvidenceTable(activeMainImageEvidenceGaps),
     "",

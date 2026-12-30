@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { getProductImageHold } from "../lib/content/product-image-holds.ts";
 import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { format } from "prettier";
@@ -120,7 +121,8 @@ const report = [
   `- Gallery images: ${rows.filter((row) => row.role === "gallery").length}`,
   `- Existing registered files: ${existingRows.length}`,
   `- Search-eligible exact assets: ${rows.filter((row) => row.publication_status === "search_eligible").length}`,
-  `- Legacy public reference assets: ${rows.filter((row) => row.publication_status === "legacy_reference").length}`,
+  `- Registered legacy reference assets: ${rows.filter((row) => row.publication_status === "legacy_reference").length}`,
+  `- Withheld from display pending replacement: ${rows.filter((row) => getProductImageHold(row.public_path)).map((row) => row.sku).join(", ") || "None"}`,
   `- Blocked assets: ${blockedRows.length}`,
   `- Company-owned photos: ${companyOwnedRows.length}`,
   `- Exact-product matches: ${exactProductRows.length}`,

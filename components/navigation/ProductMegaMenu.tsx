@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ProductMenuImage } from "./ProductMenuImage";
 import { AutoClosingDetails } from "@/components/AutoClosingDetails";
 import { productNavigationGroups } from "@/lib/content/site-navigation";
 
@@ -22,8 +23,7 @@ export function ProductMegaMenu() {
             <div>
               <p className="section-eyebrow">Product Systems</p>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-                Browse welding equipment, torch systems, consumables and industrial accessories by
-                process and product family.
+                Images show product families. Check the model and dimensions on the product page.
               </p>
             </div>
             <Link
@@ -38,9 +38,10 @@ export function ProductMegaMenu() {
               <div key={group.title} className="min-w-0">
                 <Link
                   href={group.href}
-                  className="block border-l-2 border-arc-signal pl-3 text-sm font-black text-arc-midnight transition hover:text-arc-blue"
+                  className="block text-sm font-black text-arc-midnight transition hover:text-arc-blue"
                 >
-                  {group.title}
+                  <ProductMenuImage href={group.href} />
+                  <span className="block border-l-2 border-arc-signal pl-3">{group.title}</span>
                 </Link>
                 <div className="mt-4 grid gap-1.5">
                   {group.items.map((item) => (

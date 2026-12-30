@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { getContactTipReference } from "@/lib/content/product-presentation";
+import {
+  getContactTipCatalogLength,
+  getContactTipReference,
+} from "@/lib/content/product-presentation";
 import { getProductsByCategory } from "@/lib/content/products";
 
 type ContactTipReferencesProps = {
@@ -36,6 +39,7 @@ export function ContactTipReferences({ categorySlug, currentSku }: ContactTipRef
       >
         {references.map(({ item, label }) => {
           const current = item.sku === currentSku;
+          const length = getContactTipCatalogLength(item);
           return (
             <li
               key={item.sku}
@@ -72,6 +76,11 @@ export function ContactTipReferences({ categorySlug, currentSku }: ContactTipRef
                 <>
                   <span id={`compare-${item.sku}`} className="font-mono text-xs text-slate-600">
                     {item.sku}
+                    {length && (
+                      <span className="block font-sans text-xs leading-4 text-slate-600">
+                        Length ref. {length}
+                      </span>
+                    )}
                   </span>
                   {current ? (
                     <span aria-hidden="true" className="text-right text-xs font-bold text-arc-blue">
@@ -89,7 +98,9 @@ export function ContactTipReferences({ categorySlug, currentSku }: ContactTipRef
         })}
       </ul>
       <p className="mt-2 text-sm leading-5 text-slate-600">
-        Confirm tip length and torch fit separately for each reference.
+        {currentSku
+          ? "Lengths are catalog references. Check your tip length and holder before ordering."
+          : "Confirm tip length and torch fit separately for each reference."}
       </p>
     </nav>
   );

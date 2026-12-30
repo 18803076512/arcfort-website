@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { getProductImageHold } from "../lib/content/product-image-holds.ts";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { format } from "prettier";
@@ -218,7 +219,7 @@ function buildReport(
     (row) => mainImageEvidence.get(row.sku)?.hasSearchEligibleExactMainImage,
   );
   const activeRowsUsingLegacyMainImages = activeRows.filter(
-    (row) => mainImageEvidence.get(row.sku)?.asset?.publication_status === "legacy_reference",
+    (row) => mainImageEvidence.get(row.sku)?.asset?.publication_status === "legacy_reference" && !getProductImageHold(row.main_image),
   );
   const activeRowsWithoutRegisteredPublicMainImages = activeRows.filter(
     (row) => !mainImageEvidence.get(row.sku)?.hasRegisteredPublicMainImage,
@@ -378,13 +379,14 @@ function buildReport(
     `- Total product records: ${rows.length}`,
     `- Active products with registered public main-image files: ${activeRowsWithRegisteredPublicMainImages.length}`,
     `- Active products without registered public main-image files: ${activeRowsWithoutRegisteredPublicMainImages.length}`,
+    `- Main images withheld from display for review: ${activeRows.filter((row) => getProductImageHold(row.main_image)).map((row) => row.sku).join(", ") || "None"}`,
     `- Active products using retained legacy-reference main images: ${activeRowsUsingLegacyMainImages.length}`,
     `- Active products with search-eligible exact main images: ${activeRowsWithSearchEligibleExactMainImages.length}`,
     `- Active products still requiring exact main-image evidence: ${activeRows.length - activeRowsWithSearchEligibleExactMainImages.length}`,
     `- Active products whose structured source type is still \`unknown\`: ${activeRowsWithUnknownSources.length}`,
     `- Registered image assets: ${imageAssets.rows.length}`,
     `- Search-eligible exact image assets: ${searchEligibleImageAssetCount}`,
-    `- Legacy public reference image assets: ${legacyImageAssetCount}`,
+    `- Registered legacy reference image assets: ${legacyImageAssetCount}`,
     `- Blocked image assets: ${blockedImageAssetCount}`,
     `- Image assets with approved usage rights: ${approvedRightsImageAssetCount}`,
     `- Image assets with unknown source: ${unknownSourceImageAssetCount}`,

@@ -96,3 +96,23 @@ been promoted to company-owned, exact-product and rights-approved `search_eligib
 generated report for the live counts and work queue rather than copying these numbers into public
 content. The separate triage file covers 73 unassigned local files; all remain rights-unconfirmed and
 exact-match unverified.
+
+## 2026-12-30 — Withholding a disputed legacy image
+
+A file can remain registered for audit and be unsuitable for display. The local candidate applies
+an extra deny-only rule in `lib/content/product-image-holds.ts`. It cannot approve an image or
+promote a draft. The asset register still owns provenance and publication decisions.
+
+| SKU | Evidence for withholding the existing image | Request for review |
+| --- | --- | --- |
+| AF-MIG-MS-0032 | The company PDF, page 19, left column, shows the pictured connector. That illustration cannot identify the torch switch. | Switch front and rear, mounting points and lead termination, plus the physical item label. |
+| AF-CON-SE-0040 | The same supplier photograph illustrates AF-PLA-NZ-0008 with different margins. It does not identify a spot welding electrode. Compare the separate series on PDF page 58, right side. | Electrode contact face, side profile, shank and labeled packaging. |
+
+The PDF numbers refer to the 58-page public file, counting the cover. A link to the complete
+document can point to a family illustration. It grants no rights to extract a new product image.
+Keep the general M6 tip reference on PDF page 20 separate from the two tip references on page 8.
+
+For either hold, retain the historical file until the replacement passes the source, rights,
+identity and reviewer checks above. Use a distinct path for a new original. Remove a hold only with
+the corresponding evidence review. Recheck the menu, gallery, product card, saved list and direct
+inquiry on both phone and desktop. Require the built image audit and review the replacement queue.

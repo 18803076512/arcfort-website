@@ -1,24 +1,35 @@
-import { arcfortProducts, type ArcfortProductData } from "@/lib/data/products";
+import { arcfortProducts, type ArcfortProductData } from "../lib/data/products.ts";
 import {
   type Product,
   type ProductTechnicalSourceField,
   type SpecRow,
   type WeldingProcess,
-} from "@/lib/content/schemas";
-import { isUnconfirmedValue } from "@/lib/content/display";
-import { getProductBuyingProfile } from "@/lib/content/product-buying-profiles";
-import { isLegacyProductPath } from "@/lib/content/product-redirects";
-import { getProductTechnicalSpecificationProjection } from "@/lib/content/product-technical-facts";
+} from "../lib/content/schemas.ts";
+import { isUnconfirmedValue } from "../lib/content/display.ts";
+import { getProductBuyingProfile } from "../lib/content/product-buying-profiles.ts";
+import { isLegacyProductPath } from "../lib/content/product-redirects.ts";
+import { getProductTechnicalSpecificationProjection } from "../lib/content/product-technical-facts.ts";
 import { getPublicProductCommercialTerms } from "../lib/content/public-commercial-terms.ts";
-import { siteConfig } from "@/lib/content/site";
+import { siteConfig } from "../lib/content/site.ts";
 
 const processByCategorySlug: Record<string, WeldingProcess> = {
   "mig-mag-torch-parts": "MIG/MAG",
   "tig-torch-parts": "TIG",
   "plasma-cutting-consumables": "Plasma Cutting",
-  "welding-consumables": "MMA",
-  "welding-accessories": "General Welding",
 };
+
+// Mixed categories use the application of the individual catalog record. A product
+// name or a neighboring SKU does not establish a welding process or machine fit.
+const processBySku = new Map<string, WeldingProcess>([
+  ["AF-CON-EH-0010", "MMA"],
+  ["AF-CON-EL-0011", "MMA"],
+  ["AF-CON-WW-0012", "MIG/MAG"],
+  ["AF-CON-SE-0040", "Resistance Spot Welding"],
+  ["AF-MAC-WF-0033", "MIG/MAG"],
+  ["AF-MAC-SG-0037", "Stud Welding"],
+  ["AF-ACC-SA-0038", "Stud Welding"],
+  ["AF-ACC-RT-0039", "MIG/MAG"],
+]);
 
 const companyCatalogPath = "/downloads/renqiu-ailesen-welding-catalog.pdf";
 
@@ -168,36 +179,6 @@ function createFeatures(product: ArcfortProductData) {
   ];
 }
 
-function getSupportedProcesses(product: ArcfortProductData): WeldingProcess[] {
-  const name = product.name.toLowerCase();
-
-  if (name.includes("wire feeder")) {
-    return ["MIG/MAG"];
-  }
-
-  if (name.includes("plasma")) {
-    return ["Plasma Cutting"];
-  }
-
-  if (name.includes("tig")) {
-    return ["TIG"];
-  }
-
-  if (name.includes("mig") || name.includes("mag")) {
-    return ["MIG/MAG"];
-  }
-
-  return ["General Welding"];
-}
-
-function getConsumableProcess(product: ArcfortProductData) {
-  if (product.slug === "robot-welding-torch") {
-    return "MIG/MAG";
-  }
-
-  return processByCategorySlug[product.categorySlug] ?? "General Welding";
-}
-
 function getProductModifiedDate(product: ArcfortProductData) {
   return [siteConfig.productTemplateLastModified, product.verifiedDate]
     .filter((value): value is string => Boolean(value))
@@ -206,6 +187,10 @@ function getProductModifiedDate(product: ArcfortProductData) {
 }
 
 function toProduct(product: ArcfortProductData): Product {
+  const process =
+    processBySku.get(product.sku) ??
+    processByCategorySlug[product.categorySlug] ??
+    "General Welding";
   const commercialTerms = getPublicProductCommercialTerms(product);
   const baseProduct = {
     slug: product.slug,
@@ -247,14 +232,14 @@ function toProduct(product: ArcfortProductData): Product {
       ...baseProduct,
       kind: "welding-equipment",
       equipmentFamily: product.name,
-      supportedProcesses: getSupportedProcesses(product),
+      supportedProcesses: [process],
     };
   }
 
   return {
     ...baseProduct,
     kind: "welding-consumable",
-    process: getConsumableProcess(product),
+    process,
     consumableFamily: product.name,
   };
 }

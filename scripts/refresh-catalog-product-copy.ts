@@ -2,7 +2,8 @@
 
 import { writeFileSync } from "node:fs";
 import path from "node:path";
-import { createProductEditorialCopy } from "./product-copy-profiles.ts";
+import { getProductBuyingProfile } from "../lib/content/product-buying-profiles.ts";
+import { createProductEditorialCopy } from "../lib/content/product-copy-profiles.ts";
 import {
   printIssues,
   rowsFromCsv,
@@ -24,7 +25,11 @@ const refreshedProducts: string[] = [];
 const unmatchedProducts: string[] = [];
 
 const refreshedRows = rows.map((row) => {
-  if (row.source_type !== "official_catalog" || row.status !== "active") {
+  if (
+    row.source_type !== "official_catalog" ||
+    row.status !== "active" ||
+    getProductBuyingProfile(row.slug)
+  ) {
     return row;
   }
 
@@ -41,8 +46,9 @@ const refreshedRows = rows.map((row) => {
     ...row,
     short_description: copy.shortDescription,
     description: copy.description,
-    application: copy.application,
-    meta_description: copy.metaDescription,
+    // Keep reviewed applications and search copy when refreshing body text.
+    application: row.application || copy.application,
+    meta_description: row.meta_description || copy.metaDescription,
   };
 });
 

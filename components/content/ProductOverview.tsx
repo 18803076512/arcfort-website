@@ -46,6 +46,9 @@ export function ProductOverview({
   const productIdentity = [getProductProcessLabel(product), getProductFamilyLabel(product)].filter(
     (value, index, values) => value && values.indexOf(value) === index,
   );
+  const catalogPage = product.catalogUrl?.match(
+    /^\/downloads\/renqiu-ailesen-welding-catalog\.pdf#page=([1-9]\d*)$/,
+  )?.[1];
   const compareTips = Boolean(getContactTipReference(product));
 
   const specifications = (
@@ -118,6 +121,26 @@ export function ProductOverview({
 
           <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:row-span-2">
             <ProductGallery product={product} />
+            {catalogPage && (
+              <div
+                data-nosnippet
+                className="mt-2 border-l-2 border-arc-blue bg-arc-frost px-3 pb-3 sm:px-4"
+              >
+                <a
+                  href={product.catalogUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-arc-blue underline-offset-4 hover:underline"
+                >
+                  View catalog illustrations · PDF page {catalogPage}
+                  <span aria-hidden="true">&rarr;</span>
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+                <p className="text-xs leading-5 text-slate-600">
+                  Family reference only. Confirm the exact variant and fit before ordering.
+                </p>
+              </div>
+            )}
           </div>
 
           <div className="min-w-0 lg:col-start-2 lg:row-start-2">

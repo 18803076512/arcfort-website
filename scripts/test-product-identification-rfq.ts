@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { getProductBuyingProfile } from "../lib/content/product-buying-profiles.ts";
+import { getProductSelectionChecklist } from "../lib/content/product-copy-profiles.ts";
 import { getProductIdentificationRfqFields } from "../lib/content/product-identification-rfq.ts";
+import { isLegacyProductPath } from "../lib/content/product-redirects.ts";
 import { arcfortProducts } from "../lib/data/products.ts";
 import { rfqFieldLimits } from "../lib/rfq-constraints.ts";
 import { buildRfqQuotationReadiness } from "../lib/rfq-qualification.ts";
@@ -13,12 +15,35 @@ const expectedIdentification = new Map([
   ["AF-MIG-GN-0008", /nozzle profile, opening and attachment/],
 ]);
 
-for (const [sku, requiredQuestion] of expectedIdentification) {
-  const product = arcfortProducts.find((entry) => entry.sku === sku);
-  assert.ok(product, `Canonical product missing: ${sku}`);
-  const fields = getProductIdentificationRfqFields(sku);
-  assert.ok(fields);
-  assert.match(fields.slice(0, 4).join("\n"), requiredQuestion);
+let selectionDrafts = 0;
+const checkedSkus = new Set<string>();
+for (const product of arcfortProducts) {
+  const { sku, slug } = product;
+  const identification = getProductIdentificationRfqFields(sku);
+  if (
+    (product.status ?? "active") !== "active" ||
+    isLegacyProductPath(product.categorySlug, slug)
+  ) {
+    assert.equal(identification, undefined, `Do not prefill non-public SKU ${sku}`);
+    continue;
+  }
+
+  const profile = getProductBuyingProfile(slug);
+  const fields = profile?.rfqFields ?? identification;
+  assert.ok(fields, `Missing RFQ questions for ${sku}`);
+  const requiredQuestion = expectedIdentification.get(sku);
+  if (requiredQuestion) {
+    assert.match(fields.slice(0, 4).join("\n"), requiredQuestion);
+  } else if (profile) {
+    assert.equal(identification, undefined, `Keep the buying profile for ${sku}`);
+  } else {
+    const selection = getProductSelectionChecklist(product.name);
+    assert.ok(selection && fields.some((field) => field.includes(selection)), sku);
+    assert.match(fields.join("\n"), /drawing, sample photo or part reference/i);
+    assert.doesNotMatch(fields.join("\n"), /\d/, "Never insert a variant value as an answer.");
+    selectionDrafts++;
+  }
+  checkedSkus.add(sku);
   assert.ok(
     fields.every((field) => field.endsWith(":")),
     "Keep questions unanswered.",
@@ -28,7 +53,12 @@ for (const [sku, requiredQuestion] of expectedIdentification) {
     /\b(?:15AK|MB15|M6|25\s*mm|27\s*mm|0[.]8\s*mm|1[.]0\s*mm|1[.]2\s*mm)\b|compatible with|confirmed specification/i,
     "Identification questions must not seed catalog values or fit conclusions.",
   );
-  const prompt = [`Product: ${product.name}`, `SKU: ${sku}`, ...fields].join("\n");
+  const prompt = [
+    `Product: ${product.name}`,
+    `SKU: ${sku}`,
+    `Category: ${product.category}`,
+    ...fields,
+  ].join("\n");
   assert.ok(prompt.length <= rfqFieldLimits.productRequirements);
   const unanswered = buildRfqQuotationReadiness(
     { productRequirements: prompt, quantity: "", country: "", message: "" },
@@ -45,7 +75,15 @@ for (const [sku, requiredQuestion] of expectedIdentification) {
   assert.ok(readyForHumanReview.followUpItems.some((item) => /Verify compatibility/.test(item)));
 }
 
-for (const sku of ["unknown", "constructor", "AF-MIG-CT-OTHER"]) {
+for (const sku of expectedIdentification.keys()) assert.ok(checkedSkus.has(sku), sku);
+assert.ok(selectionDrafts >= 33, "Cover the full public selection checklist rollout.");
+for (const sku of [
+  "unknown",
+  "constructor",
+  "AF-MIG-CT-OTHER",
+  "AF-ACC-CC-0012 ",
+  "af-acc-cc-0012",
+]) {
   assert.equal(getProductIdentificationRfqFields(sku), undefined);
 }
 for (const slug of ["robot-welding-torch", "wire-feeder"]) {
@@ -57,5 +95,5 @@ for (const slug of ["robot-welding-torch", "wire-feeder"]) {
 }
 
 console.log(
-  "Product identification RFQ: five exact SKUs, unfilled questions, CT0006 boundary and profile fallback passed.",
+  `Product identification RFQ: ${checkedSkus.size} public drafts including ${selectionDrafts} selection checklists, CT0006 boundary and profile fallback passed.`,
 );

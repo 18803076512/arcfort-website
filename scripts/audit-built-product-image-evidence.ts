@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { getProductImageHold } from "../lib/content/product-image-holds.ts";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { isSearchEligibleProductImageAsset } from "../lib/content/product-image-evidence.ts";
@@ -35,6 +36,7 @@ function getStructuredDataScripts(html: string) {
 
 const sitemap = readRequiredFile(sitemapPath);
 let publicAssetsChecked = 0;
+let withheld = 0;
 let publicReferenceAssetsChecked = 0;
 let exactSearchAssetsChecked = 0;
 
@@ -52,6 +54,17 @@ for (const asset of productImageAssets) {
     continue;
   }
 
+  if (getProductImageHold(asset.publicPath)) {
+    withheld += 1;
+    for (const value of [asset.publicPath, encodeURIComponent(asset.publicPath)]) {
+      if (html.includes(value) || sitemap.includes(value)) {
+        errors.push(
+          `${asset.assetId} is withheld but still appears on its page or in the sitemap.`,
+        );
+      }
+    }
+    continue;
+  }
   publicAssetsChecked += 1;
   const searchImageMeta = getSearchImageMetaTags(html).join("\n");
   const structuredData = getStructuredDataScripts(html).join("\n");
@@ -104,6 +117,7 @@ if (errors.length > 0) {
 }
 
 console.log("Built product-image evidence audit passed.");
+console.log(`Withheld images excluded: ${withheld}`);
 console.log(`Public image assets checked: ${publicAssetsChecked}`);
 console.log(
   `Public legacy references disclosed and excluded from search: ${publicReferenceAssetsChecked}`,

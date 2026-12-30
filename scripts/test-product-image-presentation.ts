@@ -1,5 +1,9 @@
 #!/usr/bin/env node
 
+import { products } from "../content/products.ts";
+import { homepageProductSystems } from "../content/homepage.ts";
+import { getDisplayEligibleProductImageAssets } from "../lib/content/product-images.ts";
+import { getRfqPreviews, getSystemPreview } from "../lib/content/product-previews.ts";
 import assert from "node:assert/strict";
 import {
   getProductImageDisclosureLabel,
@@ -87,3 +91,44 @@ console.log(`Legacy references checked: ${legacyAssets.length}`);
 console.log(
   `Rights-approved exact search images: ${productImageAssets.filter(isSearchEligibleProductImageAsset).length}`,
 );
+
+const previews = getRfqPreviews();
+const withheld = new Set(["AF-MIG-MS-0032", "AF-CON-SE-0040"]);
+assert.equal(new Set(previews.map(({ sku }) => sku)).size, products.length - withheld.size);
+for (const product of products) {
+  const preview = previews.find((item) => item.sku === product.sku);
+  if (withheld.has(product.sku)) {
+    assert.equal(preview, undefined);
+    assert.equal(getDisplayEligibleProductImageAssets(product).length, 0);
+    assert.equal(
+      isSearchEligibleProductImageAsset({ ...reviewedExactAsset, publicPath: product.mainImage }),
+      false,
+    );
+  } else {
+    assert.ok(preview);
+    assert.equal(preview.src, product.mainImage);
+    assert.equal(preview.name, product.title);
+    assert.deepEqual(Object.keys(preview).sort(), [
+      "categorySlug",
+      "label",
+      "name",
+      "sku",
+      "slug",
+      "src",
+    ]);
+  }
+  assert.doesNotMatch(product.description, /small trial orders for standard items/i);
+}
+for (const group of homepageProductSystems) {
+  const preview = getSystemPreview(group.categorySlug);
+  assert.ok(preview);
+  assert.equal(preview.src, previews.find((item) => item.sku === group.representativeSku)?.src);
+}
+assert.equal(getSystemPreview("unknown"), undefined);
+const links = new Map(products.map((product) => [product.sku, product.catalogUrl]));
+assert.match(links.get("AF-MIG-CT-0004") ?? "", /#page=8$/);
+assert.match(links.get("AF-MIG-CT-0005") ?? "", /#page=8$/);
+assert.match(links.get("AF-MIG-CT-0006") ?? "", /#page=20$/);
+assert.match(links.get("AF-CON-SE-0040") ?? "", /#page=58$/);
+assert.doesNotMatch(links.get("AF-MIG-MS-0032") ?? "", /#page=/);
+console.log(`Catalog thumbnails checked: ${previews.length}, held: ${withheld.size}.`);

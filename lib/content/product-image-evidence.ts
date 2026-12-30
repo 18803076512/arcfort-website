@@ -1,3 +1,4 @@
+import { getProductImageHold } from "./product-image-holds.ts";
 import type { ProductImageAsset, ProductImageAssetRole } from "./schemas.ts";
 
 export type ProductImageEvidenceState =
@@ -13,6 +14,7 @@ function hasIsoReviewDate(value?: string) {
 
 export function isSearchEligibleProductImageAsset(asset: ProductImageAsset) {
   return (
+    !getProductImageHold(asset.publicPath) &&
     asset.publicationStatus === "search_eligible" &&
     asset.contentMatchStatus === "exact_product" &&
     asset.usageRightsStatus === "approved" &&

@@ -2,8 +2,67 @@
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { products as catalog } from "../content/products.ts";
+import {
+  getContactTipCatalogLength,
+  getProductCardSpecificationRows,
+  getProductOverviewSpecificationRows,
+  getProductProcessLabel,
+} from "../lib/content/product-presentation.ts";
 import { getProductCatalogPage, isTigSwitchQuery } from "../lib/content/product-search.ts";
 import type { Product, ProductCategory } from "../lib/content/schemas.ts";
+
+function catalogProduct(sku: string) {
+  const product = catalog.find((item) => item.sku === sku);
+  assert.ok(product, `Missing catalog item: ${sku}`);
+  return product;
+}
+
+for (const [sku, process] of [
+  ["AF-CON-EH-0010", "MMA"],
+  ["AF-CON-EL-0011", "MMA"],
+  ["AF-CON-WW-0012", "MIG/MAG"],
+  ["AF-CON-SE-0040", "Resistance Spot Welding"],
+  ["AF-MAC-WF-0033", "MIG/MAG"],
+  ["AF-MAC-SG-0037", "Stud Welding"],
+  ["AF-ACC-SA-0038", "Stud Welding"],
+  ["AF-ACC-FA-0041", "General Welding"],
+]) {
+  assert.equal(getProductProcessLabel(catalogProduct(sku)), process, sku);
+}
+
+for (const sku of ["AF-MIG-MS-0032", "AF-MAC-WF-0033", "AF-MAC-SG-0037", "AF-ACC-PC-0042"]) {
+  const product = catalogProduct(sku);
+  for (const rows of [getProductCardSpecificationRows, getProductOverviewSpecificationRows]) {
+    assert.deepEqual(
+      rows(product)[0],
+      { label: "Application", value: product.applications[0] },
+      sku,
+    );
+  }
+  // The full specification table still records why a thread is absent.
+  assert.ok(
+    product.specifications.some((row) => row.label === "Thread" && row.value === "Not applicable"),
+  );
+}
+
+assert.ok(
+  getProductOverviewSpecificationRows(catalogProduct("AF-TIG-CL-0009")).some(
+    (row) => row.label === "Thread" && row.value.includes("select by collet length"),
+  ),
+  "Preserve non-applicability notes that include selection guidance.",
+);
+
+for (const [sku, length] of [
+  ["AF-MIG-CT-0004", "25 mm"],
+  ["AF-MIG-CT-0005", "25 mm"],
+  ["AF-MIG-CT-0006", "27 mm"],
+]) {
+  const product = catalogProduct(sku);
+  assert.equal(getContactTipCatalogLength(product), length);
+  assert.equal(getContactTipCatalogLength({ ...product, specifications: [] }), undefined);
+}
+assert.equal(getContactTipCatalogLength(catalogProduct("AF-MIG-GN-0008")), undefined);
 
 const categories = [
   { slug: "mig-mag-torch-parts", title: "MIG/MAG Torch Parts" },
@@ -205,7 +264,11 @@ for (const q of ["AF-PLA-SH-0010", "AF PLA SH 0010", "AFPLASH0010"]) {
     categories,
     searchParams: { q },
   });
-  assert.deepEqual(result.items.map(({ product }) => product.sku), ["AF-PLA-SH-0010"], q);
+  assert.deepEqual(
+    result.items.map(({ product }) => product.sku),
+    ["AF-PLA-SH-0010"],
+    q,
+  );
 }
 assert.deepEqual(measuredSearch("AF-TEST-CT-0001 1,0 mm"), ["AF-TEST-CT-0001"]);
 assert.deepEqual(measuredSearch("AFTESTCT0001 1,2 mm"), []);
@@ -305,7 +368,10 @@ const productFinderSource = readFileSync(
 
 assert.match(productCenterSource, /isTigSwitchQuery\(catalog\.query\)/);
 assert.match(productCenterSource, /href="\/guides\/tig-torch-switch-replacement-compatibility"/);
-assert.match(productCenterSource, /href="\/downloads\/arcfort-tig-torch-switch-identification\.csv"/);
+assert.match(
+  productCenterSource,
+  /href="\/downloads\/arcfort-tig-torch-switch-identification\.csv"/,
+);
 assert.match(productCenterSource, /id="product-finder"/);
 assert.match(productCenterSource, /productListWhatsAppHref/);
 assert.match(productCenterSource, /faqJsonLd\(\[\.\.\.productCenterFaq\]\)/);

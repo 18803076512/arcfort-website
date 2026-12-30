@@ -10,7 +10,8 @@ Generated from `data/assets/product-image-assets.csv`. This is an internal evide
 - Gallery images: 3
 - Existing registered files: 46
 - Search-eligible exact assets: 0
-- Legacy public reference assets: 43
+- Registered legacy reference assets: 43
+- Withheld from display pending replacement: AF-MIG-MS-0032, AF-CON-SE-0040
 - Blocked assets: 3
 - Company-owned photos: 0
 - Exact-product matches: 0

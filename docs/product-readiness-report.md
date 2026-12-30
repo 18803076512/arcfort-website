@@ -14,7 +14,8 @@ This report is an internal working checklist. Do not use it to invent product sp
 - Products whose CSV image status is own_photo or supplier_photo: 40
 - Active products with registered public main images: 40
 - Active products with search-eligible exact main images: 0
-- Active products using retained legacy-reference main images: 40
+- Active products using retained legacy-reference main images: 38
+- Main images withheld from display for review: AF-MIG-MS-0032, AF-CON-SE-0040
 - Active products still requiring exact main-image evidence: 40
 - Products with blocked main-image assets: 3
 - Products whose CSV image status is needs_photo or placeholder: 3
@@ -52,7 +53,7 @@ The CSV `image_status` is workflow metadata. It does not approve ownership, webs
 
 ## Active Main-Image Evidence Gap Queue
 
-Every active product below has a retained public reference image but still lacks one or more controls required for a rights-approved, exact-product, search-eligible main image.
+Each product below lacks one or more controls required for a rights-approved, exact-product, search-eligible main image.
 
 | SKU | Product | CSV image status | Registry state | Source | Rights | Match | Controls to complete |
 | --- | --- | --- | --- | --- | --- | --- | --- |

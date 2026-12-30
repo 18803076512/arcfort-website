@@ -36,7 +36,7 @@ export function ProductGalleryViewer({ images, productTitle }: ProductGalleryVie
 
   return (
     <div data-nosnippet data-snippet-region="product-visual">
-      <figure className="border border-arc-line bg-white">
+      <figure className="relative border border-arc-line bg-white">
         <div className="relative aspect-[16/9] max-h-80 bg-white lg:aspect-square lg:max-h-none">
           <Image
             key={selectedImage.assetId}
@@ -55,7 +55,7 @@ export function ProductGalleryViewer({ images, productTitle }: ProductGalleryVie
             href={selectedImage.publicPath}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center font-bold text-arc-blue transition hover:text-arc-copper"
+            className="inline-flex min-h-11 items-center font-bold text-arc-blue transition after:absolute after:inset-0 after:cursor-zoom-in hover:text-arc-copper focus-visible:after:ring-2 focus-visible:after:ring-arc-blue"
           >
             View full image{" "}
             <span className="ml-2" aria-hidden="true">

@@ -365,6 +365,28 @@ function normalizeProductName(value: string) {
   return value.trim().toLowerCase().replace(/\s+/g, " ");
 }
 
+// Only known catalog variants can share selection questions. These are prompts, not fit claims.
+const profileNameByVariant = new Map([
+  ["mig contact tip m6 0.8mm", "mig contact tip"],
+  ["mig contact tip m6 1.0mm", "mig contact tip"],
+  ["mig contact tip m6 1.2mm", "mig contact tip"],
+  ["mig tip holder for mb15", "mig tip holder"],
+  ["mig gas nozzle for mb15", "mig gas nozzle"],
+  ["tig ceramic cup #5", "tig ceramic cup"],
+  ["tig ceramic cup #6", "tig ceramic cup"],
+  ["tig gas lens 1.6mm", "tig gas lens"],
+]);
+
+function getExactProfile(name: string) {
+  const normalized = normalizeProductName(name);
+  const key = profileNameByVariant.get(normalized) ?? normalized;
+  return Object.hasOwn(productCopyProfiles, key) ? productCopyProfiles[key] : undefined;
+}
+
+export function getProductSelectionChecklist(name: string) {
+  return getExactProfile(name)?.selection;
+}
+
 function createMetaDescription(name: string, profile: ProductCopyProfile) {
   const detailedDescription = `Request ${name} quotation from ArcFort Weld. Confirm ${profile.seoSelection} by sample, drawing or model reference.`;
 
@@ -380,12 +402,21 @@ export function createProductEditorialCopy(
   baseProductName: string,
   categorySlug: string,
 ): ProductEditorialCopy {
-  const exactProfile = productCopyProfiles[normalizeProductName(baseProductName)];
+  const exactProfile = getExactProfile(baseProductName);
   const profile =
     exactProfile ?? fallbackProfiles[categorySlug] ?? fallbackProfiles["welding-accessories"];
 
   const shortDescription = `${name} for ${profile.application}. Compatibility and ordering details can be confirmed by sample, drawing or model reference.`;
-  const description = `${name} is a ${profile.purpose}. It is supplied for ${profile.application} in distributor, importer, repair workshop and OEM sourcing programs. Because industrial welding products can vary by model, size, material and application, buyers should confirm ${profile.selection} using an existing part, drawing, product photo or model reference before quotation. This review helps the sales team check the requested item without publishing unverified compatibility or technical specifications. ArcFort Weld can review mixed product lists and discuss standard export packing, small trial orders for standard items, and logo or private-label packaging when quantity and artwork requirements are available. Send the required quantity and destination country to receive MOQ, lead time and delivery options.`;
+  const introduction = /accessories$/i.test(name)
+    ? `${name} are ${profile.purpose}.`
+    : `${name} is ${/^[aeiou]/i.test(profile.purpose) ? "an" : "a"} ${profile.purpose}.`;
+  const description = [
+    introduction,
+    `For ${profile.application}, check ${profile.selection}.`,
+    "Send a photo of the current part, a drawing or the model reference so we can review the fit before quoting.",
+    "For mixed orders, list the quantity for each item and the destination country. Small trial orders are available for selected standard products.",
+    "For private-label packaging, include your artwork and packing requirements so we can confirm the minimum order quantity and lead time.",
+  ].join(" ");
   const metaDescription = createMetaDescription(name, profile);
 
   return {

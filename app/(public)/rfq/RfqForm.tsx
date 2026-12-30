@@ -11,6 +11,7 @@ import {
   useState,
 } from "react";
 import { takeRfqBrief } from "@/lib/rfq-brief";
+import { RfqProductImage, type RfqPreviews } from "@/components/rfq/RfqProductImage";
 import { useRfqList } from "@/components/rfq/useRfqList";
 import { trackAnalyticsEvent } from "@/lib/analytics-events";
 import { getCatalogAnalyticsPath } from "@/lib/analytics-links";
@@ -189,6 +190,7 @@ type RfqFormProps = {
   fromCatalogSearch?: boolean;
   initialProduct?: string;
   initialQuantity?: string;
+  productPreviews: RfqPreviews;
   productReference?: { title: string; sku: string };
   formPlacement?: "rfq_page" | "distributor_landing" | "contact_page";
 };
@@ -198,6 +200,7 @@ export function RfqForm({
   fromCatalogSearch = false,
   initialProduct = "",
   initialQuantity = "",
+  productPreviews,
   productReference: catalogReference,
   formPlacement = "rfq_page",
 }: RfqFormProps) {
@@ -884,15 +887,23 @@ export function RfqForm({
       {productReference ? (
         <div
           data-rfq-product-reference
-          className="mb-2 border-b border-arc-line pb-3 text-sm leading-6 text-arc-midnight"
+          className="mb-2 flex items-center gap-3 border-b border-arc-line pb-3 text-sm leading-6 text-arc-midnight sm:gap-4"
         >
-          <p className="text-xs font-bold uppercase tracking-[0.12em] text-slate-600">
-            Product reference from catalog
-          </p>
-          <p className="mt-1 flex flex-wrap gap-x-3">
-            <strong className="break-words">{productReference.title}</strong>
-            <span className="break-words text-slate-600">SKU: {productReference.sku}</span>
-          </p>
+          <RfqProductImage
+            preview={productPreviews.find(
+              (image) =>
+                image.sku === productReference.sku && image.name === productReference.title,
+            )}
+          />
+          <div className="min-w-0">
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-slate-600">
+              Product reference from catalog
+            </p>
+            <p className="mt-1 flex flex-wrap gap-x-3">
+              <strong className="break-words">{productReference.title}</strong>
+              <span className="break-words text-slate-600">SKU: {productReference.sku}</span>
+            </p>
+          </div>
         </div>
       ) : null}
       {briefStatus && (
@@ -1067,8 +1078,8 @@ export function RfqForm({
               ) : selectedProducts.length > 0 ? (
                 <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">
                   Build one inquiry from several product pages. Add quantity and a model, size or
-                  drawing reference for each line when available; SKU and category details are
-                  included automatically.
+                  drawing reference for each line when available. We include the SKU and category
+                  automatically.
                 </p>
               ) : null}
             </div>
@@ -1096,18 +1107,30 @@ export function RfqForm({
               {selectedProducts.map((item) => (
                 <div
                   key={`${item.categorySlug}/${item.slug}`}
-                  className="grid gap-4 py-5 sm:grid-cols-2 lg:grid-cols-[minmax(12rem,0.8fr)_minmax(9rem,0.35fr)_minmax(14rem,0.65fr)_auto] lg:items-end"
+                  className="grid gap-4 py-5 sm:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)_auto] sm:items-end"
                 >
-                  <div className="min-w-0 sm:col-span-2 lg:col-span-1">
-                    <Link
-                      href={`/products/${item.categorySlug}/${item.slug}`}
-                      className="break-words font-bold text-white transition hover:text-arc-signal-light"
-                    >
-                      {item.name}
-                    </Link>
-                    <p className="mt-1 break-words text-xs leading-5 text-slate-300">
-                      SKU: {item.sku} | {item.category}
-                    </p>
+                  <div className="flex min-w-0 items-center gap-3 sm:col-span-3 sm:gap-4">
+                    <RfqProductImage
+                      dark
+                      preview={productPreviews.find(
+                        (image) =>
+                          image.sku === item.sku &&
+                          image.name === item.name &&
+                          image.categorySlug === item.categorySlug &&
+                          image.slug === item.slug,
+                      )}
+                    />
+                    <div className="min-w-0">
+                      <Link
+                        href={`/products/${item.categorySlug}/${item.slug}`}
+                        className="break-words font-bold text-white transition hover:text-arc-signal-light"
+                      >
+                        {item.name}
+                      </Link>
+                      <p className="mt-1 break-words text-xs leading-5 text-slate-300">
+                        SKU: {item.sku} | {item.category}
+                      </p>
+                    </div>
                   </div>
                   <label
                     htmlFor={`line-quantity-${item.categorySlug}-${item.slug}`}
@@ -1121,7 +1144,7 @@ export function RfqForm({
                       type="text"
                       value={item.requestedQuantity ?? ""}
                       maxLength={rfqLineItemFieldLimits.requestedQuantity}
-                      placeholder="500 pcs"
+                      placeholder="e.g. 500 pcs"
                       onChange={(event) =>
                         handleLineItemChange(item, "requestedQuantity", event.target.value)
                       }
@@ -1140,7 +1163,7 @@ export function RfqForm({
                       type="text"
                       value={item.buyerReference ?? ""}
                       maxLength={rfqLineItemFieldLimits.buyerReference}
-                      placeholder="M6 1.0 mm / drawing item 2"
+                      placeholder="Drawing or part reference"
                       onChange={(event) =>
                         handleLineItemChange(item, "buyerReference", event.target.value)
                       }
