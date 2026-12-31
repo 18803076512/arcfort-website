@@ -856,6 +856,17 @@ async function verifyProductGalleryHydration(browser: Browser) {
     for (const [sku, title, cue] of [
       ["AF-MIG-MS-0032", "Match your torch switch", "Wire ends"],
       ["AF-CON-SE-0040", "Match your spot electrode", "Contact face"],
+      ["AF-MIG-MT-0031", "Match your MIG/MAG torch", "Torch head"],
+      ["AF-TIG-TT-0035", "Match your TIG torch", "Torch head"],
+      ["AF-MAC-WF-0033", "Match your wire feeder", "Feed path"],
+      ["AF-MAC-SG-0037", "Match your stud welding gun", "Gun front"],
+      ["AF-CON-WW-0012", "Match your welding wire", "Wire"],
+      ["AF-CON-EH-0010", "Match your electrode holder", "Jaw face"],
+      ["AF-ACC-WC-0013", "Match your welding cable", "Cable assembly"],
+      ["AF-ACC-DC-0014", "Match your connector", "Contact face"],
+      ["AF-ACC-SA-0038", "Match your stud welding accessory", "Accessory"],
+      ["AF-ACC-FA-0041", "Match your wire feeder part", "Part location"],
+      ["AF-ACC-FM-0043", "Match your flowmeter", "Scale"],
     ]) {
       const product = arcfortProducts.find((item) => item.sku === sku);
       assert.ok(product, sku);
@@ -874,7 +885,7 @@ async function verifyProductGalleryHydration(browser: Browser) {
       assert.ok(decodeURIComponent(href.search).includes(sku), sku);
       galleryChecks++;
     }
-    console.log("Both photo guides retain the matching RFQ link without JavaScript.");
+    console.log("Photo guides retain the matching RFQ link without JavaScript.");
   } finally {
     await context.close();
   }

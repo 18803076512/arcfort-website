@@ -52,8 +52,8 @@ unknown rights. A high-resolution image can still depict the wrong variant.
 - `display_only`: bounded buyer-facing reference excluded from search metadata.
 - `blocked`: excluded from product cards, galleries and search metadata.
 
-The runtime accepts `legacy_reference` in existing product displays and search metadata only to avoid
-an uncontrolled removal of already published images. This is a migration policy, not a target state.
+The runtime can retain screened `legacy_reference` images in existing product displays. It excludes
+them from search metadata. A visual check cannot approve web rights or establish an exact match.
 New assets must not enter through `legacy_reference` as a shortcut.
 
 ## Replacement Workflow
@@ -116,3 +116,23 @@ For either hold, retain the historical file until the replacement passes the sou
 identity and reviewer checks above. Use a distinct path for a new original. Remove a hold only with
 the corresponding evidence review. Recheck the menu, gallery, product card, saved list and direct
 inquiry on both phone and desktop. Require the built image audit and review the replacement queue.
+
+## 2026-12-31 — Screen for branding before display
+
+Check the complete original, the proposed display version and embedded metadata. Look for
+manufacturer names, wordmarks, watermarks, certification marks, packaging, molded emblems and
+catalog captions. Hold an unreadable label for clarification. Keep ordinary size and grade markings
+when their meaning is clear. Never erase branding or crop it out to imply ownership.
+
+The hold list can deny an existing reference. The CI image presentation test independently compares
+each displayed asset ID and its file SHA-256 with `data/evidence/product-image-visual-checks.json`.
+This file records the bytes reviewed for visible markings. It confers no publication permission.
+A changed hash or a new displayed asset requires fresh inspection, even under the old filename.
+After the rights and identity review, update the relevant check manually, then run
+`npm run test:image-presentation`, build, and run `npm run seo:images`. Check related cards,
+navigation and RFQ previews. Preserve the historical evidence. Use the category equipment icon
+only when no equipment photo is eligible.
+
+See [the source audit](../../docs/product-image-source-audit.md) for the separate external
+identification references and conditions on reuse. Keep the reference files outside public assets
+while exact identity is unresolved.

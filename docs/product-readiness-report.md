@@ -14,8 +14,8 @@ This report is an internal working checklist. Do not use it to invent product sp
 - Products whose CSV image status is own_photo or supplier_photo: 40
 - Active products with registered public main images: 40
 - Active products with search-eligible exact main images: 0
-- Active products using retained legacy-reference main images: 38
-- Main images withheld from display for review: AF-MIG-MS-0032, AF-CON-SE-0040
+- Active products using retained legacy-reference main images: 27
+- Main images withheld from display for review: AF-CON-EH-0010, AF-CON-WW-0012, AF-ACC-WC-0013, AF-ACC-DC-0014, AF-MIG-MT-0031, AF-MIG-MS-0032, AF-MAC-WF-0033, AF-TIG-TT-0035, AF-MAC-SG-0037, AF-ACC-SA-0038, AF-CON-SE-0040, AF-ACC-FA-0041, AF-ACC-FM-0043
 - Active products still requiring exact main-image evidence: 40
 - Products with blocked main-image assets: 3
 - Products whose CSV image status is needs_photo or placeholder: 3

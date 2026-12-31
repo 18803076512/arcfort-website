@@ -11,7 +11,7 @@ Generated from `data/assets/product-image-assets.csv`. This is an internal evide
 - Existing registered files: 46
 - Search-eligible exact assets: 0
 - Registered legacy reference assets: 43
-- Withheld from display pending replacement: AF-MIG-MS-0032, AF-CON-SE-0040
+- Withheld from display pending replacement: AF-CON-EH-0010, AF-CON-WW-0012, AF-ACC-WC-0013, AF-ACC-DC-0014, AF-MIG-MT-0031, AF-MIG-MS-0032, AF-MAC-WF-0033, AF-TIG-TT-0035, AF-MAC-SG-0037, AF-ACC-SA-0038, AF-CON-SE-0040, AF-ACC-FA-0041, AF-ACC-FM-0043
 - Blocked assets: 3
 - Company-owned photos: 0
 - Exact-product matches: 0

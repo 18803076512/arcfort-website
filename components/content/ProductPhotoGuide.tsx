@@ -28,6 +28,149 @@ const photoGuides = new Map([
       alternative: "A drawing or the holder reference can also help.",
     },
   ],
+  [
+    "AF-MIG-MT-0031",
+    {
+      title: "Match your MIG/MAG torch",
+      cue: "Torch neck and connection",
+      steps: [
+        ["Torch head", "Show the neck shape and front end in profile."],
+        ["Handle", "Include the trigger and cable entry in one view."],
+        ["Machine end", "Show the plug face and any separate leads."],
+      ],
+      alternative: "The torch model and required cable length also help.",
+    },
+  ],
+  [
+    "AF-TIG-TT-0035",
+    {
+      title: "Match your TIG torch",
+      cue: "Torch head and hose ends",
+      steps: [
+        ["Torch head", "Show the cup and back cap in a side view."],
+        ["Handle", "Include any switch or valve on the handle."],
+        ["Hose ends", "Show the hose and power connections together."],
+      ],
+      alternative: "A torch reference and a connection drawing also help.",
+    },
+  ],
+  [
+    "AF-MAC-WF-0033",
+    {
+      title: "Match your wire feeder",
+      cue: "Feed path and connectors",
+      steps: [
+        ["Feed path", "Show the wire path and drive rolls if visible."],
+        ["Mounting", "Include the mounting base and its fixing points."],
+        ["Connections", "Show the torch socket and control plug."],
+      ],
+      alternative: "The feeder model and wire diameter also help.",
+    },
+  ],
+  [
+    "AF-MAC-SG-0037",
+    {
+      title: "Match your stud welding gun",
+      cue: "Chuck and cable plug",
+      steps: [
+        ["Gun front", "Show the chuck and any supports around it."],
+        ["Stud", "Include a side view of the stud you use."],
+        ["Cable plug", "Show the plug face and its keying."],
+      ],
+      alternative: "The gun model and stud dimensions also help.",
+    },
+  ],
+  [
+    "AF-CON-WW-0012",
+    {
+      title: "Match your welding wire",
+      cue: "Wire and spool hub",
+      steps: [
+        ["Wire", "Show the wire end against a scale if available."],
+        ["Spool", "Include a full side view and the center opening."],
+        ["Packing", "Show how the spool or coil is packed."],
+      ],
+      alternative: "The wire designation, diameter and pack weight also help.",
+    },
+  ],
+  [
+    "AF-CON-EH-0010",
+    {
+      title: "Match your electrode holder",
+      cue: "Jaws and cable entry",
+      steps: [
+        ["Jaw face", "Show the grooves that grip the electrode."],
+        ["Side profile", "Include the head, lever and grip together."],
+        ["Cable entry", "Show the rear of the grip and the cable entry."],
+      ],
+      alternative: "The holder model or a drawing of the cable connection also helps.",
+    },
+  ],
+  [
+    "AF-ACC-WC-0013",
+    {
+      title: "Match your welding cable",
+      cue: "Cable ends and jacket",
+      steps: [
+        ["Cable assembly", "Show the cable and any fitted connectors together."],
+        ["End fittings", "Include a close-up of each connection."],
+        ["Cable size", "Give the jacket size marking if available."],
+      ],
+      alternative: "The conductor size and required cable length also help.",
+    },
+  ],
+  [
+    "AF-ACC-DC-0014",
+    {
+      title: "Match your connector",
+      cue: "Contact and locking slot",
+      steps: [
+        ["Contact face", "Show the plug or socket head-on."],
+        ["Locking feature", "Show the pin or slot from the side."],
+        ["Rear connection", "Include the cable entry or panel mounting side."],
+      ],
+      alternative: "A dimensioned drawing of the mating connector also helps.",
+    },
+  ],
+  [
+    "AF-ACC-SA-0038",
+    {
+      title: "Match your stud welding accessory",
+      cue: "Stud and gun interface",
+      steps: [
+        ["Accessory", "Show the individual part you need replaced."],
+        ["Gun interface", "Show where the part seats on the gun."],
+        ["Stud end", "Include the contact area and the stud used with it."],
+      ],
+      alternative: "The gun model and the accessory reference also help.",
+    },
+  ],
+  [
+    "AF-ACC-FA-0041",
+    {
+      title: "Match your wire feeder part",
+      cue: "Mount and drive interface",
+      steps: [
+        ["Part location", "Show where the part sits on the feeder."],
+        ["Mounting points", "Include the fixing holes or the mounting face."],
+        ["Interface", "Show the drive connection or plug, if present."],
+      ],
+      alternative: "The feeder model and a part drawing also help.",
+    },
+  ],
+  [
+    "AF-ACC-FM-0043",
+    {
+      title: "Match your flowmeter",
+      cue: "Scale and fittings",
+      steps: [
+        ["Scale", "Include the full scale and its units."],
+        ["Inlet", "Show the supply fitting from the side."],
+        ["Outlet", "Include the hose fitting and any adapter."],
+      ],
+      alternative: "The gas type, required range and connection sizes also help.",
+    },
+  ],
 ]);
 
 function PhotoIcon() {

@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { products } from "../content/products.ts";
 import { homepageProductSystems } from "../content/homepage.ts";
 import { getDisplayEligibleProductImageAssets } from "../lib/content/product-images.ts";
@@ -92,8 +94,39 @@ console.log(
   `Rights-approved exact search images: ${productImageAssets.filter(isSearchEligibleProductImageAsset).length}`,
 );
 
+// This review covers visible markings only. It grants no usage rights or product identity.
+// Byte checks catch same-path replacements and reassignment of previously unseen images.
+const checked: Record<string, string> = JSON.parse(
+  readFileSync("data/evidence/product-image-visual-checks.json", "utf8"),
+);
+const displayed = products.flatMap(getDisplayEligibleProductImageAssets);
+assert.deepEqual(displayed.map((asset) => asset.assetId).sort(), Object.keys(checked).sort());
+for (const asset of displayed) {
+  const digest = createHash("sha256")
+    .update(readFileSync("public" + asset.publicPath))
+    .digest("hex");
+  assert.equal(
+    digest,
+    checked[asset.assetId],
+    "Review markings on the changed image for " + asset.sku,
+  );
+}
 const previews = getRfqPreviews();
-const withheld = new Set(["AF-MIG-MS-0032", "AF-CON-SE-0040"]);
+const withheld = new Set([
+  "AF-MIG-MS-0032",
+  "AF-CON-SE-0040",
+  "AF-MIG-MT-0031",
+  "AF-TIG-TT-0035",
+  "AF-MAC-WF-0033",
+  "AF-MAC-SG-0037",
+  "AF-CON-WW-0012",
+  "AF-CON-EH-0010",
+  "AF-ACC-WC-0013",
+  "AF-ACC-DC-0014",
+  "AF-ACC-SA-0038",
+  "AF-ACC-FA-0041",
+  "AF-ACC-FM-0043",
+]);
 assert.equal(new Set(previews.map(({ sku }) => sku)).size, products.length - withheld.size);
 for (const product of products) {
   const preview = previews.find((item) => item.sku === product.sku);
@@ -121,6 +154,10 @@ for (const product of products) {
 }
 for (const group of homepageProductSystems) {
   const preview = getSystemPreview(group.categorySlug);
+  if (group.categorySlug === "welding-machines") {
+    assert.equal(preview, undefined, "Both equipment photos are on hold.");
+    continue;
+  }
   assert.ok(preview);
   assert.equal(preview.src, previews.find((item) => item.sku === group.representativeSku)?.src);
 }

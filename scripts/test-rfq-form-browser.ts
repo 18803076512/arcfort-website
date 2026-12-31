@@ -1,3 +1,4 @@
+import { getProductImageHold } from "../lib/content/product-image-holds.ts";
 import { buildInquiryEmailHtml, buildInquiryEmailText } from "../lib/rfq-email.ts";
 import { createRfqReferenceFromSubmissionToken } from "../lib/rfq-idempotency.ts";
 import { emptySourceAttribution } from "../lib/source-attribution.ts";
@@ -726,7 +727,7 @@ async function verifyProductIdentificationDrafts(browser: Browser) {
       await page.waitForLoadState("networkidle");
       const productReference = page.locator("[data-rfq-product-reference]");
       assert.equal(await productReference.isVisible(), true);
-      const imageHeld = ["AF-MIG-MS-0032", "AF-CON-SE-0040"].includes(product.sku);
+      const imageHeld = Boolean(getProductImageHold(product.mainImage));
       const preview = productReference.locator("[data-rfq-preview]");
       assert.equal(await preview.count(), imageHeld ? 0 : 1);
       if (!imageHeld) {

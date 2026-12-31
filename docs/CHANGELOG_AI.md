@@ -4,6 +4,29 @@ This append-only log records substantial Codex work so future sessions can under
 why it changed and which risks remain. Add the newest entry at the top, below this introduction. Do
 not include secrets, buyer PII, private prospect data or unconfirmed claims.
 
+## 2026-12-31 - Screen product references for manufacturer information and logos
+
+- **Task** — Continue the local catalog candidate from `4647daa`. Source reusable neutral
+  examples and keep manufacturer information, logos and ambiguous labels out of product displays.
+- **Changes** — Extend the image holds, file digest checks and photo guides. Change three
+  category examples and use a decorative equipment icon when both equipment photos are withheld.
+  Regenerate the media tasks and readiness reports. Add the screening procedure, source audit and
+  seven external identification records. Keep the external guide and photos outside the public tree.
+- **Evidence** — Review 119 paths with 87 distinct digests. Withhold 13 active main images,
+  including both earlier identity conflicts. Keep 27 main and three gallery family references.
+  Preserve the original files, product routes, product facts, rights states and draft status.
+- **Validation** — The 96-page build, lint, typecheck, RFQ and catalog tests, asset checks,
+  performance, links, snippets and SEO checks passed. The built image audit scanned 163 documents.
+  All 40 static product pages passed the guide and main image checks. In a separate
+  negative test, replacing an image under its original filename failed the digest check as expected.
+  Local checks at 320, 390, 768 and 1440 pixels covered menus, inquiry previews and layouts.
+  All 13 guide pages retained their inquiry links with JavaScript disabled.
+- **Limits** — No public release, live submission or external write. No new exact-product rights
+  or identity approval. Existing direct URLs and caches may still serve old media.
+- **Next action** — Resolve the six clear replacement cases and inspect the seven ambiguous
+  labels against higher-resolution originals. Require a website-use basis and exact identity before
+  assigning any new product photo.
+
 ## 2026-12-30 - Guide buyers when an existing part image is disputed
 
 - **Task** — Integrate the two identification guides into the local catalog candidate
