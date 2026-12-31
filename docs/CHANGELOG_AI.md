@@ -4,6 +4,34 @@ This append-only log records substantial Codex work so future sessions can under
 why it changed and which risks remain. Add the newest entry at the top, below this introduction. Do
 not include secrets, buyer PII, private prospect data or unconfirmed claims.
 
+## 2026-12-31 - Separate reviewed media delivery and align six material fields
+
+- **Task** — Continue from `faea0ab`. Prevent direct access to unassigned and withheld images
+  in the candidate website. Keep the public material column consistent with product evidence.
+- **Files Changed** — Update ProductGallery and ProductGalleryViewer, Next image settings,
+  npm prebuild, offline storage, inventory and triage scripts, readiness reports, SEO audits
+  and tests. Update the public download adapter, generator, CSV and export tests.
+- **Data Changed** — Move 89 originals to `data/review/product-images/` with unchanged bytes
+  and inventory keys. Keep 30 display references in the public product directory. Withhold
+  unsupported copper, brass or finish descriptions on AF-MIG-TH-0007, AF-MIG-GN-0008,
+  AF-MIG-DF-0003, AF-TIG-CL-0009, AF-TIG-CB-0005 and AF-TIG-GL-0010 in the public CSV.
+  Preserve qualified catalog options and all internal source records. No product promotions.
+- **Visual Changes** — Keep the screened 27 main references, three gallery photos and 13
+  identification guides. Prepare captions on the server to avoid shipping review notes.
+- **SEO Impact** — No new searchable image or page URL. Restrict optimized image delivery.
+  The 89 previous static file paths are absent from the candidate public directory.
+- **Validation** — Verify all 119 file hashes and 238 local image requests, reject an extra
+  alias, a modified file and a missing image. Check the 40-row CSV, product and media validators,
+  reports, RFQ unit tests, typecheck, lint, build, SEO, links, snippet and performance checks.
+  Review four viewport widths and all 13 no-script identification and inquiry routes.
+- **Known Issues** — Local candidate only. No approval of exact product photos or usage rights.
+  Three draft products stay blocked. Earlier deployments, old PDFs and external caches are
+  unchanged. No live inquiry or external write.
+- **Reusable Knowledge Added** — Document storage, local link checks and the evidence boundary
+  in the image governance guide and the source audit.
+- **Next Recommended Action** — Prioritize original switch and spot electrode evidence and
+  verify the six pending materials from identifiable drawings or records before publication.
+
 ## 2026-12-31 - Illustrate identification views and correct two catalog references
 
 - **Task** — Continue the unbranded-media review from `c6da37f`. Help buyers identify the 13

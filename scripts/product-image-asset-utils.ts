@@ -1,5 +1,7 @@
+import { getProductImageHold } from "../lib/content/product-image-holds.ts";
+import { productImageFile } from "./product-image-storage.ts";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { format } from "prettier";
 import type {
@@ -333,10 +335,10 @@ function getImageDimensions(buffer: Buffer) {
   return undefined;
 }
 
-export function inspectPublicImage(publicPath: string): ImageFileInspection {
-  const localPath = path.join(process.cwd(), "public", publicPath.replace(/^\/+/, ""));
+function inspectRegisteredImage(publicPath: string, review: boolean): ImageFileInspection {
+  const localPath = productImageFile(publicPath, review);
 
-  if (!existsSync(localPath)) {
+  if (!localPath) {
     return { publicPath, exists: false };
   }
 
@@ -585,10 +587,27 @@ export function validateProductImageAssets(
       );
     }
 
-    const inspection = inspectPublicImage(row.public_path);
+    const review =
+      row.publication_status === "blocked" || Boolean(getProductImageHold(row.public_path));
+    if (review && productImageFile(row.public_path, false)) {
+      addIssue(
+        issues,
+        "error",
+        "Image under review must be outside the public directory.",
+        row.asset_id,
+      );
+    }
+    const inspection = inspectRegisteredImage(row.public_path, review);
     inspections.set(row.public_path, inspection);
     if (!inspection.exists && row.publication_status !== "blocked") {
-      addIssue(issues, "error", "Published image asset file does not exist.", row.asset_id);
+      addIssue(
+        issues,
+        "error",
+        review
+          ? "Held image file is missing from review storage."
+          : "Published image asset file does not exist.",
+        row.asset_id,
+      );
     } else if (!inspection.exists) {
       addIssue(issues, "warning", "Blocked image asset file does not exist.", row.asset_id);
     }
@@ -664,7 +683,7 @@ export function validateProductImageAssets(
     addIssue(
       issues,
       "warning",
-      `${legacyRightsRows.length} legacy public reference assets still need explicit usage-rights confirmation.`,
+      `${legacyRightsRows.length} registered legacy reference assets still need explicit usage-rights confirmation.`,
     );
   }
 

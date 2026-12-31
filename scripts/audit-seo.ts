@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { getProductImageHold } from "../lib/content/product-image-holds.ts";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -249,7 +250,10 @@ for (const product of activeProducts) {
   } else {
     const imagePath = path.resolve("public", product.mainImage.replace(/^\/+/, ""));
 
-    if (!existsSync(imagePath)) {
+    if (getProductImageHold(product.mainImage)) {
+      if (existsSync(imagePath))
+        errors.push(`${product.sku} held image is still publicly accessible.`);
+    } else if (!existsSync(imagePath)) {
       warnings.push(`${product.sku} main image does not exist: ${product.mainImage}.`);
     }
   }

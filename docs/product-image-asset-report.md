@@ -1,6 +1,6 @@
 # Product Image Asset Report
 
-Generated from `data/assets/product-image-assets.csv`. This is an internal evidence and replacement queue; it is not a claim that migrated images are exact-product or rights-approved assets.
+Generated from `data/assets/product-image-assets.csv`. The registry keeps `public_path` as a stable image key. Only files in `public/images/products/` are served as static product images. Files in `data/review/product-images/` stay in local review.
 
 ## Executive Summary
 
@@ -9,9 +9,11 @@ Generated from `data/assets/product-image-assets.csv`. This is an internal evide
 - Main images: 43
 - Gallery images: 3
 - Existing registered files: 46
+- Public files: 30 (27 main, 3 gallery)
+- Files in review storage: 89 (16 registered, 73 unassigned)
 - Search-eligible exact assets: 0
 - Registered legacy reference assets: 43
-- Withheld from display pending replacement: AF-CON-EH-0010, AF-CON-WW-0012, AF-ACC-WC-0013, AF-ACC-DC-0014, AF-MIG-MT-0031, AF-MIG-MS-0032, AF-MAC-WF-0033, AF-TIG-TT-0035, AF-MAC-SG-0037, AF-ACC-SA-0038, AF-CON-SE-0040, AF-ACC-FA-0041, AF-ACC-FM-0043
+- Withheld from display pending replacement (13): AF-CON-EH-0010, AF-CON-WW-0012, AF-ACC-WC-0013, AF-ACC-DC-0014, AF-MIG-MT-0031, AF-MIG-MS-0032, AF-MAC-WF-0033, AF-TIG-TT-0035, AF-MAC-SG-0037, AF-ACC-SA-0038, AF-CON-SE-0040, AF-ACC-FA-0041, AF-ACC-FM-0043
 - Blocked assets: 3
 - Company-owned photos: 0
 - Exact-product matches: 0
@@ -21,9 +23,8 @@ Generated from `data/assets/product-image-assets.csv`. This is an internal evide
 - Assets below 600 px on at least one side: 1
 - Assets whose extension does not match file content: 0
 - Duplicate-content groups: 2
-- Unassigned files in `public/images/products/`: 73
 
-`legacy_reference` preserves an already published buyer-facing image during migration. It does not approve copyright, prove an exact variant, or authorize reuse outside the current site. New images should reach `search_eligible` only after source, rights, exact-product match, reviewer and review date are recorded.
+`legacy_reference` records a previously published image. A display hold overrides this status. It does not approve copyright, prove an exact variant, or authorize reuse outside the current site. New images should reach `search_eligible` only after source, rights, exact-product match, reviewer and review date are recorded.
 
 ## Registry States
 
@@ -65,7 +66,7 @@ Generated from `data/assets/product-image-assets.csv`. This is an internal evide
 
 ## Blocked Assets
 
-| SKU            | Product slug         | Role | Public path                                 | Required action                                                         |
+| SKU            | Product slug         | Role | Image key                                   | Required action                                                         |
 | -------------- | -------------------- | ---- | ------------------------------------------- | ----------------------------------------------------------------------- |
 | AF-PLA-RC-0011 | plasma-retaining-cap | main | `/images/products/plasma-retaining-cap.jpg` | Collect and approve a dedicated exact-product image before publication. |
 | AF-ACC-WM-0015 | welding-magnet       | main | `/images/products/welding-magnet.jpg`       | Collect and approve a dedicated exact-product image before publication. |
@@ -73,7 +74,7 @@ Generated from `data/assets/product-image-assets.csv`. This is an internal evide
 
 ## Unknown Source Queue
 
-| SKU            | Product slug             | Role    | Public path                                     | Required action                                                          |
+| SKU            | Product slug             | Role    | Image key                                       | Required action                                                          |
 | -------------- | ------------------------ | ------- | ----------------------------------------------- | ------------------------------------------------------------------------ |
 | AF-MIG-CT-0004 | mig-contact-tip-m6-0-8mm | main    | `/images/products/mig-contact-tip-m6-0-8mm.jpg` | Identify the original file owner, source file and permitted website use. |
 | AF-MIG-CT-0005 | mig-contact-tip-m6-1-0mm | main    | `/images/products/mig-contact-tip-m6-1-0mm.jpg` | Identify the original file owner, source file and permitted website use. |
@@ -87,7 +88,7 @@ Generated from `data/assets/product-image-assets.csv`. This is an internal evide
 
 ## Resolution Replacement Queue
 
-| SKU            | Product slug             | Role    | Public path                                      | Required action                                                          |
+| SKU            | Product slug             | Role    | Image key                                        | Required action                                                          |
 | -------------- | ------------------------ | ------- | ------------------------------------------------ | ------------------------------------------------------------------------ |
 | AF-MIG-CT-0004 | mig-contact-tip-m6-0-8mm | main    | `/images/products/mig-contact-tip-m6-0-8mm.jpg`  | 750 x 750 px; replace with a sharper exact-product view when available.  |
 | AF-MIG-CT-0005 | mig-contact-tip-m6-1-0mm | main    | `/images/products/mig-contact-tip-m6-1-0mm.jpg`  | 750 x 750 px; replace with a sharper exact-product view when available.  |
@@ -141,7 +142,7 @@ No assets in this state.
 
 ## Unassigned Files
 
-Files in the product-image directory that are not referenced by canonical product data remain outside the public product asset registry. Review provenance and product identity before assigning any of them.
+These keys identify files in `data/review/product-images/` awaiting assignment. Verify source, usage rights and exact product identity before assigning any of them.
 
 - `/images/products/12.jpg`
 - `/images/products/P809.jpg`

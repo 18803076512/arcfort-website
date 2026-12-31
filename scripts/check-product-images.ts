@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { hasLocalProductImage } from "./product-image-storage.ts";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -20,10 +21,6 @@ type ProductImageRecord = {
   imageStatus?: ProductImageStatus;
 };
 
-function imageExists(imagePath: string) {
-  return existsSync(path.join(process.cwd(), "public", imagePath));
-}
-
 function checkImages(products: ProductImageRecord[]) {
   const warnings: string[] = [];
 
@@ -35,7 +32,7 @@ function checkImages(products: ProductImageRecord[]) {
     }
 
     if (product.mainImage && product.mainImage.startsWith("/images/products/")) {
-      if (!imageExists(product.mainImage)) {
+      if (!hasLocalProductImage(product.mainImage)) {
         warnings.push(`${product.sku} ${product.name}: missing main image ${product.mainImage}`);
       }
     } else {
@@ -52,7 +49,7 @@ function checkImages(products: ProductImageRecord[]) {
         continue;
       }
 
-      if (!imageExists(galleryImage)) {
+      if (!hasLocalProductImage(galleryImage)) {
         warnings.push(`${product.sku} ${product.name}: missing gallery image ${galleryImage}`);
       }
     }

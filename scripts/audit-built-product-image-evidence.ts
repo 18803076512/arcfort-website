@@ -3,11 +3,13 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { getProductImageHold, heldProductImagePaths } from "../lib/content/product-image-holds.ts";
 import path from "node:path";
+import { listProductImageKeys, reviewImageDirectory } from "./product-image-storage.ts";
 import { isSearchEligibleProductImageAsset } from "../lib/content/product-image-evidence.ts";
 import { productImageAssets } from "../lib/data/product-image-assets.ts";
 import { arcfortProducts } from "../lib/data/products.ts";
 
 const buildRoot = path.resolve(".next", "server", "app");
+const staticRoot = path.resolve(".next", "static");
 const sitemapPath = path.join(buildRoot, "sitemap.xml.body");
 const errors: string[] = [];
 const productBySku = new Map(arcfortProducts.map((product) => [product.sku, product]));
@@ -40,14 +42,42 @@ const sitemap = readRequiredFile(sitemapPath);
 const publicDocuments = readdirSync(buildRoot, { recursive: true, encoding: "utf8" }).filter(
   (file) => /\.(?:html|rsc)$/.test(file) || file === "sitemap.xml.body",
 );
-for (const file of publicDocuments) {
-  const document = readRequiredFile(path.join(buildRoot, file))
-    .replace(/%252f|%2f/gi, "/")
-    .replaceAll("\\/", "/");
-  for (const held of heldProductImagePaths) {
-    if (document.includes(held)) errors.push(`${file} contains a withheld product image: ${held}`);
+// An import in a client component can ship the full review table without rendering it.
+const browserAssets = readdirSync(staticRoot, { recursive: true, encoding: "utf8" }).filter(
+  (file) => /\.(?:js|css)$/.test(file),
+);
+if (!browserAssets.some((file) => file.endsWith(".js"))) {
+  errors.push("No client JavaScript found in .next/static.");
+}
+// A second filename can point to the same held bytes. Include the entire review
+// inventory, including unassigned files and drafts, not just the main-image holds.
+const reviewPaths = new Set([
+  ...heldProductImagePaths,
+  ...listProductImageKeys(reviewImageDirectory),
+]);
+const withheldMedia = Array.from(reviewPaths, (key) => {
+  const encoded = encodeURI(key);
+  return {
+    key,
+    variants: [...new Set([key, encoded, encodeURI(encoded)])],
+    reason: getProductImageHold(key),
+  };
+});
+function checkWithheldMedia(root: string, file: string) {
+  const document = readRequiredFile(path.join(root, file)).replace(
+    /%252f|%2f|\\u002f|\\x2f|\\\//gi,
+    "/",
+  );
+  for (const { key: held, variants, reason } of withheldMedia) {
+    if (variants.some((key) => document.includes(key)))
+      errors.push(`${file} contains a withheld product image: ${held}`);
+    if (reason && document.includes(reason)) {
+      errors.push(`${file} contains a private review note for ${held}`);
+    }
   }
 }
+for (const file of publicDocuments) checkWithheldMedia(buildRoot, file);
+for (const file of browserAssets) checkWithheldMedia(staticRoot, file);
 
 let publicAssetsChecked = 0;
 let withheld = 0;
@@ -124,7 +154,11 @@ if (errors.length > 0) {
 }
 
 console.log("Built product-image evidence audit passed.");
+console.log(`Image keys checked for exclusion: ${reviewPaths.size}`);
 console.log(`Built documents checked for withheld paths: ${publicDocuments.length}`);
+console.log(
+  `Browser JS and CSS files checked for withheld paths and notes: ${browserAssets.length}`,
+);
 console.log(`Withheld images excluded: ${withheld}`);
 console.log(`Public image assets checked: ${publicAssetsChecked}`);
 console.log(

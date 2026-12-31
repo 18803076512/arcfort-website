@@ -1,3 +1,4 @@
+import { hasLocalProductImage } from "./product-image-storage.ts";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -163,14 +164,6 @@ function isAllowedValue(value: string, allowedValues: readonly string[]) {
 
 function countWords(value: string) {
   return value.trim().split(/\s+/).filter(Boolean).length;
-}
-
-function publicImagePathExists(imagePath: string) {
-  if (!imagePath.startsWith("/images/products/")) {
-    return false;
-  }
-
-  return existsSync(path.join(process.cwd(), "public", imagePath));
 }
 
 export function slugify(value: string) {
@@ -781,7 +774,7 @@ export function validateProductRows(
     }
 
     if (preparedRow.main_image && preparedRow.main_image.startsWith("/images/products/")) {
-      if (!publicImagePathExists(preparedRow.main_image)) {
+      if (!hasLocalProductImage(preparedRow.main_image)) {
         warnings.push(
           createIssue(
             "warning",
@@ -803,7 +796,7 @@ export function validateProductRows(
             "gallery_images",
           ),
         );
-      } else if (!publicImagePathExists(galleryImage)) {
+      } else if (!hasLocalProductImage(galleryImage)) {
         warnings.push(
           createIssue(
             "warning",

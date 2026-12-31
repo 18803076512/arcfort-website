@@ -13,7 +13,11 @@ import {
 } from "../lib/content/export-order-terms.ts";
 import { siteConfig } from "../lib/content/site.ts";
 import { getPublicProductCommercialTerms } from "../lib/content/public-commercial-terms.ts";
-import { getPublicDownloadThread } from "../lib/content/public-download-technical-fields.ts";
+import {
+  getPublicDownloadMaterial,
+  getPublicDownloadThread,
+} from "../lib/content/public-download-technical-fields.ts";
+import { isUnconfirmedValue } from "../lib/content/display.ts";
 import { getProductTechnicalSpecificationProjection } from "../lib/content/product-technical-facts.ts";
 import { validateCompanyEvidence } from "./company-evidence-utils.ts";
 import { parseCsv } from "./product-import-utils.ts";
@@ -83,6 +87,15 @@ const activeSourceProducts = readCsvRecords("../data/import/products.csv").filte
 const downloadedProducts = readCsvRecords("../public/downloads/arcfort-public-product-list.csv");
 assert.equal(downloadedProducts.length, activeSourceProducts.length);
 const qualifiedThreadSkus = new Set(["AF-MIG-CT-0004", "AF-MIG-CT-0005"]);
+const pendingMaterialSkus = new Set([
+  "AF-MIG-TH-0007",
+  "AF-MIG-GN-0008",
+  "AF-MIG-DF-0003",
+  "AF-TIG-CL-0009",
+  "AF-TIG-CB-0005",
+  "AF-TIG-GL-0010",
+]);
+assert.equal(new Set(downloadedProducts.map((row) => row.sku)).size, downloadedProducts.length);
 for (const sourceProduct of activeSourceProducts) {
   const downloadedProduct = downloadedProducts.find((row) => row.sku === sourceProduct.sku);
   assert.ok(downloadedProduct, `Missing public CSV product: ${sourceProduct.sku}`);
@@ -105,16 +118,29 @@ for (const sourceProduct of activeSourceProducts) {
   } else {
     assert.equal(downloadedProduct.thread, sourceProduct.thread, sourceProduct.sku);
   }
-  for (const field of [
-    "short_description",
-    "material",
-    "size",
-    "compatible_model",
-    "package",
-    "application",
-  ]) {
+  if (pendingMaterialSkus.has(sourceProduct.sku)) {
+    assert.ok(isUnconfirmedValue(sourceProduct.material), sourceProduct.sku);
+    assert.equal(downloadedProduct.material, "Available upon request", sourceProduct.sku);
+  } else {
+    assert.equal(downloadedProduct.material, sourceProduct.material, sourceProduct.sku);
+  }
+  for (const field of ["short_description", "size", "compatible_model", "package", "application"]) {
     assert.equal(downloadedProduct[field], sourceProduct[field], `${sourceProduct.sku}: ${field}`);
   }
+}
+
+for (const sku of pendingMaterialSkus) {
+  assert.ok(
+    downloadedProducts.some((row) => row.sku === sku),
+    sku,
+  );
+}
+assert.equal(
+  getPublicDownloadMaterial("  COPPER MATERIAL - specific grade to be confirmed  "),
+  "Available upon request",
+);
+for (const material of ["", "Copper alloy per drawing", "E-Cu / CuCrZr (catalog reference)"]) {
+  assert.equal(getPublicDownloadMaterial(material), material);
 }
 
 for (const sku of ["AF-MIG-CT-0006", "AF-MIG-TH-0007"]) {

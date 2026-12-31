@@ -1,5 +1,27 @@
 # Product Image Governance
 
+## Public delivery and review storage
+
+Treat `public_path` as an inventory key. Preserve its full spelling in the registry and
+triage files. Resolve the filename within the applicable directory using
+`scripts/product-image-storage.ts` in offline tooling only.
+
+- Place held, blocked and unassigned files in `data/review/product-images/`. Keep this folder
+  outside all public routes, static file copies and client imports. This separation affects the
+  website only. It does not change repository access, history or older deployments.
+- Place only display-eligible, visibly screened files in `public/images/products/`. Use a flat
+  directory with literal ASCII slugs, a supported extension and no symlinks. The current build uses
+  the same reviewed IDs to restrict product paths in the image optimizer.
+- When withholding a file, preserve the original in review storage, remove any public copies,
+  record the display hold and update the visual check list. Give a reviewed replacement a new path.
+  Keep approval, exact-model evidence and reviewed bytes separate in every review.
+- Run the image inventory and evidence checks below. The npm prebuild step verifies the entire
+  public directory and hashes against the displayed assets. After build, `npm run seo:images`
+  checks pages, RSC, sitemap, browser JavaScript and CSS for review paths and internal hold text.
+  Use a local production server to check both the original and optimized URLs with a clean cache.
+  Expect HTTP 200 for display images, HTTP 404 for original review keys and HTTP 400 for their
+  optimized URLs. Recheck previous public links separately when an authorized release goes live.
+
 ## Purpose
 
 ArcFort Weld product images are buyer evidence, not decoration. This workflow keeps product identity,

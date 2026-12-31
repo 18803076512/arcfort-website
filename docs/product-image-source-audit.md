@@ -1,5 +1,20 @@
 # Product Image Source Audit
 
+## 2026-12-31 — Separate local review files from public delivery
+
+This local candidate supersedes the direct-URL limitation of the earlier rendering change below.
+The 119 recorded keys still resolve to their original bytes. Only the 27 main and three gallery
+references that passed the visible-marking check remain under `public/images/products/`.
+For offline review, `data/review/product-images/` retains 13 withheld main images, three blocked
+draft files and 73 unassigned candidates. The CSV key `public_path` stays unchanged for lineage.
+A file in review storage has no public product image URL in this build.
+
+Local production-mode checks fetched all 119 keys directly and via the image optimizer. All 30
+display references returned HTTP 200 through both routes. The other 89 returned HTTP 404 directly
+and HTTP 400 from the optimizer. The public documents and static browser assets contained none
+of the 89 review paths or 13 private hold explanations. No asset acquired new rights or model
+evidence. Earlier deployments, downloaded documents and external caches remain outside this check.
+
 ## 2026-12-31 screen for manufacturer details and logos
 
 The local review covered 119 product file paths with 87 distinct file digests. It treated ambiguous

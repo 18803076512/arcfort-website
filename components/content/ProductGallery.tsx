@@ -1,7 +1,10 @@
 import { getPhotoGuide, ProductPhotoGuide } from "@/components/content/ProductPhotoGuide";
 import { ProductGalleryViewer } from "@/components/content/ProductGalleryViewer";
 import type { Product } from "@/lib/content/schemas";
-import { getProductImageEvidenceState } from "@/lib/content/product-image-evidence";
+import {
+  getProductImageDisclosureLabel,
+  getProductImageEvidenceState,
+} from "@/lib/content/product-image-evidence";
 import { getDisplayEligibleProductImageAssets } from "@/lib/content/product-images";
 
 type ProductGalleryProps = {
@@ -38,6 +41,7 @@ export function ProductGallery({ product }: ProductGalleryProps) {
     );
   }
 
+  // Resolve captions here so the viewer never imports the private review holds.
   return (
     <ProductGalleryViewer
       productTitle={product.title}
@@ -45,8 +49,7 @@ export function ProductGallery({ product }: ProductGalleryProps) {
         assetId: image.assetId,
         publicPath: image.publicPath,
         altText: image.altText,
-        role: image.role,
-        evidenceState: getProductImageEvidenceState(image),
+        disclosure: getProductImageDisclosureLabel(getProductImageEvidenceState(image), image.role),
       }))}
     />
   );

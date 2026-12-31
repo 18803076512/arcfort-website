@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { listProductImageKeys, publicImageDirectory } from "./product-image-storage.ts";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { products } from "../content/products.ts";
@@ -101,6 +102,11 @@ const checked: Record<string, string> = JSON.parse(
 );
 const displayed = products.flatMap(getDisplayEligibleProductImageAssets);
 assert.deepEqual(displayed.map((asset) => asset.assetId).sort(), Object.keys(checked).sort());
+assert.deepEqual(
+  listProductImageKeys(publicImageDirectory),
+  displayed.map((asset) => asset.publicPath).sort(),
+  "Only reviewed display assets may be copied to public/images/products.",
+);
 for (const asset of displayed) {
   const digest = createHash("sha256")
     .update(readFileSync("public" + asset.publicPath))

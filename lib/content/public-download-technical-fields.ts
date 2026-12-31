@@ -3,6 +3,20 @@ import {
   getProductTechnicalSpecificationProjection,
 } from "./product-technical-facts.ts";
 
+// These legacy worksheet labels assume a base metal without material evidence.
+// Leave the internal source and independently qualified catalog references intact.
+const unsupportedMaterialLabels = new Set([
+  "copper material - specific grade to be confirmed",
+  "copper or plated material - exact grade to be confirmed",
+  "copper or brass material - exact grade to be confirmed",
+]);
+
+export function getPublicDownloadMaterial(material: string): string {
+  return unsupportedMaterialLabels.has(material.trim().toLowerCase())
+    ? "Available upon request"
+    : material;
+}
+
 // Qualify only an exact bare reference. Descriptive source text may carry side roles or
 // other confirmation guidance and must remain verbatim, including unmanaged products.
 export function getPublicDownloadThread(productSlug: string, thread: string): string {

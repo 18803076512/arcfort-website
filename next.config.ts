@@ -8,6 +8,28 @@ import {
 } from "./lib/content/product-redirects";
 import { siteConfig } from "./lib/content/site";
 
+import { productImageAssets } from "./lib/data/product-image-assets";
+import { getProductImageHold } from "./lib/content/product-image-holds";
+import visualChecks from "./data/evidence/product-image-visual-checks.json";
+
+// Restrict the optimizer too, including requests for previously cached images.
+// One brace pattern keeps the list within Next's localPatterns limit.
+const productImageNames = productImageAssets
+  .filter(
+    (asset) =>
+      Object.hasOwn(visualChecks, asset.assetId) &&
+      asset.publicationStatus !== "blocked" &&
+      !getProductImageHold(asset.publicPath),
+  )
+  .map(({ publicPath }) => {
+    if (!/^\/images\/products\/[A-Za-z0-9_-]+\.(?:jpe?g|avif|png|webp)$/.test(publicPath)) {
+      throw new Error("Expected a literal product image filename.");
+    }
+    return publicPath.slice("/images/products/".length);
+  });
+const productImagePattern =
+  productImageNames.length > 1 ? "{" + productImageNames.join(",") + "}" : productImageNames[0];
+
 const isDevelopment = process.env.NODE_ENV === "development";
 const analyticsScriptOrigin = "https://www.googletagmanager.com";
 const analyticsCollectionOrigins = [
@@ -89,6 +111,11 @@ const nextConfig: NextConfig = {
   compress: true,
   poweredByHeader: false,
   images: {
+    localPatterns: [
+      { pathname: "/images/site/**" },
+      { pathname: "/_next/static/media/**" },
+      ...(productImagePattern ? [{ pathname: "/images/products/" + productImagePattern }] : []),
+    ],
     deviceSizes: [
       384, 390, 430, 640, 750, 828, 1080, 1200, 1440, 1600, 1920, 2048, 2560, 2880, 3840,
     ],
