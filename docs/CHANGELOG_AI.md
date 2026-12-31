@@ -4,6 +4,34 @@ This append-only log records substantial Codex work so future sessions can under
 why it changed and which risks remain. Add the newest entry at the top, below this introduction. Do
 not include secrets, buyer PII, private prospect data or unconfirmed claims.
 
+## 2026-12-31 - Illustrate identification views and correct two catalog references
+
+- **Task** — Continue the unbranded-media review from `c6da37f`. Help buyers identify the 13
+  items whose legacy images are withheld without inferring product specifications.
+- **Files Changed** — Update ProductPhotoGuide, PhotoGuideIcon, ProductDetailTemplate, the
+  product adapter, identification and RFQ helpers, topic links, product search and public
+  hydration tests. Update the product import CSV, its derived runtime, download and shadow
+  files, the catalog audit, readiness report and image governance notes.
+- **Data Changed** — Correct the AF-MIG-MS-0032 source note. Page 19 shows a connector.
+  Withhold the unsupported material for AF-CON-SE-0040 in both the catalog and public CSV.
+  Keep every SKU, URL, draft, compatibility, rights and media status. No external data writes.
+- **Visual Changes** — Add 13 original line icons to the illustrated instructions. The
+  labeled illustrations accompany buyer tasks only. Keep the 13 old main images withheld.
+  Reuse selection questions across the technical prompt, FAQ and contact drafts. Retain
+  the wire feeder's dedicated FAQ and include explicit scope questions for two items.
+- **SEO Impact** — Keep canonicals and indexability. Align visible FAQ text and schema.
+  Direct four pages to guides for their purchasing tasks. No new product image metadata.
+- **Validation** — Product, RFQ, technical, image and compatibility checks, typecheck, lint,
+  production build, static SEO, snippet, link and performance checks. Inspect the 13 guides,
+  compare the public list and confirm that each quote link carries the correct full SKU.
+- **Known Issues** — Local candidate only. The 13 icons do not resolve the missing photo
+  evidence. All 40 public items still lack an approved exact main image. Three drafts remain
+  blocked. No actual inquiry, production change or provider verification.
+- **Reusable Knowledge Added** — Record the boundaries for illustrated guidance and
+  full-SKU review in `knowledge-base/assets/product-image-governance.md`.
+- **Next Recommended Action** — Obtain an authorized existing photo of the standalone
+  switch, its mounting and leads, and a matching electrode record with material evidence.
+
 ## 2026-12-31 - Screen product references for manufacturer information and logos
 
 - **Task** — Continue the local catalog candidate from `4647daa`. Source reusable neutral

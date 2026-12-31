@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "authority": "repository-shadow",
-  "sourceRevision": "4109792870440eb998f1067391b9fab1cc05d433bedae0d1e035563b7785b7fb",
-  "batchId": "f465495c-43d0-5932-9ca5-f9210ea6488b",
+  "sourceRevision": "32b0a32e08e92b867a354f16172cdc832fca2243f6a197c202025ca70f602a7a",
+  "batchId": "1fd7a408-f09c-5f87-b901-076b10c255c0",
   "sourceFiles": [
     {
       "path": "data/import/products.csv",
-      "sha256": "8cfb518a5c05f5ff99ceca3817e7a9554b256be771c57b8017dbe091ee388291"
+      "sha256": "86de033c008cfba2e9bc0d36d3e7403479f0fe6307ec3749de93ac2739161597"
     },
     {
       "path": "data/assets/product-image-assets.csv",
@@ -748,12 +748,12 @@
         "name_zh": null,
         "product_type": "welding-consumable",
         "source_type": "official_catalog",
-        "source_reference": "Renqiu Ailesen welding catalog PDF visual review; PDF page 58; exact product data requires RFQ confirmation.",
+        "source_reference": "Renqiu Ailesen welding catalog PDF page 58 reviewed on 2026-12-31. The family overview does not establish the electrode variant or material.",
         "raw_snapshot": {
           "short_description": "Spot Welding Electrode for resistance spot welding electrode replacement and maintenance. Compatibility and ordering details can be confirmed by sample, drawing or model reference.",
           "description": "Spot Welding Electrode is a current-carrying contact component used to apply force and electrical current in a compatible resistance spot welding setup. For resistance spot welding electrode replacement and maintenance, check electrode material requirement, tip profile, shank interface, dimensions and machine holder reference. Send a photo of the current part, a drawing or the model reference so we can review the fit before quoting. For mixed orders, list the quantity for each item and the destination country. Small trial orders are available for selected standard products. For private-label packaging, include your artwork and packing requirements so we can confirm the minimum order quantity and lead time.",
           "application": "resistance spot welding electrode replacement and maintenance",
-          "notes_internal": "Catalog visually confirms spot welding electrode products. Copper grade, cap style, shank size and compatible holder must be confirmed by drawing or sample. Main image assigned from local product photo or Renqiu Ailesen catalog crop on 2026-06-29; replace with confirmed white-background product photo when available."
+          "notes_internal": "Confirm material, grade, contact face, shank and holder interface against a drawing or sample record. The historical photo is shared with AF-PLA-NZ-0008. Keep the legacy image on hold."
         }
       },
       {
@@ -892,12 +892,12 @@
         "name_zh": null,
         "product_type": "welding-consumable",
         "source_type": "official_catalog",
-        "source_reference": "Renqiu Ailesen welding catalog PDF visual review; PDF pages 19-21; exact product data requires RFQ confirmation.",
+        "source_reference": "Renqiu Ailesen welding catalog PDF pages 19-21 reviewed on 2026-12-31. These pages do not identify a standalone MIG torch switch.",
         "raw_snapshot": {
           "short_description": "MIG Torch Switch for MIG/MAG torch control repair and switch replacement. Compatibility and ordering details can be confirmed by sample, drawing or model reference.",
           "description": "MIG Torch Switch is a torch-handle control component used to start the welding sequence on a compatible MIG/MAG torch and power source. For MIG/MAG torch control repair and switch replacement, check torch handle, switch profile, mounting method, lead arrangement and equipment control connection. Send a photo of the current part, a drawing or the model reference so we can review the fit before quoting. For mixed orders, list the quantity for each item and the destination country. Small trial orders are available for selected standard products. For private-label packaging, include your artwork and packing requirements so we can confirm the minimum order quantity and lead time.",
           "application": "MIG/MAG torch control repair and switch replacement",
-          "notes_internal": "Switch appearance is visible in catalog. Exact torch series and wiring details must be confirmed by sample or drawing. Main image assigned from local product photo or Renqiu Ailesen catalog crop on 2026-06-29; replace with confirmed white-background product photo when available."
+          "notes_internal": "Page 19 shows a connector. Page 7 lists a switch line. Neither identifies this switch. Require the switch front and rear, mounting points and lead ends with a matching part reference or drawing. Keep the legacy image on hold."
         }
       },
       {
@@ -1675,7 +1675,7 @@
         "raw_snapshot": {
           "main_image": "/images/products/spot-welding-electrode.jpg",
           "gallery_images": [],
-          "material": "Copper material - specific grade to be confirmed",
+          "material": "Available upon request",
           "size": "Available upon request",
           "thread": "Available upon request",
           "compatible_brand": "Contact us for details",
@@ -30795,7 +30795,7 @@
     ],
     "import_rows": [
       {
-        "id": "d474f1e1-28df-553d-864d-e6dab78a0be9",
+        "id": "7ca8b5a0-ab3a-5da8-a337-062445a4683f",
         "row_number": 28,
         "source_record_key": "AF-ACC-CC-0012",
         "normalized_payload": {
@@ -30840,7 +30840,7 @@
         ]
       },
       {
-        "id": "0ecb32ce-1dee-5154-b573-74fe6a3c0a5d",
+        "id": "e0f7c936-565e-54c3-a055-e4262f00d7bd",
         "row_number": 30,
         "source_record_key": "AF-ACC-DC-0014",
         "normalized_payload": {
@@ -30885,7 +30885,7 @@
         ]
       },
       {
-        "id": "7ef3e373-190a-5756-9578-969e7f99e889",
+        "id": "a9e49845-4cb9-5de6-80da-cbe979351a61",
         "row_number": 42,
         "source_record_key": "AF-ACC-FA-0041",
         "normalized_payload": {
@@ -30931,7 +30931,7 @@
         ]
       },
       {
-        "id": "eab29835-e069-5c6e-aed5-e7e121906347",
+        "id": "b783dbaa-f936-5643-bfbd-75c00947c447",
         "row_number": 44,
         "source_record_key": "AF-ACC-FM-0043",
         "normalized_payload": {
@@ -30977,7 +30977,7 @@
         ]
       },
       {
-        "id": "dfcda3fb-92f2-55ca-8363-3a48ee5b292c",
+        "id": "1071ca76-2f1e-51ef-bbf5-854343cc140b",
         "row_number": 27,
         "source_record_key": "AF-ACC-GC-0011",
         "normalized_payload": {
@@ -31022,7 +31022,7 @@
         ]
       },
       {
-        "id": "a2ec3ec1-4a8c-58ee-8822-76311cbc4c99",
+        "id": "484a5b80-40e1-5d5c-9ccb-1bf6c9ba6b53",
         "row_number": 43,
         "source_record_key": "AF-ACC-PC-0042",
         "normalized_payload": {
@@ -31068,7 +31068,7 @@
         ]
       },
       {
-        "id": "7ae242c3-b743-5d43-882e-ac8a71595032",
+        "id": "59f077c5-0839-5bb2-a4df-c819170ab993",
         "row_number": 40,
         "source_record_key": "AF-ACC-RT-0039",
         "normalized_payload": {
@@ -31114,7 +31114,7 @@
         ]
       },
       {
-        "id": "9fbac410-e05c-54d9-9edf-015f8c0f747e",
+        "id": "21353396-a89c-575f-9ee1-a08cee5ef06b",
         "row_number": 39,
         "source_record_key": "AF-ACC-SA-0038",
         "normalized_payload": {
@@ -31160,7 +31160,7 @@
         ]
       },
       {
-        "id": "873b5e4c-a76e-5a61-9011-68b23673ce4b",
+        "id": "6f690278-8020-5d33-8d4f-7c4eef3ff32e",
         "row_number": 29,
         "source_record_key": "AF-ACC-WC-0013",
         "normalized_payload": {
@@ -31205,7 +31205,7 @@
         ]
       },
       {
-        "id": "95cd23e0-8bf6-528f-8737-66e6094d91d3",
+        "id": "cd19caec-eb01-5cae-9f39-267444225630",
         "row_number": 31,
         "source_record_key": "AF-ACC-WM-0015",
         "normalized_payload": {
@@ -31249,7 +31249,7 @@
         ]
       },
       {
-        "id": "0032dedc-1006-5fdb-9f6d-774aeeaf5baf",
+        "id": "04b2af55-226f-501c-9177-c2d1959f3b6a",
         "row_number": 24,
         "source_record_key": "AF-CON-EH-0010",
         "normalized_payload": {
@@ -31294,7 +31294,7 @@
         ]
       },
       {
-        "id": "7a07f3d4-70ce-594c-81ef-3ce228d81520",
+        "id": "192363ca-382d-5c88-9535-1479239e318e",
         "row_number": 25,
         "source_record_key": "AF-CON-EL-0011",
         "normalized_payload": {
@@ -31339,7 +31339,7 @@
         ]
       },
       {
-        "id": "848ae4c8-2fe6-5996-8d0b-d048598d1720",
+        "id": "c106f56a-edfc-5486-868b-015a992a62aa",
         "row_number": 41,
         "source_record_key": "AF-CON-SE-0040",
         "normalized_payload": {
@@ -31353,7 +31353,7 @@
           "description": "Spot Welding Electrode is a current-carrying contact component used to apply force and electrical current in a compatible resistance spot welding setup. For resistance spot welding electrode replacement and maintenance, check electrode material requirement, tip profile, shank interface, dimensions and machine holder reference. Send a photo of the current part, a drawing or the model reference so we can review the fit before quoting. For mixed orders, list the quantity for each item and the destination country. Small trial orders are available for selected standard products. For private-label packaging, include your artwork and packing requirements so we can confirm the minimum order quantity and lead time.",
           "mainImage": "/images/products/spot-welding-electrode.jpg",
           "galleryImages": [],
-          "material": "Copper material - specific grade to be confirmed",
+          "material": "Available upon request",
           "size": "Available upon request",
           "thread": "Available upon request",
           "compatibleBrand": "Contact us for details",
@@ -31371,13 +31371,13 @@
           "status": "active",
           "dataStatus": "needs_review",
           "sourceType": "official_catalog",
-          "sourceReference": "Renqiu Ailesen welding catalog PDF visual review; PDF page 58; exact product data requires RFQ confirmation.",
+          "sourceReference": "Renqiu Ailesen welding catalog PDF page 58 reviewed on 2026-12-31. The family overview does not establish the electrode variant or material.",
           "verifiedBy": "Codex PDF visual audit",
           "verifiedDate": "2026-06-29",
           "imageStatus": "supplier_photo",
           "compatibilityStatus": "unverified",
           "oemStatus": "unknown",
-          "notesInternal": "Catalog visually confirms spot welding electrode products. Copper grade, cap style, shank size and compatible holder must be confirmed by drawing or sample. Main image assigned from local product photo or Renqiu Ailesen catalog crop on 2026-06-29; replace with confirmed white-background product photo when available."
+          "notesInternal": "Confirm material, grade, contact face, shank and holder interface against a drawing or sample record. The historical photo is shared with AF-PLA-NZ-0008. Keep the legacy image on hold."
         },
         "errors": [],
         "warnings": [
@@ -31385,7 +31385,7 @@
         ]
       },
       {
-        "id": "3d281fd2-07e2-5a78-bfb8-0ffeac1b4838",
+        "id": "ddab767b-18bb-5615-8684-e3478e6d1f43",
         "row_number": 26,
         "source_record_key": "AF-CON-WW-0012",
         "normalized_payload": {
@@ -31430,7 +31430,7 @@
         ]
       },
       {
-        "id": "8156b0b4-f274-589f-903f-67684f6292a1",
+        "id": "9b4b35ea-caba-54c5-96a7-907126baf51f",
         "row_number": 38,
         "source_record_key": "AF-MAC-SG-0037",
         "normalized_payload": {
@@ -31476,7 +31476,7 @@
         ]
       },
       {
-        "id": "987be3dd-a84d-5e1d-9ebf-0fbd2e271331",
+        "id": "d7c4e9f2-3522-5626-97d0-2cf84e53dadc",
         "row_number": 34,
         "source_record_key": "AF-MAC-WF-0033",
         "normalized_payload": {
@@ -31522,7 +31522,7 @@
         ]
       },
       {
-        "id": "e9860a1c-1f9c-5154-b715-9f5fcfff1c38",
+        "id": "d0c9bfc8-0a27-594c-9db1-0aa54791233d",
         "row_number": 2,
         "source_record_key": "AF-MIG-CT-0004",
         "normalized_payload": {
@@ -31568,7 +31568,7 @@
         ]
       },
       {
-        "id": "34464151-3b5f-591c-ae52-ea26f7c57435",
+        "id": "6f02c1e1-834f-5196-aaf8-03529eb752be",
         "row_number": 3,
         "source_record_key": "AF-MIG-CT-0005",
         "normalized_payload": {
@@ -31614,7 +31614,7 @@
         ]
       },
       {
-        "id": "3cf14ded-ad77-56a6-af0b-9f590234c45c",
+        "id": "5e10f08b-7696-51af-9c0a-8b75e7cbebc8",
         "row_number": 4,
         "source_record_key": "AF-MIG-CT-0006",
         "normalized_payload": {
@@ -31660,7 +31660,7 @@
         ]
       },
       {
-        "id": "27c32257-869c-5259-8021-3fec988a0d4e",
+        "id": "2ea4ac70-0b28-528f-a3f2-7c72b07b86d0",
         "row_number": 7,
         "source_record_key": "AF-MIG-DF-0003",
         "normalized_payload": {
@@ -31705,7 +31705,7 @@
         ]
       },
       {
-        "id": "5c402c67-0313-54d3-a232-fb31fd7b47b1",
+        "id": "10ba1536-c5ff-503b-ab8b-df12cc0f10fd",
         "row_number": 6,
         "source_record_key": "AF-MIG-GN-0008",
         "normalized_payload": {
@@ -31755,7 +31755,7 @@
         ]
       },
       {
-        "id": "3797877f-8f5c-5f90-a1ca-c06f795ad377",
+        "id": "8f610293-c3fe-5b13-939e-1fafd014beb5",
         "row_number": 33,
         "source_record_key": "AF-MIG-MS-0032",
         "normalized_payload": {
@@ -31787,13 +31787,13 @@
           "status": "active",
           "dataStatus": "needs_review",
           "sourceType": "official_catalog",
-          "sourceReference": "Renqiu Ailesen welding catalog PDF visual review; PDF pages 19-21; exact product data requires RFQ confirmation.",
+          "sourceReference": "Renqiu Ailesen welding catalog PDF pages 19-21 reviewed on 2026-12-31. These pages do not identify a standalone MIG torch switch.",
           "verifiedBy": "Codex PDF visual audit",
           "verifiedDate": "2026-06-29",
           "imageStatus": "supplier_photo",
           "compatibilityStatus": "unverified",
           "oemStatus": "unknown",
-          "notesInternal": "Switch appearance is visible in catalog. Exact torch series and wiring details must be confirmed by sample or drawing. Main image assigned from local product photo or Renqiu Ailesen catalog crop on 2026-06-29; replace with confirmed white-background product photo when available."
+          "notesInternal": "Page 19 shows a connector. Page 7 lists a switch line. Neither identifies this switch. Require the switch front and rear, mounting points and lead ends with a matching part reference or drawing. Keep the legacy image on hold."
         },
         "errors": [],
         "warnings": [
@@ -31801,7 +31801,7 @@
         ]
       },
       {
-        "id": "5e03614d-c3da-51dd-baa1-d95933ca7a14",
+        "id": "eefd97e8-b20d-501b-b91b-d41cd4a8fe9e",
         "row_number": 32,
         "source_record_key": "AF-MIG-MT-0031",
         "normalized_payload": {
@@ -31847,7 +31847,7 @@
         ]
       },
       {
-        "id": "272611b7-90e6-5084-adf1-4156787ed464",
+        "id": "8e40bda8-3af6-59e8-93f3-9816c19957a9",
         "row_number": 9,
         "source_record_key": "AF-MIG-SN-0010",
         "normalized_payload": {
@@ -31892,7 +31892,7 @@
         ]
       },
       {
-        "id": "56bafeb9-668e-5497-83a7-815893f803f3",
+        "id": "fe314bfb-a2a1-5eef-9851-7e1000b4517a",
         "row_number": 5,
         "source_record_key": "AF-MIG-TH-0007",
         "normalized_payload": {
@@ -31938,7 +31938,7 @@
         ]
       },
       {
-        "id": "0f3a45a5-2adc-54c4-bbd7-02f175febce8",
+        "id": "bd491f93-c92b-5a93-a8c0-bf80375750b2",
         "row_number": 8,
         "source_record_key": "AF-MIG-TL-0009",
         "normalized_payload": {
@@ -31984,7 +31984,7 @@
         ]
       },
       {
-        "id": "ba766bb3-7123-550f-8955-3d2bd0432f8e",
+        "id": "8dc6917b-4b21-5dd8-a48b-a95bf551ab66",
         "row_number": 22,
         "source_record_key": "AF-PLA-CT-0012",
         "normalized_payload": {
@@ -32029,7 +32029,7 @@
         ]
       },
       {
-        "id": "38aad0e2-1deb-5a70-b4eb-37b144889c25",
+        "id": "4fca71aa-060c-580a-a68c-b8e11a3f8e11",
         "row_number": 17,
         "source_record_key": "AF-PLA-EL-0007",
         "normalized_payload": {
@@ -32075,7 +32075,7 @@
         ]
       },
       {
-        "id": "f2e5de74-b86a-5502-b963-e61304cd785e",
+        "id": "e380803e-7749-5edb-ad99-9ddb33783aae",
         "row_number": 18,
         "source_record_key": "AF-PLA-NZ-0008",
         "normalized_payload": {
@@ -32121,7 +32121,7 @@
         ]
       },
       {
-        "id": "b8328a99-8a15-5ddd-a158-19a8c7cccd11",
+        "id": "b3bfc3de-8062-5742-985a-2aea89276794",
         "row_number": 35,
         "source_record_key": "AF-PLA-PT-0034",
         "normalized_payload": {
@@ -32167,7 +32167,7 @@
         ]
       },
       {
-        "id": "beced95e-332c-5953-85a7-a5d92b2a1b72",
+        "id": "2499ec2e-bef0-5823-b7f7-091870ad589f",
         "row_number": 21,
         "source_record_key": "AF-PLA-RC-0011",
         "normalized_payload": {
@@ -32211,7 +32211,7 @@
         ]
       },
       {
-        "id": "199701ce-1074-5d89-a398-2af3c07aaa7a",
+        "id": "3c589b98-0432-5d32-9a8d-4cc2acee30bd",
         "row_number": 20,
         "source_record_key": "AF-PLA-SH-0010",
         "normalized_payload": {
@@ -32256,7 +32256,7 @@
         ]
       },
       {
-        "id": "e303e8eb-9d6d-5162-95fc-7c979c401c19",
+        "id": "3d714b65-bf1f-5edc-96be-e54d11abec62",
         "row_number": 19,
         "source_record_key": "AF-PLA-SR-0009",
         "normalized_payload": {
@@ -32302,7 +32302,7 @@
         ]
       },
       {
-        "id": "12b458b3-6503-5705-8e7b-96e85d752eb3",
+        "id": "5299e925-74f0-5a2e-b863-0cfc7969e5ee",
         "row_number": 23,
         "source_record_key": "AF-PLA-TS-0013",
         "normalized_payload": {
@@ -32348,7 +32348,7 @@
         ]
       },
       {
-        "id": "ef4557a6-5efb-5063-b3d2-216db57a9aa6",
+        "id": "300b42d7-bf20-5f0e-af7f-b695f1c08353",
         "row_number": 15,
         "source_record_key": "AF-TIG-BC-0011",
         "normalized_payload": {
@@ -32393,7 +32393,7 @@
         ]
       },
       {
-        "id": "3b8e239e-36a2-5da4-83f2-da1cd70d24a3",
+        "id": "3036dadf-eb1f-540d-a763-f8098a834a0a",
         "row_number": 13,
         "source_record_key": "AF-TIG-CB-0005",
         "normalized_payload": {
@@ -32439,7 +32439,7 @@
         ]
       },
       {
-        "id": "cd77ba33-94a7-59a9-9168-edea73adce39",
+        "id": "202742e0-1c8e-5752-9bf2-4bd5b5bbe50e",
         "row_number": 10,
         "source_record_key": "AF-TIG-CC-0007",
         "normalized_payload": {
@@ -32485,7 +32485,7 @@
         ]
       },
       {
-        "id": "75d98556-0d27-531c-91d9-842a8296e5b5",
+        "id": "8cbc1d51-80a5-59fe-8a8a-dc4f350502b1",
         "row_number": 11,
         "source_record_key": "AF-TIG-CC-0008",
         "normalized_payload": {
@@ -32531,7 +32531,7 @@
         ]
       },
       {
-        "id": "8e3f7376-795c-562c-8c5a-95ad6b419fc0",
+        "id": "bedf48e4-3f88-5329-89c7-ac5f5bdb37aa",
         "row_number": 12,
         "source_record_key": "AF-TIG-CL-0009",
         "normalized_payload": {
@@ -32577,7 +32577,7 @@
         ]
       },
       {
-        "id": "4d1f7f52-ee0f-5baa-af7e-c42002186347",
+        "id": "9f7b8ef3-6875-55dc-a763-170ff2691d77",
         "row_number": 14,
         "source_record_key": "AF-TIG-GL-0010",
         "normalized_payload": {
@@ -32623,7 +32623,7 @@
         ]
       },
       {
-        "id": "26ab3a4d-4e37-5e93-ab2e-0304d577926c",
+        "id": "212fb196-46a2-5bf0-b0f2-d39841f5cbb3",
         "row_number": 16,
         "source_record_key": "AF-TIG-TE-0012",
         "normalized_payload": {
@@ -32668,7 +32668,7 @@
         ]
       },
       {
-        "id": "3abb15ee-2622-58ca-9f07-9cc04c0bfcdc",
+        "id": "e98ee15a-960e-5788-b7c2-db9eb4ea960f",
         "row_number": 37,
         "source_record_key": "AF-TIG-TS-0036",
         "normalized_payload": {
@@ -32715,7 +32715,7 @@
         ]
       },
       {
-        "id": "15678d0f-5e32-5014-bffb-c4e00a4ff05b",
+        "id": "7d8c17df-719b-5978-8f22-cf26220b4275",
         "row_number": 36,
         "source_record_key": "AF-TIG-TT-0035",
         "normalized_payload": {

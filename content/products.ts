@@ -7,6 +7,7 @@ import {
 } from "../lib/content/schemas.ts";
 import { isUnconfirmedValue } from "../lib/content/display.ts";
 import { getProductBuyingProfile } from "../lib/content/product-buying-profiles.ts";
+import { getProductIdentification } from "../lib/content/product-identification.ts";
 import { isLegacyProductPath } from "../lib/content/product-redirects.ts";
 import { getProductTechnicalSpecificationProjection } from "../lib/content/product-technical-facts.ts";
 import { getPublicProductCommercialTerms } from "../lib/content/public-commercial-terms.ts";
@@ -151,10 +152,14 @@ function createFaq(product: ArcfortProductData) {
     return buyingProfile.faq;
   }
 
+  const identification = getProductIdentification(product.sku, product.name);
   return [
     {
-      question: `What information is needed for ${product.name} quotation?`,
+      question: identification
+        ? `What should I include in a quote request for ${product.name}?`
+        : `What information is needed for ${product.name} quotation?`,
       answer:
+        identification?.quotation ??
         "Please send quantity, drawing, product photo, reference part details, compatible reference number, packaging requirement and destination country when available.",
     },
     {

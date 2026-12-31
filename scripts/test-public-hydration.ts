@@ -875,6 +875,8 @@ async function verifyProductGalleryHydration(browser: Browser) {
       const guide = page.locator('main [data-snippet-region="product-visual"]').first();
       assert.ok(await guide.getByRole("heading", { name: title, exact: true }).isVisible(), sku);
       assert.equal(await guide.locator("img").count(), 0, sku);
+      assert.ok(await guide.locator('svg[data-photo-cue][aria-hidden="true"]').isVisible(), sku);
+      assert.ok(await guide.getByText("Example illustration", { exact: true }).isVisible(), sku);
       assert.equal(await guide.getByRole("listitem").count(), 3, sku);
       assert.ok(await guide.getByText(cue, { exact: true }).isVisible(), sku);
       assert.ok(await guide.getByText("No photo?", { exact: true }).isVisible(), sku);

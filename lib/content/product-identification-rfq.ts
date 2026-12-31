@@ -1,6 +1,7 @@
 import { products } from "../../content/products.ts";
 import { getProductBuyingProfile } from "./product-buying-profiles.ts";
 import { getProductSelectionChecklist } from "./product-copy-profiles.ts";
+import { getRequestedPartChoices } from "./product-identification.ts";
 
 // Identification questions only: these do not supply a specification or establish fit.
 // CT0006 shares contact-tip questions, not 15AK membership or catalog dimensions.
@@ -49,8 +50,10 @@ export function getProductIdentificationRfqFields(sku: string) {
   const selection = getProductSelectionChecklist(product.title);
   if (!selection) return undefined;
 
+  const choices = getRequestedPartChoices(sku);
   return [
     "Quantity per item and destination country:",
+    ...(choices ? [`Part needed (${choices}):`] : []),
     `Your requirements (${selection}):`,
     "Model, drawing, sample photo or part reference:",
     "Standard packing or OEM requirements:",

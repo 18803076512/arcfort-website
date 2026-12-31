@@ -136,3 +136,23 @@ only when no equipment photo is eligible.
 See [the source audit](../../docs/product-image-source-audit.md) for the separate external
 identification references and conditions on reuse. Keep the reference files outside public assets
 while exact identity is unresolved.
+
+## 2026-12-31 — Illustrated photo instructions
+
+Use the small line drawings in `components/content/PhotoGuideIcon.tsx` only to help the
+buyer frame an existing part. These UI icons carry no manufacturer or scale information.
+Keep the example caption and the equivalent text instructions together. Never load an
+instruction drawing into the product asset registry, quote preview, structured data or sitemap.
+The photo guide follows the image hold. The part questions in
+`lib/content/product-identification.ts` stay attached to the complete SKU after a future
+approved photo replacement.
+
+Use the full identifier throughout review. For example, AF-CON-WW-0012 and AF-ACC-CC-0012
+are different items. Retain any incoming labels in private evidence, then verify a separate
+unmarked image, exact-item basis and website-use permission before publication. A checked
+box in a local collection worksheet provides no approval.
+
+For AF-MIG-MS-0032 distinguish a standalone control from leads and a plug. For AF-CON-SE-0040
+ask for the electrode form before seeking its dimensions. The company catalog shows a family
+on page 58. It cannot establish the material of the requested part. Test the public CSV as
+well as the on-page record after any change.

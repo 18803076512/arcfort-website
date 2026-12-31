@@ -69,7 +69,17 @@ export function getBuyerGuideForCategory(categorySlug: string) {
   return guideByCategorySlug[categorySlug] ?? generalRfqGuide;
 }
 
+// Prefer the buying task over the size of an article's related-product list.
+const identificationGuides: Record<string, BuyerGuideLink> = {
+  "mig-torch-switch": generalRfqGuide,
+  "tig-welding-torch": guideByCategorySlug["tig-torch-parts"],
+  "electrode-holder": guideByCategorySlug["welding-accessories"],
+  "wire-feeder-accessories": guideByCategorySlug["welding-machines"],
+};
+
 export function getBuyerGuideForProduct(productSlug: string, categorySlug: string) {
+  if (Object.hasOwn(identificationGuides, productSlug)) return identificationGuides[productSlug];
+
   const matchedGuide = guides
     .filter((guide) => guide.productSlugs.includes(productSlug))
     .sort((left, right) => {

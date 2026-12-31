@@ -2,7 +2,12 @@
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { readCsvFile } from "./product-import-utils.ts";
 import { products as catalog } from "../content/products.ts";
+import { getProductBuyingProfile } from "../lib/content/product-buying-profiles.ts";
+import { getProductSelectionChecklist } from "../lib/content/product-copy-profiles.ts";
+import { getProductIdentification } from "../lib/content/product-identification.ts";
+import { getProductIdentificationRfqFields } from "../lib/content/product-identification-rfq.ts";
 import {
   getContactTipCatalogLength,
   getProductCardSpecificationRows,
@@ -16,6 +21,61 @@ function catalogProduct(sku: string) {
   const product = catalog.find((item) => item.sku === sku);
   assert.ok(product, `Missing catalog item: ${sku}`);
   return product;
+}
+
+// The catalog shows a family on page 58. It gives no material for this part.
+// Guard the downloadable list independently of the on-page product projection.
+const spotElectrode = catalogProduct("AF-CON-SE-0040");
+assert.ok(spotElectrode.missingFields.includes("Material"));
+for (const csvPath of [
+  "data/import/products.csv",
+  "public/downloads/arcfort-public-product-list.csv",
+]) {
+  const { headers, dataRows } = readCsvFile(csvPath);
+  const matches = dataRows.filter((row) => row[headers.indexOf("sku")] === spotElectrode.sku);
+  assert.equal(matches.length, 1, csvPath);
+  assert.equal(matches[0][headers.indexOf("material")], "Available upon request", csvPath);
+}
+
+const identificationChecks = new Map([
+  ["AF-CON-EH-0010", /electrode size range/],
+  ["AF-CON-WW-0012", /spool format/],
+  ["AF-ACC-WC-0013", /conductor cross-section/],
+  ["AF-ACC-DC-0014", /plug or socket/],
+  ["AF-MIG-MT-0031", /cooling arrangement/],
+  ["AF-MIG-MS-0032", /switch alone.*leads or plug.*switch with wiring/],
+  ["AF-MAC-WF-0033", /power-source connection/],
+  ["AF-TIG-TT-0035", /head style/],
+  ["AF-MAC-SG-0037", /fastener range/],
+  ["AF-ACC-SA-0038", /accessory type/],
+  ["AF-CON-SE-0040", /electrode cap.*straight electrode.*another type/],
+  ["AF-ACC-FA-0041", /wire feeder model/],
+  ["AF-ACC-FM-0043", /required flow range/],
+]);
+
+for (const [sku, expected] of identificationChecks) {
+  const product = catalogProduct(sku);
+  const identification = getProductIdentification(sku, product.title);
+  const selection = getProductSelectionChecklist(product.title);
+  assert.ok(identification && selection, sku);
+  assert.ok(identification.confirmation.includes(selection), sku);
+  assert.match(identification.confirmation, expected, sku);
+  if (sku === "AF-MAC-WF-0033") {
+    assert.deepEqual(product.faq, getProductBuyingProfile(product.slug)?.faq);
+    continue;
+  }
+  const answer = product.faq[0].answer;
+  assert.match(answer, expected, sku);
+  assert.ok(answer.includes(selection), sku);
+  assert.match(answer, /quantity per item, destination country and packing requirements/, sku);
+  const draft = getProductIdentificationRfqFields(sku);
+  assert.ok(draft, sku);
+  assert.match(draft.join(" "), expected, sku);
+}
+for (const item of catalog) {
+  if (!identificationChecks.has(item.sku)) {
+    assert.equal(getProductIdentification(item.sku, item.title), undefined, item.sku);
+  }
 }
 
 for (const [sku, process] of [

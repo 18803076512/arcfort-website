@@ -6,6 +6,22 @@ Public catalog: `/downloads/renqiu-ailesen-welding-catalog.pdf`
 
 Audit date: 2026-06-29
 
+## Correction dated 2026-12-31
+
+This correction supersedes the two assessments below where they conflict with the source PDF.
+The original 2026-06-29 review is retained for comparison. Page numbers include the cover.
+
+- **AF-MIG-MS-0032**. Pages 19–21 do not identify a standalone MIG torch switch. The image
+  previously taken from page 19 shows a connector. The switch line on page 7 is a separate
+  component. Request a matching switch photo or drawing with mounting and lead details.
+- **AF-CON-SE-0040**. Page 58 shows spot welding electrode families. It gives no material or
+  grade for this item. The former material entry “Copper material - specific grade to be
+  confirmed” lacked supporting evidence. Confirm the material and variant from a record for
+  the exact part before quoting either value.
+
+Both products remain under review. See the [image source review](product-image-source-audit.md)
+for the separate photo holds.
+
 ## Extraction Notes
 
 - PDF pages 1-2 contain extractable text.
