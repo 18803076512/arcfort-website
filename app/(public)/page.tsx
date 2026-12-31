@@ -4,6 +4,7 @@ import { ProductGrid } from "@/components/content/ProductGrid";
 import { StructuredData } from "@/components/content/StructuredData";
 import { HomeHero } from "@/components/home/HomeHero";
 import { HomeInquiryCta } from "@/components/home/HomeInquiryCta";
+import { getSystemPreview } from "@/lib/content/product-previews";
 import { ProductSystemCard } from "@/components/home/ProductSystemCard";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Container } from "@/components/ui/Container";
@@ -103,8 +104,7 @@ export default function Home() {
                   href={`/products/${system.categorySlug}`}
                   title={system.systemName}
                   range={system.range}
-                  image={system.image}
-                  alt={`${system.systemName} product range from ArcFort Weld`}
+                  preview={getSystemPreview(system.categorySlug)}
                 />
               );
             })}

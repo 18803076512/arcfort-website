@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { applications } from "../content/applications.ts";
 import { productCategories } from "../content/categories.ts";
 import { guides } from "../content/guides.ts";
+import { products } from "../content/products.ts";
 import { getProductBuyingProfile } from "../lib/content/product-buying-profiles.ts";
 import { arcfortProducts } from "../lib/data/products.ts";
 
@@ -88,12 +89,9 @@ const templateSource = readFileSync(
 assert.match(templateSource, /productSlug === "robot-welding-torch"/);
 assert.match(templateSource, /installed torch label/);
 
-const productAdapterSource = readFileSync(
-  new URL("../content/products.ts", import.meta.url),
-  "utf8",
-);
-assert.match(productAdapterSource, /product\.slug === "robot-welding-torch"/);
-assert.match(productAdapterSource, /return "MIG\/MAG"/);
-assert.match(productAdapterSource, /process: getConsumableProcess\(product\)/);
+const displayedProduct = products.find((product) => product.sku === data.sku);
+assert.ok(displayedProduct?.kind === "welding-consumable");
+assert.equal(displayedProduct.process, "MIG/MAG");
+assert.equal(displayedProduct.compatibilityStatus, data.compatibilityStatus);
 
 console.log("Robotic MIG/MAG welding torch content tests passed.");

@@ -45,14 +45,14 @@ export function mediaFixture(filter: MediaFilters): MediaData {
       ...common,
       id: "asset-1",
       key: "Synthetic main reference",
-      thumbnail: "/images/products/mig-tip-holder-for-mb15.jpg",
+      thumbnail: "/images/products/mig-tip-holder-for-mb15-catalog.jpg",
       assignments: [{ id: "mapping-1", variantId: id, sku, role: "main" }],
     },
     {
       ...common,
       id: "asset-2",
       key: "Synthetic unassigned reference",
-      thumbnail: "/images/products/mig-torch-liner.jpg",
+      thumbnail: "/images/products/mig-torch-liner-catalog.jpg",
       assignments: [],
     },
     {

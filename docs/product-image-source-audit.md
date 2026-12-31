@@ -1,5 +1,74 @@
 # Product Image Source Audit
 
+## 2026-12-31 — Separate local review files from public delivery
+
+This local candidate supersedes the direct-URL limitation of the earlier rendering change below.
+The 119 recorded keys still resolve to their original bytes. Only the 27 main and three gallery
+references that passed the visible-marking check remain under `public/images/products/`.
+For offline review, `data/review/product-images/` retains 13 withheld main images, three blocked
+draft files and 73 unassigned candidates. The CSV key `public_path` stays unchanged for lineage.
+A file in review storage has no public product image URL in this build.
+
+Local production-mode checks fetched all 119 keys directly and via the image optimizer. All 30
+display references returned HTTP 200 through both routes. The other 89 returned HTTP 404 directly
+and HTTP 400 from the optimizer. The public documents and static browser assets contained none
+of the 89 review paths or 13 private hold explanations. No asset acquired new rights or model
+evidence. Earlier deployments, downloaded documents and external caches remain outside this check.
+
+## 2026-12-31 screen for manufacturer details and logos
+
+The local review covered 119 product file paths with 87 distinct file digests. It treated ambiguous
+marks conservatively. These counts describe image review in a local candidate.
+
+- Seven of the 46 registered assets showed a name, certification symbol, brand-like model prefix
+  or branded artwork. Two of those seven are blocked drafts. Seven other registered assets have
+  details too small to resolve. Retain their source files for review.
+- Twelve active main images fall into those two groups. The MIG switch is already among them.
+  The separate spot electrode mismatch brings the total to 13 active images withheld.
+  See [the replacement queue](product-image-tasks.csv) for reasons by SKU.
+- Twenty-seven other active main references and three gallery references remain displayed in
+  this candidate. All still require rights and exact-item evidence. All three drafts stay blocked.
+- The 73 unassigned files include five marked images, eight uncertain images and 60 with no
+  obvious logo. No unassigned file has been promoted.
+
+### Outside reference material
+
+[Seven reference candidates](../data/evidence/external-image-references.csv) were checked against
+their file pages and delivered separately in a local identification guide. The topic field indicates
+related buyer questions only. The externally hosted JPEG versions are unchanged apart from neutral
+filenames. Retain photographer or illustrator credits and license links with the guide.
+
+- REF-01 and REF-02 show spot electrode examples. Credit Szanto Juraj, link the source and CC BY-SA
+  4.0, and disclose changes. Share distributed adaptations under the same or a compatible license.
+- REF-03 and REF-04 show a gas nozzle and contact tip under CC0. Use the softer contact tip
+  photograph only for general orientation. It cannot distinguish wire diameters.
+- REF-05 shows tungsten electrodes. The author released the photograph into the public domain.
+- REF-06 and REF-07 are diagrams by Open ProfTech under CC BY 4.0. Retain the source, credit,
+  license link and change notice. They do not establish a torch configuration or process settings.
+
+No unbranded standalone MIG switch photograph with verified reuse rights and a verified SKU match
+was found. Keep the current request for a drawing or a picture of the existing switch. Preserve
+the original spot electrode mismatch hold even though family examples are now available.
+The inspection covers product photos. Direct asset URLs, old PDFs and external caches are outside
+the rendering change.
+
+## 2026-12-30 review of two disputed images
+
+This review supersedes the historical visual assessments for AF-MIG-MS-0032 and AF-CON-SE-0040
+below. Retain the original assessments and file lineage for comparison.
+
+- AF-MIG-MS-0032 — The image on PDF page 19 is a connector. The cited pages 19–21 do not
+  establish the identity of a separate torch switch. The earlier internal note about switch
+  appearance cannot support use of that image.
+- AF-CON-SE-0040 — The original image is also recorded for plasma nozzle AF-PLA-NZ-0008.
+  The series on PDF page 58 does not establish the electrode's specific variant or material.
+
+The local correction suppresses both paths from page rendering and image search projections.
+Existing public file URLs and external caches can still serve historical copies. For replacement
+evidence and review steps, see [the media guide](../knowledge-base/assets/product-image-governance.md).
+
+## Historical record
+
 Initial audit date: 2026-06-29
 
 Asset-registry migration review: 2026-08-21

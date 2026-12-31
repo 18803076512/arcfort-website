@@ -12,17 +12,18 @@ This report is an internal working checklist. Do not use it to invent product sp
 - Products with confirmed data status: 0
 - Products with own-photo image status: 0
 - Products whose CSV image status is own_photo or supplier_photo: 40
-- Active products with registered public main images: 40
+- Active products with registered public main images: 27
 - Active products with search-eligible exact main images: 0
-- Active products using retained legacy-reference main images: 40
+- Active products using retained legacy-reference main images: 27
+- Main images withheld from display for review: AF-CON-EH-0010, AF-CON-WW-0012, AF-ACC-WC-0013, AF-ACC-DC-0014, AF-MIG-MT-0031, AF-MIG-MS-0032, AF-MAC-WF-0033, AF-TIG-TT-0035, AF-MAC-SG-0037, AF-ACC-SA-0038, AF-CON-SE-0040, AF-ACC-FA-0041, AF-ACC-FM-0043
 - Active products still requiring exact main-image evidence: 40
 - Products with blocked main-image assets: 3
 - Products whose CSV image status is needs_photo or placeholder: 3
 - Active products whose CSV image status is needs_photo or placeholder: 0
 - Products with confirmed compatibility status: 0
 - Products with confirmed OEM status: 0
-- Missing main images: 0
-- Missing gallery images: 0
+- Missing local main image files: 0
+- Missing local gallery image files: 0
 - Products with high-priority placeholder fields: 43
 
 The CSV `image_status` is workflow metadata. It does not approve ownership, website-use rights, exact-product identity or image-search eligibility. Those decisions come only from the canonical image asset registry.
@@ -52,7 +53,7 @@ The CSV `image_status` is workflow metadata. It does not approve ownership, webs
 
 ## Active Main-Image Evidence Gap Queue
 
-Every active product below has a retained public reference image but still lacks one or more controls required for a rights-approved, exact-product, search-eligible main image.
+Each product below lacks one or more controls required for a rights-approved, exact-product, search-eligible main image.
 
 | SKU | Product | CSV image status | Registry state | Source | Rights | Match | Controls to complete |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -77,25 +78,25 @@ Every active product below has a retained public reference image but still lacks
 | AF-PLA-SH-0010 | Plasma Shield | supplier_photo | legacy_reference | local_supplier_archive | needs_confirmation | product_family_reference | source owner, approved website-use rights, exact-product match, search-eligible publication state |
 | AF-PLA-CT-0012 | Plasma Cutting Tip | supplier_photo | legacy_reference | local_supplier_archive | needs_confirmation | product_family_reference | source owner, approved website-use rights, exact-product match, search-eligible publication state |
 | AF-PLA-TS-0013 | Plasma Torch Spacer | supplier_photo | legacy_reference | company_catalog_crop | needs_confirmation | product_family_reference | source owner, approved website-use rights, exact-product match, search-eligible publication state |
-| AF-CON-EH-0010 | Electrode Holder | supplier_photo | legacy_reference | local_supplier_archive | needs_confirmation | product_family_reference | source owner, approved website-use rights, exact-product match, search-eligible publication state |
+| AF-CON-EH-0010 | Electrode Holder | supplier_photo | legacy_reference | local_supplier_archive | needs_confirmation | product_family_reference | display review pending, source owner, approved website-use rights, exact-product match, search-eligible publication state |
 | AF-CON-EL-0011 | Welding Electrode | supplier_photo | legacy_reference | local_supplier_archive | needs_confirmation | product_family_reference | source owner, approved website-use rights, exact-product match, search-eligible publication state |
-| AF-CON-WW-0012 | Welding Wire | supplier_photo | legacy_reference | local_supplier_archive | needs_confirmation | product_family_reference | source owner, approved website-use rights, exact-product match, search-eligible publication state |
+| AF-CON-WW-0012 | Welding Wire | supplier_photo | legacy_reference | local_supplier_archive | needs_confirmation | product_family_reference | display review pending, source owner, approved website-use rights, exact-product match, search-eligible publication state |
 | AF-ACC-GC-0011 | Ground Clamp | supplier_photo | legacy_reference | local_supplier_archive | needs_confirmation | product_family_reference | source owner, approved website-use rights, exact-product match, search-eligible publication state |
 | AF-ACC-CC-0012 | Welding Cable Connector | supplier_photo | legacy_reference | local_supplier_archive | needs_confirmation | product_family_reference | source owner, approved website-use rights, exact-product match, search-eligible publication state |
-| AF-ACC-WC-0013 | Welding Cable | supplier_photo | legacy_reference | local_supplier_archive | needs_confirmation | product_family_reference | source owner, approved website-use rights, exact-product match, search-eligible publication state |
-| AF-ACC-DC-0014 | Dinse Connector | supplier_photo | legacy_reference | local_supplier_archive | needs_confirmation | product_family_reference | source owner, approved website-use rights, exact-product match, search-eligible publication state |
-| AF-MIG-MT-0031 | MIG/MAG Welding Torch | supplier_photo | legacy_reference | local_supplier_archive | needs_confirmation | product_family_reference | source owner, approved website-use rights, exact-product match, search-eligible publication state |
-| AF-MIG-MS-0032 | MIG Torch Switch | supplier_photo | legacy_reference | company_catalog_crop | needs_confirmation | product_family_reference | source owner, approved website-use rights, exact-product match, search-eligible publication state |
-| AF-MAC-WF-0033 | Wire Feeder | supplier_photo | legacy_reference | company_catalog_crop | needs_confirmation | product_family_reference | source owner, approved website-use rights, exact-product match, search-eligible publication state |
+| AF-ACC-WC-0013 | Welding Cable | supplier_photo | legacy_reference | local_supplier_archive | needs_confirmation | product_family_reference | display review pending, source owner, approved website-use rights, exact-product match, search-eligible publication state |
+| AF-ACC-DC-0014 | Dinse Connector | supplier_photo | legacy_reference | local_supplier_archive | needs_confirmation | product_family_reference | display review pending, source owner, approved website-use rights, exact-product match, search-eligible publication state |
+| AF-MIG-MT-0031 | MIG/MAG Welding Torch | supplier_photo | legacy_reference | local_supplier_archive | needs_confirmation | product_family_reference | display review pending, source owner, approved website-use rights, exact-product match, search-eligible publication state |
+| AF-MIG-MS-0032 | MIG Torch Switch | supplier_photo | legacy_reference | company_catalog_crop | needs_confirmation | product_family_reference | display review pending, source owner, approved website-use rights, exact-product match, search-eligible publication state |
+| AF-MAC-WF-0033 | Wire Feeder | supplier_photo | legacy_reference | company_catalog_crop | needs_confirmation | product_family_reference | display review pending, source owner, approved website-use rights, exact-product match, search-eligible publication state |
 | AF-PLA-PT-0034 | Plasma Cutting Torch | supplier_photo | legacy_reference | local_supplier_archive | needs_confirmation | product_family_reference | source owner, approved website-use rights, exact-product match, search-eligible publication state |
-| AF-TIG-TT-0035 | TIG Welding Torch | supplier_photo | legacy_reference | company_catalog_crop | needs_confirmation | product_family_reference | source owner, approved website-use rights, exact-product match, search-eligible publication state |
-| AF-MAC-SG-0037 | Stud Welding Gun | supplier_photo | legacy_reference | company_catalog_crop | needs_confirmation | product_family_reference | source owner, approved website-use rights, exact-product match, search-eligible publication state |
-| AF-ACC-SA-0038 | Stud Welding Accessories | supplier_photo | legacy_reference | company_catalog_crop | needs_confirmation | product_family_reference | source owner, approved website-use rights, exact-product match, search-eligible publication state |
+| AF-TIG-TT-0035 | TIG Welding Torch | supplier_photo | legacy_reference | company_catalog_crop | needs_confirmation | product_family_reference | display review pending, source owner, approved website-use rights, exact-product match, search-eligible publication state |
+| AF-MAC-SG-0037 | Stud Welding Gun | supplier_photo | legacy_reference | company_catalog_crop | needs_confirmation | product_family_reference | display review pending, source owner, approved website-use rights, exact-product match, search-eligible publication state |
+| AF-ACC-SA-0038 | Stud Welding Accessories | supplier_photo | legacy_reference | company_catalog_crop | needs_confirmation | product_family_reference | display review pending, source owner, approved website-use rights, exact-product match, search-eligible publication state |
 | AF-ACC-RT-0039 | Robotic MIG/MAG Welding Torch Front End | supplier_photo | legacy_reference | company_catalog_crop | needs_confirmation | product_family_reference | source owner, approved website-use rights, exact-product match, search-eligible publication state |
-| AF-CON-SE-0040 | Spot Welding Electrode | supplier_photo | legacy_reference | local_supplier_archive | needs_confirmation | product_family_reference | source owner, approved website-use rights, exact-product match, search-eligible publication state |
-| AF-ACC-FA-0041 | Wire Feeder Accessories | supplier_photo | legacy_reference | local_supplier_archive | needs_confirmation | product_family_reference | source owner, approved website-use rights, exact-product match, search-eligible publication state |
+| AF-CON-SE-0040 | Spot Welding Electrode | supplier_photo | legacy_reference | local_supplier_archive | needs_confirmation | product_family_reference | display review pending, source owner, approved website-use rights, exact-product match, search-eligible publication state |
+| AF-ACC-FA-0041 | Wire Feeder Accessories | supplier_photo | legacy_reference | local_supplier_archive | needs_confirmation | product_family_reference | display review pending, source owner, approved website-use rights, exact-product match, search-eligible publication state |
 | AF-ACC-PC-0042 | Welding Protective Cover | supplier_photo | legacy_reference | company_catalog_crop | needs_confirmation | product_family_reference | source owner, approved website-use rights, exact-product match, search-eligible publication state |
-| AF-ACC-FM-0043 | CO2 Flowmeter | supplier_photo | legacy_reference | company_catalog_crop | needs_confirmation | product_family_reference | source owner, approved website-use rights, exact-product match, search-eligible publication state |
+| AF-ACC-FM-0043 | CO2 Flowmeter | supplier_photo | legacy_reference | company_catalog_crop | needs_confirmation | product_family_reference | display review pending, source owner, approved website-use rights, exact-product match, search-eligible publication state |
 
 ## Draft / Needs-Photo Queue
 
@@ -105,11 +106,11 @@ Every active product below has a retained public reference image but still lacks
 | AF-ACC-WM-0015 | Welding Magnet | Welding Accessories | draft; needs_photo: replace or verify /images/products/welding-magnet.jpg |
 | AF-TIG-TS-0036 | TIG Torch Switch | TIG Torch Parts | draft; needs_photo: replace or verify /images/products/tig-torch-switch.jpg |
 
-## Missing Main Images
+## Missing Local Main Image Files
 
 No items found.
 
-## Missing Gallery Images
+## Missing Local Gallery Image Files
 
 No items found.
 
@@ -156,7 +157,7 @@ No items found.
 | AF-MAC-SG-0037 | Stud Welding Gun | material, size, compatible_brand, oem_number, package |
 | AF-ACC-SA-0038 | Stud Welding Accessories | material, size, thread, compatible_brand, oem_number, package |
 | AF-ACC-RT-0039 | Robotic MIG/MAG Welding Torch Front End | material, size, thread, compatible_brand, oem_number, package |
-| AF-CON-SE-0040 | Spot Welding Electrode | size, thread, compatible_brand, oem_number, package |
+| AF-CON-SE-0040 | Spot Welding Electrode | material, size, thread, compatible_brand, oem_number, package |
 | AF-ACC-FA-0041 | Wire Feeder Accessories | material, size, thread, compatible_brand, oem_number, package |
 | AF-ACC-PC-0042 | Welding Protective Cover | material, size, compatible_brand, oem_number, package |
 | AF-ACC-FM-0043 | CO2 Flowmeter | material, size, thread, compatible_brand, oem_number, package |

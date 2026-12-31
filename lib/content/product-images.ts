@@ -1,8 +1,9 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { productImageAssets } from "@/lib/data/product-image-assets";
+import { getProductImageHold } from "./product-image-holds.ts";
+import { productImageAssets } from "../data/product-image-assets.ts";
 import type { ProductImageAsset } from "@/lib/content/schemas";
-import { isSearchEligibleProductImageAsset } from "@/lib/content/product-image-evidence";
+import { isSearchEligibleProductImageAsset } from "./product-image-evidence.ts";
 
 export function hasPublicProductImage(imagePath?: string) {
   if (!imagePath?.startsWith("/images/products/")) {
@@ -34,6 +35,7 @@ function getProductImageAssets(product: ProductImageSource) {
       asset.sku === product.sku &&
       asset.productSlug === product.slug &&
       assignedPaths.has(asset.publicPath) &&
+      !getProductImageHold(asset.publicPath) &&
       hasPublicProductImage(asset.publicPath),
   );
 }

@@ -1,3 +1,4 @@
+import { getProductImageHold } from "../lib/content/product-image-holds.ts";
 import { buildInquiryEmailHtml, buildInquiryEmailText } from "../lib/rfq-email.ts";
 import { createRfqReferenceFromSubmissionToken } from "../lib/rfq-idempotency.ts";
 import { emptySourceAttribution } from "../lib/source-attribution.ts";
@@ -602,11 +603,19 @@ async function verifySavedTipWithDifferentDraft(page: Page, saved: ArcfortProduc
 
 async function verifyProductIdentificationDrafts(browser: Browser) {
   const skus = [...tipSkus, "AF-MIG-TH-0007", "AF-MIG-GN-0008"];
-  const controls = ["robot-welding-torch", "wire-feeder"];
+  const controls = [
+    "robot-welding-torch",
+    "wire-feeder",
+    "tig-ceramic-cup-5",
+    "plasma-nozzle",
+    "welding-cable-connector",
+    "mig-torch-switch",
+    "spot-welding-electrode",
+  ];
   const products = arcfortProducts.filter(
     (product) => skus.includes(product.sku) || controls.includes(product.slug),
   );
-  assert.equal(products.length, 7);
+  assert.equal(products.length, skus.length + controls.length);
   const expectedFitCheckHeadings = new Map([
     ["AF-MIG-CT-0004", "Three checks before quoting this contact tip"],
     ["AF-MIG-CT-0005", "Three checks before quoting this contact tip"],
@@ -718,6 +727,14 @@ async function verifyProductIdentificationDrafts(browser: Browser) {
       await page.waitForLoadState("networkidle");
       const productReference = page.locator("[data-rfq-product-reference]");
       assert.equal(await productReference.isVisible(), true);
+      const imageHeld = Boolean(getProductImageHold(product.mainImage));
+      const preview = productReference.locator("[data-rfq-preview]");
+      assert.equal(await preview.count(), imageHeld ? 0 : 1);
+      if (!imageHeld) {
+        const src = await preview.locator("img").getAttribute("src");
+        assert.ok(src && decodeURIComponent(src).includes(product.mainImage));
+        assert.equal(await preview.locator("figcaption").innerText(), "Family reference image");
+      }
       assert.equal(await productReference.getByText(product.name, { exact: true }).count(), 1);
       assert.equal(
         await productReference.getByText(productReferenceSku, { exact: true }).count(),
@@ -752,6 +769,21 @@ async function verifyProductIdentificationDrafts(browser: Browser) {
         assert.equal(await page.locator("#selected-products-title + span").innerText(), "1");
         assert.equal(await productReference.isVisible(), true);
         assert.equal(await page.locator("#productRequirements").inputValue(), draft);
+        assert.equal(await selectedProducts.locator("[data-rfq-preview] img").count(), 1);
+        const embedded = await context.newPage();
+        for (const path of ["/contact", "/distributor-supply"]) {
+          await embedded.goto(`${origin}${path}`);
+          const savedList = embedded.locator("#selected-products");
+          const image = savedList.locator("[data-rfq-preview] img");
+          await image.waitFor({ state: "visible" });
+          assert.ok(
+            decodeURIComponent((await image.getAttribute("src")) ?? "").includes(product.mainImage),
+          );
+          const reference = savedList.locator('input[id^="line-reference-"]');
+          assert.equal(await reference.inputValue(), "");
+          assert.doesNotMatch((await reference.getAttribute("placeholder")) ?? "", /\d/);
+        }
+        await embedded.close();
         await selectedProducts.getByRole("button", { name: "Clear List" }).click();
         await selectedProducts.waitFor({ state: "hidden" });
         assert.equal(await productReference.isVisible(), true);

@@ -40,6 +40,7 @@ const fileExists = () => true;
 
 const exact = assessProductMainImageEvidence(product, [asset()], fileExists);
 assert.equal(exact.hasRegisteredPublicMainImage, true);
+assert.equal(exact.hasRegisteredHeldMainImage, false);
 assert.equal(exact.hasSearchEligibleExactMainImage, true);
 assert.deepEqual(exact.gaps, []);
 
@@ -59,6 +60,49 @@ assert.equal(legacy.hasSearchEligibleExactMainImage, false);
 assert(legacy.gaps.includes("approved_usage_rights"));
 assert(legacy.gaps.includes("exact_product_match"));
 assert(legacy.gaps.includes("search_eligible"));
+
+const heldProduct = {
+  sku: "AF-MIG-MS-0032",
+  main_image: "/images/products/mig-torch-switch.jpg",
+};
+const heldAsset = asset({
+  sku: heldProduct.sku,
+  public_path: heldProduct.main_image,
+  publication_status: "legacy_reference",
+});
+const reviewOnly = (key: string, review: boolean) => key === heldProduct.main_image && review;
+const held = assessProductMainImageEvidence(heldProduct, [heldAsset], reviewOnly);
+assert.equal(held.hasRegisteredPublicMainImage, false);
+assert.equal(held.hasRegisteredHeldMainImage, true);
+assert.equal(held.hasSearchEligibleExactMainImage, false);
+assert(held.gaps.includes("display_hold"));
+
+// Missing files, misplaced files or unrelated registry entries cannot satisfy the hold.
+const missingHeld = assessProductMainImageEvidence(heldProduct, [heldAsset], () => false);
+assert.equal(missingHeld.hasRegisteredHeldMainImage, false);
+assert(missingHeld.gaps.includes("image_file"));
+const publicOnly = assessProductMainImageEvidence(heldProduct, [heldAsset], (_, review) => !review);
+assert.equal(publicOnly.hasRegisteredPublicMainImage, false);
+assert.equal(publicOnly.hasRegisteredHeldMainImage, false);
+for (const records of [
+  [],
+  [{ ...heldAsset, sku: product.sku }],
+  [{ ...heldAsset, public_path: product.main_image }],
+  [{ ...heldAsset, role: "gallery" as const }],
+]) {
+  const unregistered = assessProductMainImageEvidence(heldProduct, records, reviewOnly);
+  assert.equal(unregistered.hasRegisteredHeldMainImage, false);
+  assert(unregistered.gaps.includes("registry_record"));
+}
+const conflicting = assessProductMainImageEvidence(
+  heldProduct,
+  [{ ...heldAsset, publication_status: "search_eligible" }],
+  reviewOnly,
+);
+assert.equal(conflicting.hasRegisteredHeldMainImage, false);
+assert.equal(conflicting.hasRegisteredPublicMainImage, false);
+assert.equal(conflicting.hasSearchEligibleExactMainImage, false);
+assert.deepEqual(conflicting.gaps, ["display_hold"]);
 
 const incompleteSearchState = assessProductMainImageEvidence(
   product,

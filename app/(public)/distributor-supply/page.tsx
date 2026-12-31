@@ -19,6 +19,7 @@ import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getAllProductCategories } from "@/lib/content/categories";
 import { breadcrumbJsonLd, faqJsonLd, webPageJsonLd } from "@/lib/content/jsonld";
+import { getRfqPreviews } from "@/lib/content/product-previews";
 import { getAllProducts } from "@/lib/content/products";
 import {
   distributorSocialImageAlt,
@@ -400,6 +401,7 @@ export default function DistributorSupplyPage() {
           </div>
           <div id="distributor-rfq-form" className="scroll-mt-36">
             <RfqForm
+              productPreviews={getRfqPreviews()}
               initialProduct="Distributor mixed welding and cutting product inquiry"
               formPlacement="distributor_landing"
             />

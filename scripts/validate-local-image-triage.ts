@@ -2,6 +2,7 @@
 
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { productImageFile } from "./product-image-storage.ts";
 import { readImageAssetRows } from "./product-image-asset-utils.ts";
 import {
   allowedLocalImageCandidateScopes,
@@ -11,7 +12,7 @@ import {
   allowedLocalImageRights,
   allowedLocalImageVisualFamilies,
   countLocalImageTriageBy,
-  listLocalProductImageFiles,
+  readLocalProductImageInventory,
   localImageTriageHeaders,
   localImageTriagePath,
   readLocalImageTriageRows,
@@ -73,8 +74,8 @@ for (const [offset, row] of rows.entries()) {
   if (path.posix.basename(row.public_path) !== row.file_name) {
     errors.push(`Row ${rowNumber}: file_name must match the public_path basename.`);
   }
-  if (!existsSync(path.join(process.cwd(), "public", row.public_path.replace(/^\//, "")))) {
-    errors.push(`Row ${rowNumber}: candidate file does not exist at ${row.public_path}.`);
+  if (!productImageFile(row.public_path, true)) {
+    errors.push(`Row ${rowNumber}: missing file in review storage for ${row.public_path}.`);
   }
 
   if (
@@ -154,11 +155,11 @@ if (registry.issues.some((issue) => issue.level === "error")) {
   errors.push("Canonical image asset registry contains structural errors.");
 }
 const assignedPaths = new Set(registry.rows.map((row) => row.public_path.toLowerCase()));
-const unassignedPaths = listLocalProductImageFiles().filter(
-  (publicPath) => !assignedPaths.has(publicPath.toLowerCase()),
-);
-
-for (const publicPath of unassignedPaths) {
+const { unassignedFiles, unexpectedPublicFiles } = readLocalProductImageInventory(registry.rows);
+for (const key of unexpectedPublicFiles) {
+  errors.push(`Unassigned, blocked or held file found in public storage: ${key}.`);
+}
+for (const publicPath of unassignedFiles) {
   if (!paths.has(publicPath.toLowerCase())) {
     errors.push(`Unassigned image is missing from triage: ${publicPath}.`);
   }
@@ -180,7 +181,7 @@ if (rows.every((row) => row.exact_match_status !== "confirmed")) {
 
 console.log("ArcFort Weld local product-image triage");
 console.log(`Rows checked: ${rows.length}`);
-console.log(`Unassigned product-image files: ${unassignedPaths.length}`);
+console.log(`Unassigned product-image files: ${unassignedFiles.length}`);
 console.log(`Priority: ${JSON.stringify(countLocalImageTriageBy(rows, "priority"))}`);
 console.log(`Visual family: ${JSON.stringify(countLocalImageTriageBy(rows, "visual_family"))}`);
 

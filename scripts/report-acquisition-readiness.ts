@@ -202,14 +202,7 @@ function buildReport(
   const activeRows = rows.filter((row) => row.status === "active");
   const draftRows = rows.filter((row) => row.status === "draft");
   const mainImageEvidence = new Map(
-    rows.map((row) => [
-      row.sku,
-      assessProductMainImageEvidence(
-        row,
-        imageAssets.rows,
-        (publicPath) => imageAssets.inspections.get(publicPath)?.exists ?? false,
-      ),
-    ]),
+    activeRows.map((row) => [row.sku, assessProductMainImageEvidence(row, imageAssets.rows)]),
   );
   const activeRowsWithRegisteredPublicMainImages = activeRows.filter(
     (row) => mainImageEvidence.get(row.sku)?.hasRegisteredPublicMainImage,
@@ -217,12 +210,16 @@ function buildReport(
   const activeRowsWithSearchEligibleExactMainImages = activeRows.filter(
     (row) => mainImageEvidence.get(row.sku)?.hasSearchEligibleExactMainImage,
   );
-  const activeRowsUsingLegacyMainImages = activeRows.filter(
+  const activeRowsUsingLegacyMainImages = activeRowsWithRegisteredPublicMainImages.filter(
     (row) => mainImageEvidence.get(row.sku)?.asset?.publication_status === "legacy_reference",
   );
-  const activeRowsWithoutRegisteredPublicMainImages = activeRows.filter(
-    (row) => !mainImageEvidence.get(row.sku)?.hasRegisteredPublicMainImage,
+  const activeRowsWithHeldMainImages = activeRows.filter(
+    (row) => mainImageEvidence.get(row.sku)?.hasRegisteredHeldMainImage,
   );
+  const missingMainImages = activeRows.filter((row) => {
+    const record = mainImageEvidence.get(row.sku);
+    return !record?.hasRegisteredPublicMainImage && !record?.hasRegisteredHeldMainImage;
+  });
   const activeRowsWithUnknownSources = activeRows.filter((row) => row.source_type === "unknown");
   const confirmedDataRows = rows.filter((row) => row.data_status === "confirmed");
   const confirmedCompatibilityRows = rows.filter((row) => row.compatibility_status === "confirmed");
@@ -307,9 +304,9 @@ function buildReport(
     : "The RFQ path is not configuration ready";
   const rfqChannelStatus = `Delivery mode: ${evidence.rfq.deliveryMode}; sales email ${evidence.rfq.salesEmailReady ? "configured" : "not configured"}, buyer confirmation ${evidence.rfq.buyerConfirmationReady ? "configured" : "not configured"}, attachment path ${evidence.rfq.attachmentDeliveryReady ? "configured" : "not configured"}`;
 
-  if (activeRowsWithoutRegisteredPublicMainImages.length > 0) {
+  if (missingMainImages.length > 0) {
     errors.push(
-      `${activeRowsWithoutRegisteredPublicMainImages.length} active products do not have an existing registered public main image.`,
+      `Missing registered main images in public or designated review storage for ${missingMainImages.map((row) => row.sku).join(", ")}.`,
     );
   }
 
@@ -377,14 +374,16 @@ function buildReport(
     "",
     `- Total product records: ${rows.length}`,
     `- Active products with registered public main-image files: ${activeRowsWithRegisteredPublicMainImages.length}`,
-    `- Active products without registered public main-image files: ${activeRowsWithoutRegisteredPublicMainImages.length}`,
+    `- Active products with registered main images held in review storage: ${activeRowsWithHeldMainImages.length}`,
+    `- Main images withheld from display for review: ${activeRowsWithHeldMainImages.map((row) => row.sku).join(", ") || "None"}`,
+    `- Active products missing a registered main image in its designated location: ${missingMainImages.length}`,
     `- Active products using retained legacy-reference main images: ${activeRowsUsingLegacyMainImages.length}`,
     `- Active products with search-eligible exact main images: ${activeRowsWithSearchEligibleExactMainImages.length}`,
     `- Active products still requiring exact main-image evidence: ${activeRows.length - activeRowsWithSearchEligibleExactMainImages.length}`,
     `- Active products whose structured source type is still \`unknown\`: ${activeRowsWithUnknownSources.length}`,
     `- Registered image assets: ${imageAssets.rows.length}`,
     `- Search-eligible exact image assets: ${searchEligibleImageAssetCount}`,
-    `- Legacy public reference image assets: ${legacyImageAssetCount}`,
+    `- Registered legacy reference image assets: ${legacyImageAssetCount}`,
     `- Blocked image assets: ${blockedImageAssetCount}`,
     `- Image assets with approved usage rights: ${approvedRightsImageAssetCount}`,
     `- Image assets with unknown source: ${unknownSourceImageAssetCount}`,

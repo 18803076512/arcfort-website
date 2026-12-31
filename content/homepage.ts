@@ -3,37 +3,37 @@ export const homepageProductSystems = [
     categorySlug: "mig-mag-torch-parts",
     systemName: "MIG/MAG Welding",
     range: "Torches, contact tips, nozzles, liners and front-end parts",
-    image: "/images/products/mig-mag-welding-torch.jpg",
+    representativeSku: "AF-MIG-GN-0008",
   },
   {
     categorySlug: "tig-torch-parts",
     systemName: "TIG Welding",
     range: "TIG torches, ceramic cups, gas lenses, collets and back caps",
-    image: "/images/products/tig-welding-torch.jpg",
+    representativeSku: "AF-TIG-CC-0007",
   },
   {
     categorySlug: "plasma-cutting-consumables",
     systemName: "Plasma Cutting",
     range: "Cutting torches, electrodes, nozzles, shields and swirl rings",
-    image: "/images/products/plasma-cutting-torch.jpg",
+    representativeSku: "AF-PLA-PT-0034",
   },
   {
     categorySlug: "welding-machines",
     systemName: "Welding Equipment",
     range: "Welding machines, wire feeding and related equipment",
-    image: "/images/products/wire-feeder.jpg",
+    representativeSku: "AF-MAC-WF-0033",
   },
   {
     categorySlug: "welding-consumables",
     systemName: "Welding Consumables",
     range: "Welding wire, electrodes, holders and workshop consumables",
-    image: "/images/products/welding-wire.jpg",
+    representativeSku: "AF-CON-EL-0011",
   },
   {
     categorySlug: "welding-accessories",
     systemName: "Welding Accessories",
     range: "Cables, connectors, clamps and industrial welding accessories",
-    image: "/images/products/ground-clamp.jpg",
+    representativeSku: "AF-ACC-GC-0011",
   },
 ] as const;
 

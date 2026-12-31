@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ProductMenuImage } from "./ProductMenuImage";
 import { AutoClosingDetails } from "@/components/AutoClosingDetails";
 import { RfqListLink } from "@/components/rfq/RfqListLink";
 import { mobilePrimaryNavigation, productNavigationGroups } from "@/lib/content/site-navigation";
@@ -30,17 +31,19 @@ export function MobileNavigation() {
             </span>
           </Link>
         </div>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-1 py-4 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-x-2 gap-y-1 pb-2 sm:grid-cols-3">
           {productNavigationGroups.map((group) => (
             <Link
               key={group.href}
               href={group.href}
-              className="flex min-h-11 items-center border-b border-slate-100 py-2 text-sm font-bold text-arc-midnight transition hover:text-arc-blue"
+              className="flex min-h-11 min-w-0 items-center gap-1 border-b border-slate-100 py-2 text-xs font-bold min-[375px]:gap-2 min-[390px]:text-sm text-arc-midnight transition hover:text-arc-blue"
             >
-              {group.title}
+              <ProductMenuImage href={group.href} mobile />
+              <span className="min-w-0 [overflow-wrap:anywhere]">{group.title}</span>
             </Link>
           ))}
         </div>
+        <p className="pb-3 text-xs text-slate-600">Images show product families only.</p>
         <div className="grid gap-x-5 border-t border-arc-line py-3 sm:grid-cols-2">
           {mobilePrimaryNavigation.map((item) => (
             <Link

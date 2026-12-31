@@ -7,6 +7,7 @@ import { FaqSection } from "@/components/content/FaqSection";
 import { ProductGrid } from "@/components/content/ProductGrid";
 import { RfqCta } from "@/components/content/RfqCta";
 import { StructuredData } from "@/components/content/StructuredData";
+import { getSystemPreview } from "@/lib/content/product-previews";
 import { ProductSystemCard } from "@/components/home/ProductSystemCard";
 import { ProductFinderForm } from "@/components/products/ProductFinderForm";
 import { ButtonLink } from "@/components/ui/ButtonLink";
@@ -365,8 +366,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                   href={`/products/${system.categorySlug}`}
                   title={system.systemName}
                   range={system.range}
-                  image={system.image}
-                  alt={`${system.systemName} product range from ArcFort Weld`}
+                  preview={getSystemPreview(system.categorySlug)}
                   compact
                 />
               );

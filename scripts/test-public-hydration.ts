@@ -661,7 +661,11 @@ async function verifyCatalogPrecision(browser: Browser) {
           const title = catalog.locator("article h3 a").first();
           const path = await title.getAttribute("href");
           assert.ok(path, label);
-          assert.equal(await tipPanel.locator("h2").textContent(), await title.textContent(), label);
+          assert.equal(
+            await tipPanel.locator("h2").textContent(),
+            await title.textContent(),
+            label,
+          );
           const anchor =
             expected === "AF-MIG-CT-0006" ? "product-specifications" : "product-fit-check";
           const detail = tipPanel.getByRole("link", { name: new RegExp(expected + "$") });
@@ -685,7 +689,8 @@ async function verifyCatalogPrecision(browser: Browser) {
           assert.equal(target.searchParams.get("product"), q, label);
           assert.equal(target.searchParams.get("from"), "catalog-search", label);
           if (expected === "measurement") await catalog.getByText(/For a single size/).waitFor();
-          if (expected === "language") await catalog.getByText(/Try the English part name/).waitFor();
+          if (expected === "language")
+            await catalog.getByText(/Try the English part name/).waitFor();
         }
         const guide = catalog.locator(
           'a[href="/guides/tig-torch-switch-replacement-compatibility"]',
@@ -697,7 +702,10 @@ async function verifyCatalogPrecision(browser: Browser) {
           assert.equal(await link.count(), expected === "guide" ? 1 : 0, label);
           if (expected === "guide") {
             const box = await link.boundingBox();
-            assert.ok(box && box.height >= 44 && box.x >= 0 && box.x + box.width <= width + 1, label);
+            assert.ok(
+              box && box.height >= 44 && box.x >= 0 && box.x + box.width <= width + 1,
+              label,
+            );
           }
         }
         assert.ok(
@@ -708,6 +716,13 @@ async function verifyCatalogPrecision(browser: Browser) {
       }
       let searchCount = 0;
       for (const [q, expected] of cases) {
+        // Consecutive searches start back at the form. A tap during the smooth
+        // scroll to the preceding results can land on the adjacent clear link.
+        if (touch) {
+          await input.evaluate((field) =>
+            field.closest("form")?.scrollIntoView({ block: "center", behavior: "instant" }),
+          );
+        }
         await input.fill(q);
         if (touch) await submit.tap();
         else await input.press("Enter");
@@ -763,6 +778,11 @@ async function verifyProductGalleryHydration(browser: Browser) {
       serviceWorkers: "block",
       viewport: { width, height: 900 },
     });
+    let releaseScripts = () => {};
+    const scriptsReleased = new Promise<void>((resolve) => {
+      releaseScripts = resolve;
+    });
+    let holdScripts = true;
     try {
       let delayedModules = 0;
       const pageErrors: string[] = [];
@@ -773,9 +793,9 @@ async function verifyProductGalleryHydration(browser: Browser) {
           refused.push(`${request.method()} ${url.origin}`);
           return route.abort();
         }
-        if (url.pathname.startsWith("/_next/static/chunks/")) {
+        if (holdScripts && url.pathname.startsWith("/_next/static/chunks/")) {
           delayedModules++;
-          await new Promise((resolve) => setTimeout(resolve, 2500));
+          await scriptsReleased;
         }
         return route.continue();
       });
@@ -791,16 +811,19 @@ async function verifyProductGalleryHydration(browser: Browser) {
       const fullImage = gallery.getByRole("link", { name: /View full image/ });
       const firstHref = await fullImage.getAttribute("href");
       assert.ok(firstHref, "Initial full image remains accessible before hydration.");
-      await page.waitForLoadState("networkidle");
       assert.ok(delayedModules > 0, "Gallery test must delay client scripts.");
+      holdScripts = false;
+      releaseScripts();
+      // Network idleness can precede React's effect. Wait for the actual button to accept input.
+      await second.click({ timeout: 10_000 });
       assert.equal(await second.isEnabled(), true, `${width}px thumbnail becomes ready`);
-      await second.click();
       assert.equal(await second.getAttribute("aria-pressed"), "true");
       assert.notEqual(await fullImage.getAttribute("href"), firstHref);
       assert.deepEqual(pageErrors, [], `${width}px gallery page errors`);
       galleryChecks++;
       console.log(`Product gallery selection retained at ${width}px after delayed hydration.`);
     } finally {
+      releaseScripts();
       await context.close();
     }
   }
@@ -827,6 +850,44 @@ async function verifyProductGalleryHydration(browser: Browser) {
     assert.ok(await gallery.getByRole("link", { name: /View full image/ }).getAttribute("href"));
     galleryChecks++;
     console.log("Product gallery retains a direct image link without JavaScript.");
+
+    // A missing photo alone is insufficient. Each held SKU must offer its own
+    // identification steps and a working inquiry link in the initial document.
+    for (const [sku, title, cue] of [
+      ["AF-MIG-MS-0032", "Match your torch switch", "Wire ends"],
+      ["AF-CON-SE-0040", "Match your spot electrode", "Contact face"],
+      ["AF-MIG-MT-0031", "Match your MIG/MAG torch", "Torch head"],
+      ["AF-TIG-TT-0035", "Match your TIG torch", "Torch head"],
+      ["AF-MAC-WF-0033", "Match your wire feeder", "Feed path"],
+      ["AF-MAC-SG-0037", "Match your stud welding gun", "Gun front"],
+      ["AF-CON-WW-0012", "Match your welding wire", "Wire"],
+      ["AF-CON-EH-0010", "Match your electrode holder", "Jaw face"],
+      ["AF-ACC-WC-0013", "Match your welding cable", "Cable assembly"],
+      ["AF-ACC-DC-0014", "Match your connector", "Contact face"],
+      ["AF-ACC-SA-0038", "Match your stud welding accessory", "Accessory"],
+      ["AF-ACC-FA-0041", "Match your wire feeder part", "Part location"],
+      ["AF-ACC-FM-0043", "Match your flowmeter", "Scale"],
+    ]) {
+      const product = arcfortProducts.find((item) => item.sku === sku);
+      assert.ok(product, sku);
+      const url = `${origin}/products/${product.categorySlug}/${product.slug}`;
+      assert.equal((await page.goto(url))?.status(), 200, sku);
+      const guide = page.locator('main [data-snippet-region="product-visual"]').first();
+      assert.ok(await guide.getByRole("heading", { name: title, exact: true }).isVisible(), sku);
+      assert.equal(await guide.locator("img").count(), 0, sku);
+      assert.ok(await guide.locator('svg[data-photo-cue][aria-hidden="true"]').isVisible(), sku);
+      assert.ok(await guide.getByText("Example illustration", { exact: true }).isVisible(), sku);
+      assert.equal(await guide.getByRole("listitem").count(), 3, sku);
+      assert.ok(await guide.getByText(cue, { exact: true }).isVisible(), sku);
+      assert.ok(await guide.getByText("No photo?", { exact: true }).isVisible(), sku);
+      const quote = page.getByRole("link", { name: "Request a Quote", exact: true }).first();
+      const href = new URL((await quote.getAttribute("href")) ?? "", url);
+      assert.equal(href.origin, origin);
+      assert.equal(href.pathname, "/rfq");
+      assert.ok(decodeURIComponent(href.search).includes(sku), sku);
+      galleryChecks++;
+    }
+    console.log("Photo guides retain the matching RFQ link without JavaScript.");
   } finally {
     await context.close();
   }

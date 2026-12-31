@@ -6,6 +6,7 @@ import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { breadcrumbJsonLd, webPageJsonLd } from "@/lib/content/jsonld";
+import { getRfqPreviews } from "@/lib/content/product-previews";
 import { getAllProducts } from "@/lib/content/products";
 import { buildMetadata } from "@/lib/content/seo";
 import { buildEmailHref, buildWhatsAppHref, siteConfig } from "@/lib/content/site";
@@ -200,6 +201,7 @@ export default async function RfqPage({ searchParams }: RfqPageProps) {
               briefId={briefId}
               initialProduct={initialProduct}
               initialQuantity={initialQuantity}
+              productPreviews={getRfqPreviews()}
               productReference={
                 directProduct ? { title: directProduct.title, sku: directProduct.sku } : undefined
               }

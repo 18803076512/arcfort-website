@@ -45,6 +45,7 @@ export function getPublicSpecificationRows(product: Product) {
   return product.specifications.filter(
     (row) =>
       !identitySpecificationLabels.has(row.label.trim().toLowerCase()) &&
+      row.value.trim().toLowerCase() !== "not applicable" &&
       !isLowSignalSpecificationValue(row.value),
   );
 }
@@ -55,4 +56,15 @@ export function getProductCardSpecificationRows(product: Product): SpecRow[] {
 
 export function getProductOverviewSpecificationRows(product: Product): SpecRow[] {
   return getPublicSpecificationRows(product).slice(0, 4);
+}
+
+// Only repeat the published length. Two variants use governed rows, while
+// the independent general tip has a scoped catalog reference in its Size row.
+export function getContactTipCatalogLength(product: Product) {
+  if (!getContactTipReference(product)) return undefined;
+  const row = product.specifications.find(({ label }) => label === "Overall length reference");
+  if (row) return row.value;
+  if (product.sku !== "AF-MIG-CT-0006") return undefined;
+  const size = product.specifications.find(({ label }) => label === "Size");
+  return size?.value.match(/\bM6 x (\d+(?:\.\d+)? mm) general catalog reference\b/i)?.[1];
 }

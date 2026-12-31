@@ -7,6 +7,32 @@ import {
   legacyProductRedirects,
 } from "./lib/content/product-redirects";
 import { siteConfig } from "./lib/content/site";
+import { productImageAssets } from "./lib/data/product-image-assets";
+import { getProductImageHold } from "./lib/content/product-image-holds";
+import visualChecks from "./data/evidence/product-image-visual-checks.json";
+
+// Restrict the optimizer too, including requests for previously cached images.
+// Short groups keep the compiled matchers small for Vercel and stay within
+// Next's 25-pattern limit. Next adds its own static import pattern.
+const productImageNames = productImageAssets
+  .filter(
+    (asset) =>
+      Object.hasOwn(visualChecks, asset.assetId) &&
+      asset.publicationStatus !== "blocked" &&
+      !getProductImageHold(asset.publicPath),
+  )
+  .map(({ publicPath }) => {
+    if (!/^\/images\/products\/[A-Za-z0-9_-]+\.(?:jpe?g|avif|png|webp)$/.test(publicPath)) {
+      throw new Error("Expected a literal product image filename.");
+    }
+    return publicPath.slice("/images/products/".length);
+  });
+const productImagePatterns = [];
+for (let start = 0; start < productImageNames.length; start += 3) {
+  const names = productImageNames.slice(start, start + 3);
+  const pattern = names.length === 1 ? names[0] : "{" + names.join(",") + "}";
+  productImagePatterns.push({ pathname: "/images/products/" + pattern, search: "" });
+}
 
 const isDevelopment = process.env.NODE_ENV === "development";
 const analyticsScriptOrigin = "https://www.googletagmanager.com";
@@ -89,6 +115,7 @@ const nextConfig: NextConfig = {
   compress: true,
   poweredByHeader: false,
   images: {
+    localPatterns: [{ pathname: "/images/site/**", search: "" }, ...productImagePatterns],
     deviceSizes: [
       384, 390, 430, 640, 750, 828, 1080, 1200, 1440, 1600, 1920, 2048, 2560, 2880, 3840,
     ],

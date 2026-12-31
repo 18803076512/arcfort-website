@@ -1,11 +1,14 @@
+import { getProductImageHold } from "../lib/content/product-image-holds.ts";
 import type { ProductImportRow } from "./product-import-utils.ts";
 import type { ProductImageAssetCsvRow } from "./product-image-asset-utils.ts";
+import { productImageFile } from "./product-image-storage.ts";
 
 export type ProductMainImageSubject = Pick<ProductImportRow, "sku" | "main_image">;
 
 export type ProductMainImageEvidenceGap =
   | "registry_record"
   | "image_file"
+  | "display_hold"
   | "known_source"
   | "source_file"
   | "source_owner"
@@ -19,6 +22,7 @@ export type ProductMainImageEvidence = {
   asset?: ProductImageAssetCsvRow;
   fileExists: boolean;
   hasRegisteredPublicMainImage: boolean;
+  hasRegisteredHeldMainImage: boolean;
   hasSearchEligibleExactMainImage: boolean;
   gaps: ProductMainImageEvidenceGap[];
 };
@@ -26,6 +30,7 @@ export type ProductMainImageEvidence = {
 export const productMainImageEvidenceGapLabels: Record<ProductMainImageEvidenceGap, string> = {
   registry_record: "canonical registry record",
   image_file: "image file",
+  display_hold: "display review pending",
   known_source: "known source",
   source_file: "original source file",
   source_owner: "source owner",
@@ -39,7 +44,8 @@ export const productMainImageEvidenceGapLabels: Record<ProductMainImageEvidenceG
 export function assessProductMainImageEvidence(
   product: ProductMainImageSubject,
   assets: ProductImageAssetCsvRow[],
-  imageFileExists: (publicPath: string) => boolean,
+  imageFileExists: (key: string, review: boolean) => boolean = (key, review) =>
+    Boolean(productImageFile(key, review)),
 ): ProductMainImageEvidence {
   const asset = assets.find(
     (candidate) =>
@@ -47,7 +53,11 @@ export function assessProductMainImageEvidence(
       candidate.role === "main" &&
       candidate.public_path === product.main_image,
   );
-  const fileExists = imageFileExists(product.main_image);
+  const held = Boolean(getProductImageHold(product.main_image));
+  const fileExists = imageFileExists(
+    product.main_image,
+    held || asset?.publication_status === "blocked",
+  );
   const gaps: ProductMainImageEvidenceGap[] = [];
 
   if (!asset) {
@@ -56,6 +66,10 @@ export function assessProductMainImageEvidence(
 
   if (!fileExists) {
     gaps.push("image_file");
+  }
+
+  if (held) {
+    gaps.push("display_hold");
   }
 
   if (asset) {
@@ -88,6 +102,7 @@ export function assessProductMainImageEvidence(
   const hasRegisteredPublicMainImage = Boolean(
     asset &&
     fileExists &&
+    !held &&
     (asset.publication_status === "search_eligible" ||
       asset.publication_status === "legacy_reference"),
   );
@@ -96,7 +111,10 @@ export function assessProductMainImageEvidence(
     asset,
     fileExists,
     hasRegisteredPublicMainImage,
-    hasSearchEligibleExactMainImage: Boolean(asset && fileExists && gaps.length === 0),
+    hasRegisteredHeldMainImage: Boolean(
+      held && fileExists && asset?.publication_status === "legacy_reference",
+    ),
+    hasSearchEligibleExactMainImage: hasRegisteredPublicMainImage && gaps.length === 0,
     gaps,
   };
 }

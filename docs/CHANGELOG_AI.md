@@ -4,6 +4,179 @@ This append-only log records substantial Codex work so future sessions can under
 why it changed and which risks remain. Add the newest entry at the top, below this introduction. Do
 not include secrets, buyer PII, private prospect data or unconfirmed claims.
 
+## 2026-12-31 - Check the hosted image optimizer during the product release
+
+- **Task** — Address a Vercel preview rejection of the image patterns for candidate `1ad3bb1`.
+- **Files Changed** — Split the product allowlist into short patterns in `next.config.ts`,
+  require empty searches and rely on Next for its own static imports. Check the compiled
+  manifest in the built image audit. Point the synthetic console fixture and its image
+  route to the retained holder and liner catalog files.
+- **Data and visual changes** — Preserve the same 30 display files, 89 review files, 40 active
+  products, 13 identification guides and public CSV. No image approvals, URL changes to
+  product pages, new customer data or changes to inquiry handling.
+- **Validation** — Check the production build, optimizer matches, static and optimized image
+  requests, media UI, lint and types. The synthetic console verified image loads across
+  five widths with no mutations, external requests or page errors.
+- **Known Issues and next action** — Confirm Vercel preview acceptance and GitHub checks on
+  the new revision before merge. Verify the production alias and public paths after release.
+  A successful build does not verify image rights or inquiry receipt.
+- **Reusable knowledge** — A successful local Next build can precede a platform rejection
+  during output deployment. Check both the generated manifest and the hosted result.
+
+## 2026-12-31 - Separate reviewed media delivery and align six material fields
+
+- **Task** — Continue from `faea0ab`. Prevent direct access to unassigned and withheld images
+  in the candidate website. Keep the public material column consistent with product evidence.
+- **Files Changed** — Update ProductGallery and ProductGalleryViewer, Next image settings,
+  npm prebuild, offline storage, inventory and triage scripts, readiness reports, SEO audits
+  and tests. Update the public download adapter, generator, CSV and export tests.
+- **Data Changed** — Move 89 originals to `data/review/product-images/` with unchanged bytes
+  and inventory keys. Keep 30 display references in the public product directory. Withhold
+  unsupported copper, brass or finish descriptions on AF-MIG-TH-0007, AF-MIG-GN-0008,
+  AF-MIG-DF-0003, AF-TIG-CL-0009, AF-TIG-CB-0005 and AF-TIG-GL-0010 in the public CSV.
+  Preserve qualified catalog options and all internal source records. No product promotions.
+- **Visual Changes** — Keep the screened 27 main references, three gallery photos and 13
+  identification guides. Prepare captions on the server to avoid shipping review notes.
+- **SEO Impact** — No new searchable image or page URL. Restrict optimized image delivery.
+  The 89 previous static file paths are absent from the candidate public directory.
+- **Validation** — Verify all 119 file hashes and 238 local image requests, reject an extra
+  alias, a modified file and a missing image. Check the 40-row CSV, product and media validators,
+  reports, RFQ unit tests, typecheck, lint, build, SEO, links, snippet and performance checks.
+  Review four viewport widths and all 13 no-script identification and inquiry routes.
+- **Known Issues** — Local candidate only. No approval of exact product photos or usage rights.
+  Three draft products stay blocked. Earlier deployments, old PDFs and external caches are
+  unchanged. No live inquiry or external write.
+- **Reusable Knowledge Added** — Document storage, local link checks and the evidence boundary
+  in the image governance guide and the source audit.
+- **Next Recommended Action** — Prioritize original switch and spot electrode evidence and
+  verify the six pending materials from identifiable drawings or records before publication.
+
+## 2026-12-31 - Illustrate identification views and correct two catalog references
+
+- **Task** — Continue the unbranded-media review from `c6da37f`. Help buyers identify the 13
+  items whose legacy images are withheld without inferring product specifications.
+- **Files Changed** — Update ProductPhotoGuide, PhotoGuideIcon, ProductDetailTemplate, the
+  product adapter, identification and RFQ helpers, topic links, product search and public
+  hydration tests. Update the product import CSV, its derived runtime, download and shadow
+  files, the catalog audit, readiness report and image governance notes.
+- **Data Changed** — Correct the AF-MIG-MS-0032 source note. Page 19 shows a connector.
+  Withhold the unsupported material for AF-CON-SE-0040 in both the catalog and public CSV.
+  Keep every SKU, URL, draft, compatibility, rights and media status. No external data writes.
+- **Visual Changes** — Add 13 original line icons to the illustrated instructions. The
+  labeled illustrations accompany buyer tasks only. Keep the 13 old main images withheld.
+  Reuse selection questions across the technical prompt, FAQ and contact drafts. Retain
+  the wire feeder's dedicated FAQ and include explicit scope questions for two items.
+- **SEO Impact** — Keep canonicals and indexability. Align visible FAQ text and schema.
+  Direct four pages to guides for their purchasing tasks. No new product image metadata.
+- **Validation** — Product, RFQ, technical, image and compatibility checks, typecheck, lint,
+  production build, static SEO, snippet, link and performance checks. Inspect the 13 guides,
+  compare the public list and confirm that each quote link carries the correct full SKU.
+- **Known Issues** — Local candidate only. The 13 icons do not resolve the missing photo
+  evidence. All 40 public items still lack an approved exact main image. Three drafts remain
+  blocked. No actual inquiry, production change or provider verification.
+- **Reusable Knowledge Added** — Record the boundaries for illustrated guidance and
+  full-SKU review in `knowledge-base/assets/product-image-governance.md`.
+- **Next Recommended Action** — Obtain an authorized existing photo of the standalone
+  switch, its mounting and leads, and a matching electrode record with material evidence.
+
+## 2026-12-31 - Screen product references for manufacturer information and logos
+
+- **Task** — Continue the local catalog candidate from `4647daa`. Source reusable neutral
+  examples and keep manufacturer information, logos and ambiguous labels out of product displays.
+- **Changes** — Extend the image holds, file digest checks and photo guides. Change three
+  category examples and use a decorative equipment icon when both equipment photos are withheld.
+  Regenerate the media tasks and readiness reports. Add the screening procedure, source audit and
+  seven external identification records. Keep the external guide and photos outside the public tree.
+- **Evidence** — Review 119 paths with 87 distinct digests. Withhold 13 active main images,
+  including both earlier identity conflicts. Keep 27 main and three gallery family references.
+  Preserve the original files, product routes, product facts, rights states and draft status.
+- **Validation** — The 96-page build, lint, typecheck, RFQ and catalog tests, asset checks,
+  performance, links, snippets and SEO checks passed. The built image audit scanned 163 documents.
+  All 40 static product pages passed the guide and main image checks. In a separate
+  negative test, replacing an image under its original filename failed the digest check as expected.
+  Local checks at 320, 390, 768 and 1440 pixels covered menus, inquiry previews and layouts.
+  All 13 guide pages retained their inquiry links with JavaScript disabled.
+- **Limits** — No public release, live submission or external write. No new exact-product rights
+  or identity approval. Existing direct URLs and caches may still serve old media.
+- **Next action** — Resolve the six clear replacement cases and inspect the seven ambiguous
+  labels against higher-resolution originals. Require a website-use basis and exact identity before
+  assigning any new product photo.
+
+## 2026-12-30 - Guide buyers when an existing part image is disputed
+
+- **Task** — Integrate the two identification guides into the local catalog candidate
+  `4828de2`. Retain the earlier standalone correction `81d760d` separately for comparison.
+- **Files Changed** — ProductPhotoGuide, ProductGallery, ProductVisual, image holds and
+  selectors, the built-image audit, browser tests, source audit, task queue and this log.
+- **Data Changed** — The switch guide asks for the body, mounting points and wire ends.
+  The spot electrode guide asks for the contact face, side profile and holder reference.
+  Both accept drawing or model details as alternatives. Keep the conflicting originals
+  and their provenance in place. No new photos, technical claims or approvals.
+- **SEO Impact** — Exclude guide text from snippets. Check the two withheld paths across
+  generated HTML, React payloads and sitemap, including escaped and encoded slashes.
+  Preserve product URLs, inquiry links, sitemap entries and search-image rules.
+- **Validation** — Built 96 pages. Checked all 40 products, 120 related product placements,
+  26 catalog links and 163 documents for withheld paths. The image audit rejected both
+  images in each of four controlled URL representations. Verified search, identification
+  and RFQ prefill at 320, 390, 768 and 1440 px. Verified both guides and inquiry links
+  with JavaScript disabled. No live submission or external write.
+- **Browser Regression** — The first run passed 40 list checks, 120 page loads and five
+  navigation checks before a 390 px thumbnail was still disabled at network idle. Hold
+  scripts until the initial disabled state is observed, then release them and require an
+  actual click, pressed state and changed full image URL. The focused rerun passed the
+  phone, desktop and script-disabled gallery cases on the same build. A subsequent
+  narrow-screen search returned to the finder unexpectedly. The touch test now scrolls
+  back to the form before each new query. Eight explicit Change Search journeys at
+  320 and 390 px reached the expected parts without changing production interaction code.
+- **Known Issues** — Publication remains BLOCKED. The two production pages still used
+  the disputed photos during read-only verification. Direct URLs and external caches
+  can retain old copies. All 40 active main images still need exact identity and usage
+  evidence. No approval for this specific release has been obtained.
+- **Reusable Knowledge Added** — The source audit documents why the page 19 connector and
+  the photo shared with a plasma nozzle cannot identify the two advertised parts.
+- **Next Recommended Action** — Verify existing originals for AF-MIG-MS-0032 and
+  AF-CON-SE-0040 against matching labels or drawings and documented public website rights.
+  Record reviewer and date, rerun product and release checks and confirm the release target.
+
+## 2026-12-30 - Help buyers compare catalog parts and check their inquiry list
+
+- **Task** — Prepare a local update for the 40 public products across six categories. Retain
+  existing routes, distinguish family photos from exact variants and withhold two disputed images.
+- **Files Changed** — Updated `data/import/products.csv`, generated product data, the console
+  shadow, product and homepage adapters, product templates, category navigation and the RFQ,
+  contact and distributor pages. Added `ProductMenuImage`, `RfqProductImage`, server-side preview
+  selection and image holds. Shared the copy profiles between the importer and inquiry prompts.
+  Updated the generator, evidence audits, tests, reports and media guidance.
+- **Data Changed** — Revised 38 descriptions and linked 26 products to 13 pages in the existing
+  company PDF. Three source drafts remain unchanged. Corrected process labels for welding wire,
+  spot electrodes and stud welding equipment and accessories. Four summary cards now lead with
+  the application. The full tables still retain non-applicable thread entries. Reused published
+  length references for the three M6 tips, keeping CT0006 separate from the two 15AK references.
+  Added selection questions for 33 products without seeding quantities or changing RFQ delivery.
+- **Visual Changes** — Added family previews to both menus, mobile category browsing and saved
+  or direct inquiries. A stale list item retains its text but loses the preview when the catalog
+  identity no longer matches. Buyers can open the full image by selecting the main photo.
+- **SEO Impact** — Preserved product URLs, titles, search descriptions and redirects. Refreshed
+  product center and product template modification dates. Excluded family photos from product
+  search metadata and the sitemap. No new exact-image claims or indexing requests.
+- **Validation** — Compared the CSV against base `6c0e6e6` and checked the generated catalog,
+  technical facts, compatibility, image register, product search, inquiry templates, production
+  build, SEO and performance budgets. Checked all 40 built product pages and tested menus,
+  reference lengths, thumbnails, removal and stale entries at 320, 390, 768 and 1440 px.
+  Verified the main image state, question prompts and 120 related product placements against
+  the catalog. The RFQ browser suite, lint, type checking and secret scan passed. The public
+  hydration suite passed 120 page loads, 68 search checks and 40 list checks with no page errors.
+- **Known Issues** — Release QA is `BLOCKED`. No active SKU has a verified exact main image with
+  approved website rights. The candidate retains 38 main photos as family references. The MIG
+  switch image shows a connector and the spot electrode photo duplicates a plasma nozzle.
+  No originals, image approvals, compatibility records or publication decisions were changed.
+  No production change or live inquiry was made.
+- **Reusable Knowledge Added** — `knowledge-base/assets/product-image-governance.md` records
+  why each photo was withheld and how to verify its replacement before removing the hold.
+- **Next Recommended Action** — Obtain labeled originals and written website-use evidence for
+  AF-MIG-MS-0032 and AF-CON-SE-0040 first. Verify the remaining main photos by SKU, then rerun
+  media and release checks before requesting publication.
+
 ## 2026-12-29 - Align catalog inquiry labels and the GA4 reporting scope
 
 - **Task** — Hand-built multiline RFQ links were excluded from the empty-search click count

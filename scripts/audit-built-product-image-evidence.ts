@@ -1,12 +1,19 @@
 #!/usr/bin/env node
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { getProductImageHold, heldProductImagePaths } from "../lib/content/product-image-holds.ts";
 import path from "node:path";
+import {
+  listProductImageKeys,
+  publicImageDirectory,
+  reviewImageDirectory,
+} from "./product-image-storage.ts";
 import { isSearchEligibleProductImageAsset } from "../lib/content/product-image-evidence.ts";
 import { productImageAssets } from "../lib/data/product-image-assets.ts";
 import { arcfortProducts } from "../lib/data/products.ts";
 
 const buildRoot = path.resolve(".next", "server", "app");
+const staticRoot = path.resolve(".next", "static");
 const sitemapPath = path.join(buildRoot, "sitemap.xml.body");
 const errors: string[] = [];
 const productBySku = new Map(arcfortProducts.map((product) => [product.sku, product]));
@@ -34,7 +41,62 @@ function getStructuredDataScripts(html: string) {
 }
 
 const sitemap = readRequiredFile(sitemapPath);
+// A recommendation or category card can reintroduce an image even if its own page is clean.
+// Check published documents and RSC payloads, without treating server manifests as page content.
+const publicDocuments = readdirSync(buildRoot, { recursive: true, encoding: "utf8" }).filter(
+  (file) => /\.(?:html|rsc)$/.test(file) || file === "sitemap.xml.body",
+);
+// An import in a client component can ship the full review table without rendering it.
+const browserAssets = readdirSync(staticRoot, { recursive: true, encoding: "utf8" }).filter(
+  (file) => /\.(?:js|css)$/.test(file),
+);
+if (!browserAssets.some((file) => file.endsWith(".js"))) {
+  errors.push("No client JavaScript found in .next/static.");
+}
+// A second filename can point to the same held bytes. Include the entire review
+// inventory, including unassigned files and drafts, not just the main-image holds.
+const reviewPaths = new Set([
+  ...heldProductImagePaths,
+  ...listProductImageKeys(reviewImageDirectory),
+]);
+// Check the compiled matcher that the platform receives, in addition to page markup.
+const manifest = JSON.parse(readRequiredFile(path.resolve(".next/images-manifest.json")) || "{}");
+const patterns: { pathname: string; search?: string }[] = manifest.images?.localPatterns ?? [];
+const matchers = patterns.map((pattern) => new RegExp(pattern.pathname));
+const acceptsImage = (key: string) => matchers.some((regex) => regex.test(key));
+for (const key of listProductImageKeys(publicImageDirectory)) {
+  if (!acceptsImage(key)) errors.push(`Image optimizer rejects display image: ${key}`);
+}
+for (const key of [...reviewPaths, "/images/products/unregistered-fixture.jpg"]) {
+  if (acceptsImage(key)) errors.push(`Image optimizer permits non-display image: ${key}`);
+}
+
+const withheldMedia = Array.from(reviewPaths, (key) => {
+  const encoded = encodeURI(key);
+  return {
+    key,
+    variants: [...new Set([key, encoded, encodeURI(encoded)])],
+    reason: getProductImageHold(key),
+  };
+});
+function checkWithheldMedia(root: string, file: string) {
+  const document = readRequiredFile(path.join(root, file)).replace(
+    /%252f|%2f|\\u002f|\\x2f|\\\//gi,
+    "/",
+  );
+  for (const { key: held, variants, reason } of withheldMedia) {
+    if (variants.some((key) => document.includes(key)))
+      errors.push(`${file} contains a withheld product image: ${held}`);
+    if (reason && document.includes(reason)) {
+      errors.push(`${file} contains a private review note for ${held}`);
+    }
+  }
+}
+for (const file of publicDocuments) checkWithheldMedia(buildRoot, file);
+for (const file of browserAssets) checkWithheldMedia(staticRoot, file);
+
 let publicAssetsChecked = 0;
+let withheld = 0;
 let publicReferenceAssetsChecked = 0;
 let exactSearchAssetsChecked = 0;
 
@@ -52,6 +114,10 @@ for (const asset of productImageAssets) {
     continue;
   }
 
+  if (getProductImageHold(asset.publicPath)) {
+    withheld += 1;
+    continue;
+  }
   publicAssetsChecked += 1;
   const searchImageMeta = getSearchImageMetaTags(html).join("\n");
   const structuredData = getStructuredDataScripts(html).join("\n");
@@ -104,6 +170,12 @@ if (errors.length > 0) {
 }
 
 console.log("Built product-image evidence audit passed.");
+console.log(`Image keys checked for exclusion: ${reviewPaths.size}`);
+console.log(`Built documents checked for withheld paths: ${publicDocuments.length}`);
+console.log(
+  `Browser JS and CSS files checked for withheld paths and notes: ${browserAssets.length}`,
+);
+console.log(`Withheld images excluded: ${withheld}`);
 console.log(`Public image assets checked: ${publicAssetsChecked}`);
 console.log(
   `Public legacy references disclosed and excluded from search: ${publicReferenceAssetsChecked}`,

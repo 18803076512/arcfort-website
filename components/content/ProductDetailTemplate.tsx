@@ -20,6 +20,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { displayConfirmedValue, isLowSignalSpecificationValue } from "@/lib/content/display";
 import { getProductFitCheck } from "@/lib/content/product-fit-check";
 import { getProductBuyingProfile } from "@/lib/content/product-buying-profiles";
+import { getProductIdentification } from "@/lib/content/product-identification";
 import { getProductIdentificationRfqFields } from "@/lib/content/product-identification-rfq";
 import { getProductOverviewSpecificationRows } from "@/lib/content/product-presentation";
 import { siteConfig } from "@/lib/content/site";
@@ -143,7 +144,9 @@ export function ProductDetailTemplate({
   const publicCompatibility = product.compatibility.filter(isPublicDetailRow);
   const overviewSpecifications = getProductOverviewSpecificationRows(product);
   const technicalDetailsToConfirm = Array.from(new Set(product.missingFields));
-  const confirmationPrompt = getCategoryConfirmationPrompt(category.slug, product.slug);
+  const confirmationPrompt =
+    getProductIdentification(product.sku, product.title)?.confirmation ??
+    getCategoryConfirmationPrompt(category.slug, product.slug);
   const productPageSections = [
     { href: "#product-specifications", label: "Specifications" },
     ...(fitCheck ? [{ href: "#product-fit-check", label: "Fit Check" }] : []),

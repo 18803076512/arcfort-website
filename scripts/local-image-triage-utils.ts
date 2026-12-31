@@ -1,5 +1,12 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
+import { getProductImageHold } from "../lib/content/product-image-holds.ts";
+import type { ProductImageAssetCsvRow } from "./product-image-asset-utils.ts";
+import {
+  listProductImageKeys,
+  publicImageDirectory,
+  reviewImageDirectory,
+} from "./product-image-storage.ts";
 import { parseCsv } from "./product-import-utils.ts";
 
 export const localImageTriagePath = path.join(
@@ -8,8 +15,6 @@ export const localImageTriagePath = path.join(
   "evidence",
   "local-product-image-triage.csv",
 );
-
-export const productImageDirectory = path.join(process.cwd(), "public", "images", "products");
 
 export const localImageTriageHeaders = [
   "candidate_id",
@@ -80,11 +85,16 @@ export function readLocalImageTriageRows(filePath = localImageTriagePath) {
   return { headers, rows };
 }
 
-export function listLocalProductImageFiles(directory = productImageDirectory) {
-  return readdirSync(directory, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && /\.(?:jpe?g|png|webp|avif)$/i.test(entry.name))
-    .map((entry) => `/images/products/${entry.name}`)
-    .sort((left, right) => left.localeCompare(right));
+export function readLocalProductImageInventory(rows: ProductImageAssetCsvRow[]) {
+  const registered = new Map(rows.map((row) => [row.public_path, row]));
+  const publicFiles = listProductImageKeys(publicImageDirectory);
+  const reviewFiles = listProductImageKeys(reviewImageDirectory);
+  const unassignedFiles = reviewFiles.filter((key) => !registered.has(key));
+  const unexpectedPublicFiles = publicFiles.filter((key) => {
+    const asset = registered.get(key);
+    return !asset || asset.publication_status === "blocked" || getProductImageHold(key);
+  });
+  return { publicFiles, reviewFiles, unassignedFiles, unexpectedPublicFiles };
 }
 
 export function countLocalImageTriageBy(

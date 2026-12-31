@@ -2,6 +2,7 @@
 
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { reviewImageDirectory } from "./product-image-storage.ts";
 import {
   allowedLocalImagePriorities,
   countLocalImageTriageBy,
@@ -21,8 +22,13 @@ function escapeHtml(value: string) {
     .replaceAll("'", "&#039;");
 }
 
+const reviewFolder = path
+  .relative(path.dirname(outputPath), reviewImageDirectory)
+  .split(path.sep)
+  .join("/");
+
 function imageSource(row: LocalImageTriageRow) {
-  return `../../public/images/products/${encodeURIComponent(row.file_name)}`;
+  return `${reviewFolder}/${encodeURIComponent(row.file_name)}`;
 }
 
 function optionList(values: string[]) {
@@ -166,7 +172,7 @@ const html = `<!doctype html>
     <div class="shell">
       <p class="eyebrow">ArcFort Weld / Internal Evidence Review</p>
       <h1>Local Product Image Triage</h1>
-      <p class="intro">A visual review surface for files that exist in the repository but are not assigned to a canonical product image asset.</p>
+      <p class="intro">Review unassigned images in the local folder <code>data/review/product-images/</code>. Keep this board and its source files outside the public site.</p>
       <p class="authority"><strong>Review boundary:</strong> appearance and filename are not proof of product identity, compatibility, ownership or website-use rights. Record evidence in the canonical CSV before assigning an image.</p>
     </div>
   </header>

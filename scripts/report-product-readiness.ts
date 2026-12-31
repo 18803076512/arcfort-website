@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { hasLocalProductImage } from "./product-image-storage.ts";
+import { getProductImageHold } from "../lib/content/product-image-holds.ts";
+import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import {
   resolveValidationInputPath,
@@ -52,12 +54,6 @@ function isPlaceholder(value: string) {
   );
 }
 
-function publicImageExists(imagePath: string) {
-  return imagePath.startsWith("/images/products/")
-    ? existsSync(path.join(process.cwd(), "public", imagePath))
-    : false;
-}
-
 function countBy<T extends string>(rows: ProductImportRow[], field: keyof ProductImportRow) {
   return rows.reduce<Record<T, number>>(
     (counts, row) => {
@@ -70,7 +66,7 @@ function countBy<T extends string>(rows: ProductImportRow[], field: keyof Produc
 }
 
 function getMissingImageRows(rows: ProductImportRow[]) {
-  return rows.filter((row) => !publicImageExists(row.main_image));
+  return rows.filter((row) => !hasLocalProductImage(row.main_image));
 }
 
 function getImageReviewRows(rows: ProductImportRow[]) {
@@ -84,7 +80,7 @@ function getMissingGalleryRows(rows: ProductImportRow[]) {
     .map((row) => ({
       row,
       missingImages: splitImageList(row.gallery_images).filter(
-        (imagePath) => !publicImageExists(imagePath),
+        (imagePath) => !hasLocalProductImage(imagePath),
       ),
     }))
     .filter((entry) => entry.missingImages.length > 0);
@@ -147,7 +143,7 @@ function buildReport(
   const activeImageReviewRows = getImageReviewRows(activeRows);
   const mainImageEvidence = rows.map((row) => ({
     row,
-    evidence: assessProductMainImageEvidence(row, imageAssets.rows, publicImageExists),
+    evidence: assessProductMainImageEvidence(row, imageAssets.rows),
   }));
   const activeMainImageEvidence = mainImageEvidence.filter(
     (entry) => entry.row.status === "active",
@@ -159,7 +155,9 @@ function buildReport(
     (entry) => entry.evidence.hasSearchEligibleExactMainImage,
   );
   const activeLegacyMainImageRows = activeMainImageEvidence.filter(
-    (entry) => entry.evidence.asset?.publication_status === "legacy_reference",
+    (entry) =>
+      entry.evidence.asset?.publication_status === "legacy_reference" &&
+      !getProductImageHold(entry.row.main_image),
   );
   const activeMainImageEvidenceGaps = activeMainImageEvidence.filter(
     (entry) => !entry.evidence.hasSearchEligibleExactMainImage,
@@ -195,14 +193,20 @@ function buildReport(
     `- Active products with registered public main images: ${activeRowsWithRegisteredPublicMainImages.length}`,
     `- Active products with search-eligible exact main images: ${activeRowsWithSearchEligibleExactMainImages.length}`,
     `- Active products using retained legacy-reference main images: ${activeLegacyMainImageRows.length}`,
+    `- Main images withheld from display for review: ${
+      activeRows
+        .filter((row) => getProductImageHold(row.main_image))
+        .map((row) => row.sku)
+        .join(", ") || "None"
+    }`,
     `- Active products still requiring exact main-image evidence: ${activeMainImageEvidenceGaps.length}`,
     `- Products with blocked main-image assets: ${blockedMainImageRows.length}`,
     `- Products whose CSV image status is needs_photo or placeholder: ${imageReviewRows.length}`,
     `- Active products whose CSV image status is needs_photo or placeholder: ${activeImageReviewRows.length}`,
     `- Products with confirmed compatibility status: ${confirmedCompatibilityRows.length}`,
     `- Products with confirmed OEM status: ${confirmedOemRows.length}`,
-    `- Missing main images: ${missingMainImageRows.length}`,
-    `- Missing gallery images: ${missingGalleryRows.length}`,
+    `- Missing local main image files: ${missingMainImageRows.length}`,
+    `- Missing local gallery image files: ${missingGalleryRows.length}`,
     `- Products with high-priority placeholder fields: ${rowsWithPlaceholderFields.length}`,
     "",
     "The CSV `image_status` is workflow metadata. It does not approve ownership, website-use rights, exact-product identity or image-search eligibility. Those decisions come only from the canonical image asset registry.",
@@ -219,7 +223,7 @@ function buildReport(
     "",
     "## Active Main-Image Evidence Gap Queue",
     "",
-    "Every active product below has a retained public reference image but still lacks one or more controls required for a rights-approved, exact-product, search-eligible main image.",
+    "Each product below lacks one or more controls required for a rights-approved, exact-product, search-eligible main image.",
     "",
     formatMainImageEvidenceTable(activeMainImageEvidenceGaps),
     "",
@@ -230,11 +234,11 @@ function buildReport(
       (row) => `${row.status}; ${row.image_status}: replace or verify ${row.main_image}`,
     ),
     "",
-    "## Missing Main Images",
+    "## Missing Local Main Image Files",
     "",
     formatProductTable(missingMainImageRows, (row) => row.main_image),
     "",
-    "## Missing Gallery Images",
+    "## Missing Local Gallery Image Files",
     "",
     missingGalleryRows.length === 0
       ? "No items found."

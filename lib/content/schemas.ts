@@ -2,7 +2,14 @@ export const TO_BE_CONFIRMED = "To be confirmed" as const;
 
 export type MissingValue = typeof TO_BE_CONFIRMED;
 
-export type WeldingProcess = "MIG/MAG" | "TIG" | "MMA" | "Plasma Cutting" | "General Welding";
+export type WeldingProcess =
+  | "MIG/MAG"
+  | "TIG"
+  | "MMA"
+  | "Plasma Cutting"
+  | "Resistance Spot Welding"
+  | "Stud Welding"
+  | "General Welding";
 
 export type ProductKind = "welding-consumable" | "welding-equipment";
 
