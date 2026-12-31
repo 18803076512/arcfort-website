@@ -3,7 +3,11 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { getProductImageHold, heldProductImagePaths } from "../lib/content/product-image-holds.ts";
 import path from "node:path";
-import { listProductImageKeys, reviewImageDirectory } from "./product-image-storage.ts";
+import {
+  listProductImageKeys,
+  publicImageDirectory,
+  reviewImageDirectory,
+} from "./product-image-storage.ts";
 import { isSearchEligibleProductImageAsset } from "../lib/content/product-image-evidence.ts";
 import { productImageAssets } from "../lib/data/product-image-assets.ts";
 import { arcfortProducts } from "../lib/data/products.ts";
@@ -55,6 +59,18 @@ const reviewPaths = new Set([
   ...heldProductImagePaths,
   ...listProductImageKeys(reviewImageDirectory),
 ]);
+// Check the compiled matcher that the platform receives, in addition to page markup.
+const manifest = JSON.parse(readRequiredFile(path.resolve(".next/images-manifest.json")) || "{}");
+const patterns: { pathname: string; search?: string }[] = manifest.images?.localPatterns ?? [];
+const matchers = patterns.map((pattern) => new RegExp(pattern.pathname));
+const acceptsImage = (key: string) => matchers.some((regex) => regex.test(key));
+for (const key of listProductImageKeys(publicImageDirectory)) {
+  if (!acceptsImage(key)) errors.push(`Image optimizer rejects display image: ${key}`);
+}
+for (const key of [...reviewPaths, "/images/products/unregistered-fixture.jpg"]) {
+  if (acceptsImage(key)) errors.push(`Image optimizer permits non-display image: ${key}`);
+}
+
 const withheldMedia = Array.from(reviewPaths, (key) => {
   const encoded = encodeURI(key);
   return {

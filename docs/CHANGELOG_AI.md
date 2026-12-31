@@ -4,6 +4,25 @@ This append-only log records substantial Codex work so future sessions can under
 why it changed and which risks remain. Add the newest entry at the top, below this introduction. Do
 not include secrets, buyer PII, private prospect data or unconfirmed claims.
 
+## 2026-12-31 - Check the hosted image optimizer during the product release
+
+- **Task** — Address a Vercel preview rejection of the image patterns for candidate `1ad3bb1`.
+- **Files Changed** — Split the product allowlist into short patterns in `next.config.ts`,
+  require empty searches and rely on Next for its own static imports. Check the compiled
+  manifest in the built image audit. Point the synthetic console fixture and its image
+  route to the retained holder and liner catalog files.
+- **Data and visual changes** — Preserve the same 30 display files, 89 review files, 40 active
+  products, 13 identification guides and public CSV. No image approvals, URL changes to
+  product pages, new customer data or changes to inquiry handling.
+- **Validation** — Check the production build, optimizer matches, static and optimized image
+  requests, media UI, lint and types. The synthetic console verified image loads across
+  five widths with no mutations, external requests or page errors.
+- **Known Issues and next action** — Confirm Vercel preview acceptance and GitHub checks on
+  the new revision before merge. Verify the production alias and public paths after release.
+  A successful build does not verify image rights or inquiry receipt.
+- **Reusable knowledge** — A successful local Next build can precede a platform rejection
+  during output deployment. Check both the generated manifest and the hosted result.
+
 ## 2026-12-31 - Separate reviewed media delivery and align six material fields
 
 - **Task** — Continue from `faea0ab`. Prevent direct access to unassigned and withheld images
