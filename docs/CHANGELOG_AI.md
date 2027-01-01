@@ -4,6 +4,42 @@ This append-only log records substantial Codex work so future sessions can under
 why it changed and which risks remain. Add the newest entry at the top, below this introduction. Do
 not include secrets, buyer PII, private prospect data or unconfirmed claims.
 
+## 2027-01-01 — Illustrate welding cable, connector, TIG and feeder requests
+
+- **Task** Help buyers describe the part they need while disputed main images stay offline.
+- **Files Changed** Update `PartInquiryChoices.tsx`, `product-identification.ts`, the external
+  reference CSV, the product image source audit and the built image audit. Extend the product
+  identification, product search, RFQ form and public hydration tests.
+- **Data Changed** Record five external references, REF-09 through REF-13, for internal review.
+  Keep all 13 offline references unverified for exact SKU and blocked for publication. No
+  catalog specifications, prices, product assets, public image paths or approvals changed.
+- **Visual Changes** Add three illustrated inquiry choices each for AF-ACC-WC-0013,
+  AF-ACC-DC-0014, AF-TIG-TT-0035 and AF-ACC-FA-0041. Each opens one editable selection and
+  one unanswered detail question. General requests ask for the part without choosing one.
+- **SEO Impact** Buyer questions in product FAQs and inquiry drafts now ask about the requested
+  scope. The illustrations remain outside snippets and product image metadata. No new pages
+  or changes to canonical URLs. Checked 40 product pages and 18 distinct choices across six
+  guides. The 27 displayed main references and three additional views remain family images.
+- **Validation** The build, product data, technical evidence, compatibility, media, search,
+  RFQ unit tests, type check, lint, performance, SEO and internal link checks passed locally.
+  The full RFQ browser rerun and repository secret scan passed. Public hydration completed
+  120 delayed page loads without errors and all 13 guides retained their
+  links without JavaScript. The four new guides passed layout checks at seven widths from
+  320 to 1440 px. All 12 options matched their editable drafts by touch and keyboard.
+  Screenshots are stored outside the repository in `../research/<SKU>-<width>.png` for
+  320, 390 and 1440 px. The offline reference audit passed 54 isolated negative checks.
+- **Known Issues** One concurrent browser run timed out waiting for navigation from an
+  unmatched TIG switch search. Three independent repeats each at 390 and 1440 px passed
+  with the prior saved line intact. The original timeout cause is unconfirmed. Thirteen
+  main images remain withheld and no approved exact product shots are available.
+- **Reusable Knowledge Added** The source audit distinguishes part requests from evidence.
+  Check both single and nested encoded source links and byte-identical copies under new names.
+  Modified images still need visual review.
+- **Deployment** Local candidate only. No live RFQ or change to hosting or provider settings.
+- **Next Recommended Action** Review the four illustrated pages for release. Prioritize
+  matching existing originals to one documented item and confirm website usage rights
+  before restoring any main photograph.
+
 ## 2026-12-31 - Check the hosted image optimizer during the product release
 
 - **Task** — Address a Vercel preview rejection of the image patterns for candidate `1ad3bb1`.
