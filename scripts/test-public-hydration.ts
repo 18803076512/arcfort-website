@@ -875,8 +875,27 @@ async function verifyProductGalleryHydration(browser: Browser) {
       const guide = page.locator('main [data-snippet-region="product-visual"]').first();
       assert.ok(await guide.getByRole("heading", { name: title, exact: true }).isVisible(), sku);
       assert.equal(await guide.locator("img").count(), 0, sku);
-      assert.ok(await guide.locator('svg[data-photo-cue][aria-hidden="true"]').isVisible(), sku);
-      assert.ok(await guide.getByText("Example illustration", { exact: true }).isVisible(), sku);
+      const options = guide.locator("a[data-part-inquiry]");
+      const pilot = sku === "AF-MIG-MS-0032" || sku === "AF-CON-SE-0040";
+      assert.equal(await options.count(), pilot ? 3 : 0, sku);
+      if (pilot) {
+        assert.ok(await guide.getByText(/Illustrations only/).isVisible(), sku);
+        for (const option of await options.all()) {
+          assert.ok(
+            await option.locator('svg[data-part-cue][aria-hidden="true"]').isVisible(),
+            sku,
+          );
+          const choice = new URL((await option.getAttribute("href")) ?? "", url);
+          assert.equal(choice.origin, origin);
+          assert.equal(choice.pathname, "/rfq");
+          const prompt = choice.searchParams.get("product") ?? "";
+          assert.equal(prompt.split("\n")[1], `SKU: ${sku}`);
+          assert.match(prompt, /^Part needed: .+$/m);
+        }
+      } else {
+        assert.ok(await guide.locator('svg[data-photo-cue][aria-hidden="true"]').isVisible(), sku);
+        assert.ok(await guide.getByText("Example illustration", { exact: true }).isVisible(), sku);
+      }
       assert.equal(await guide.getByRole("listitem").count(), 3, sku);
       assert.ok(await guide.getByText(cue, { exact: true }).isVisible(), sku);
       assert.ok(await guide.getByText("No photo?", { exact: true }).isVisible(), sku);

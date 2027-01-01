@@ -125,10 +125,10 @@ A file can remain registered for audit and be unsuitable for display. The local 
 an extra deny-only rule in `lib/content/product-image-holds.ts`. It cannot approve an image or
 promote a draft. The asset register still owns provenance and publication decisions.
 
-| SKU | Evidence for withholding the existing image | Request for review |
-| --- | --- | --- |
-| AF-MIG-MS-0032 | The company PDF, page 19, left column, shows the pictured connector. That illustration cannot identify the torch switch. | Switch front and rear, mounting points and lead termination, plus the physical item label. |
-| AF-CON-SE-0040 | The same supplier photograph illustrates AF-PLA-NZ-0008 with different margins. It does not identify a spot welding electrode. Compare the separate series on PDF page 58, right side. | Electrode contact face, side profile, shank and labeled packaging. |
+| SKU            | Evidence for withholding the existing image                                                                                                                                            | Request for review                                                                         |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| AF-MIG-MS-0032 | The company PDF, page 19, left column, shows the pictured connector. That illustration cannot identify the torch switch.                                                               | Switch front and rear, mounting points and lead termination, plus the physical item label. |
+| AF-CON-SE-0040 | The same supplier photograph illustrates AF-PLA-NZ-0008 with different margins. It does not identify a spot welding electrode. Compare the separate series on PDF page 58, right side. | Electrode contact face, side profile, shank and labeled packaging.                         |
 
 The PDF numbers refer to the 58-page public file, counting the cover. A link to the complete
 document can point to a family illustration. It grants no rights to extract a new product image.
@@ -178,3 +178,16 @@ For AF-MIG-MS-0032 distinguish a standalone control from leads and a plug. For A
 ask for the electrode form before seeking its dimensions. The company catalog shows a family
 on page 58. It cannot establish the material of the requested part. Test the public CSV as
 well as the on-page record after any change.
+
+## 2027-01-01 — Illustrated choices for an inquiry
+
+An illustration can help a buyer describe what to quote. Keep it within the photo guide
+and include a visible text label and illustration disclaimer. Use the complete SKU and
+one unfilled part question from the public draft. If either does not match, keep the
+ordinary guide. Only a deliberate choice should fill in the part. Leave dimensions,
+order quantity and destination open. Preserve the generic quote, email and chat drafts.
+
+Recheck each option by touch and keyboard and compare the editable draft against its
+source. A drawing of a connector, nozzle or holder cannot establish the identity of a
+switch or electrode. Keep third-party diagrams and their license records separate from
+the buyer interface and from eligible product photos.

@@ -18,13 +18,43 @@ const identificationSkus = new Set([
   "AF-ACC-FM-0043",
 ]);
 
-const partChoices = new Map([
-  ["AF-MIG-MS-0032", "the switch alone, just the leads or plug, or a switch with wiring"],
-  ["AF-CON-SE-0040", "an electrode cap, a straight electrode or another type of electrode"],
-]);
+const partChoices = {
+  "AF-MIG-MS-0032": {
+    question: "the switch alone, just the leads or plug, or a switch with wiring",
+    options: [
+      { cue: "body", label: "Switch only", detail: "Switch shape and mounting points:" },
+      {
+        cue: "plug",
+        label: "Leads or plug",
+        detail: "Leads, plug or both, and connector reference:",
+      },
+      { cue: "wired", label: "Wired switch", detail: "Lead length and connector type, if known:" },
+    ],
+  },
+  "AF-CON-SE-0040": {
+    question: "an electrode cap, a straight electrode or another type of electrode",
+    options: [
+      { cue: "cap", label: "Electrode cap", detail: "Contact face and cap opening:" },
+      {
+        cue: "straight",
+        label: "Straight electrode",
+        detail: "Overall length and holder connection:",
+      },
+      { cue: "other", label: "Other shape", detail: "Electrode shape or drawing reference:" },
+    ],
+  },
+} as const;
+
+function getPartChoices(sku: string) {
+  return Object.hasOwn(partChoices, sku) ? partChoices[sku as keyof typeof partChoices] : undefined;
+}
 
 export function getRequestedPartChoices(sku: string) {
-  return partChoices.get(sku);
+  return getPartChoices(sku)?.question;
+}
+
+export function getPartOptions(sku: string) {
+  return getPartChoices(sku)?.options;
 }
 
 export function getProductIdentification(sku: string, name: string) {

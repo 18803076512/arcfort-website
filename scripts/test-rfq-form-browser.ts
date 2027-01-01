@@ -10,7 +10,10 @@ import { createRequire } from "node:module";
 import type { Browser, Page } from "./console/browser-runtime/node_modules/playwright/index.js";
 import { assertNoRuntimeEnvFiles, assertPortAvailable } from "./console/browser-server.ts";
 import { getProductBuyingProfile } from "../lib/content/product-buying-profiles.ts";
-import { getProductIdentificationRfqFields } from "../lib/content/product-identification-rfq.ts";
+import {
+  getPartInquiryLinks,
+  getProductIdentificationRfqFields,
+} from "../lib/content/product-identification-rfq.ts";
 import { arcfortProducts, type ArcfortProductData } from "../lib/data/products.ts";
 
 const { chromium } = createRequire(import.meta.url)(
@@ -674,9 +677,39 @@ async function verifyProductIdentificationDrafts(browser: Browser) {
       assert.ok(draft);
       assert.ok(draft.includes(`SKU: ${product.sku}`));
       const productReferenceSku = `SKU: ${product.sku}`;
+      const options = page.locator("a[data-part-inquiry]");
+      const requests = getPartInquiryLinks(product.sku, draft);
+      assert.equal(await options.count(), requests.length);
+      for (const [index, request] of requests.entries()) {
+        const option = options.nth(index);
+        assert.equal(await option.getAttribute("href"), request.href);
+        assert.equal(await option.getAttribute("data-part-inquiry"), request.cue);
+        assert.ok(await option.locator(`svg[data-part-cue="${request.cue}"]`).isVisible());
+        const namedLink = page.getByRole("link", {
+          name: `${request.label} — Start a quote request`,
+          exact: true,
+        });
+        assert.equal(await namedLink.getAttribute("href"), request.href);
+        const productUrl = page.url();
+        await option.click();
+        await page.waitForURL(/\/rfq\?product=/);
+        const requirements = page.locator("#productRequirements");
+        await page.locator("#productRequirements:enabled").waitFor();
+        const selected = new URL(request.href, origin).searchParams.get("product");
+        assert.equal(await requirements.inputValue(), selected);
+        assert.ok(await requirements.isEditable());
+        assert.equal(await page.locator("#quantity").inputValue(), "");
+        assert.equal(await page.locator("#country").inputValue(), "");
+        const card = page.locator("[data-rfq-product-reference]");
+        await card.waitFor({ state: "visible" });
+        assert.ok(await card.getByText(product.name, { exact: true }).isVisible());
+        assert.ok(await card.getByText(productReferenceSku, { exact: true }).isVisible());
+        assert.equal(await card.locator("[data-rfq-preview]").count(), 0);
+        await page.goto(productUrl, { waitUntil: "networkidle" });
+      }
       const webDrafts = (
         await page
-          .locator('a[href^="/rfq?product="]')
+          .locator('a[href^="/rfq?product="]:not([data-part-inquiry])')
           .evaluateAll((links) => links.map((link) => link.getAttribute("href") || ""))
       )
         .map((link) => new URL(link, origin).searchParams.get("product") ?? "")

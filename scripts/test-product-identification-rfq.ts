@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { getProductBuyingProfile } from "../lib/content/product-buying-profiles.ts";
 import { getProductSelectionChecklist } from "../lib/content/product-copy-profiles.ts";
-import { getProductIdentificationRfqFields } from "../lib/content/product-identification-rfq.ts";
+import {
+  getPartInquiryLinks,
+  getProductIdentificationRfqFields,
+} from "../lib/content/product-identification-rfq.ts";
 import { isLegacyProductPath } from "../lib/content/product-redirects.ts";
 import { arcfortProducts } from "../lib/data/products.ts";
 import { rfqFieldLimits } from "../lib/rfq-constraints.ts";
@@ -15,6 +18,24 @@ const expectedIdentification = new Map([
   ["AF-MIG-GN-0008", /nozzle profile, opening and attachment/],
 ]);
 
+const expectedChoices = new Map([
+  [
+    "AF-MIG-MS-0032",
+    [
+      ["body", "Switch only", "Switch shape and mounting points:"],
+      ["plug", "Leads or plug", "Leads, plug or both, and connector reference:"],
+      ["wired", "Wired switch", "Lead length and connector type, if known:"],
+    ],
+  ],
+  [
+    "AF-CON-SE-0040",
+    [
+      ["cap", "Electrode cap", "Contact face and cap opening:"],
+      ["straight", "Straight electrode", "Overall length and holder connection:"],
+      ["other", "Other shape", "Electrode shape or drawing reference:"],
+    ],
+  ],
+]);
 let selectionDrafts = 0;
 const checkedSkus = new Set<string>();
 for (const product of arcfortProducts) {
@@ -60,6 +81,32 @@ for (const product of arcfortProducts) {
     ...fields,
   ].join("\n");
   assert.ok(prompt.length <= rfqFieldLimits.productRequirements);
+  const options = getPartInquiryLinks(sku, prompt);
+  const expected = expectedChoices.get(sku) ?? [];
+  assert.equal(options.length, expected.length, sku);
+  for (const [index, option] of options.entries()) {
+    const url = new URL(option.href, "https://example.org");
+    assert.equal(url.pathname, "/rfq");
+    assert.deepEqual([...url.searchParams.keys()], ["product"]);
+    const text = url.searchParams.get("product") ?? "";
+    const lines = text.split("\n");
+    assert.deepEqual(lines.slice(0, 4), prompt.split("\n").slice(0, 4));
+    assert.equal(lines[4], "Part needed: " + option.label);
+    assert.deepEqual([option.cue, option.label, lines[5]], expected[index], sku);
+    assert.match(lines[5], /^[^0-9]+:$/);
+    assert.deepEqual(lines.slice(6), prompt.split("\n").slice(5));
+    assert.ok(text.length <= rfqFieldLimits.productRequirements);
+    assert.equal(getPartInquiryLinks(sku, text).length, 0);
+    assert.equal(getPartInquiryLinks(sku, prompt.replace(sku, "AF-OTHER")).length, 0);
+    assert.equal(getPartInquiryLinks(sku, prompt + "\n" + fields[1]).length, 0);
+    const partial = buildRfqQuotationReadiness(
+      { productRequirements: text, quantity: "", country: "", message: "" },
+      [],
+    );
+    assert.equal(partial.status, "technical_details_needed");
+    assert.ok(!partial.confirmedSignals.includes("Quantity or order plan provided"));
+    assert.ok(!partial.confirmedSignals.includes("Destination country provided"));
+  }
   const unanswered = buildRfqQuotationReadiness(
     { productRequirements: prompt, quantity: "", country: "", message: "" },
     [],
@@ -75,6 +122,7 @@ for (const product of arcfortProducts) {
   assert.ok(readyForHumanReview.followUpItems.some((item) => /Verify compatibility/.test(item)));
 }
 
+for (const sku of expectedChoices.keys()) assert.ok(checkedSkus.has(sku), sku);
 for (const sku of expectedIdentification.keys()) assert.ok(checkedSkus.has(sku), sku);
 assert.ok(selectionDrafts >= 33, "Cover the full public selection checklist rollout.");
 for (const sku of [
@@ -85,6 +133,7 @@ for (const sku of [
   "af-acc-cc-0012",
 ]) {
   assert.equal(getProductIdentificationRfqFields(sku), undefined);
+  assert.deepEqual(getPartInquiryLinks(sku, ""), []);
 }
 for (const slug of ["robot-welding-torch", "wire-feeder"]) {
   const product = arcfortProducts.find((entry) => entry.slug === slug);

@@ -1,5 +1,22 @@
 # Product Image Source Audit
 
+## 2027-01-01 — Scope of illustrated part requests
+
+The six choices on the switch and spot electrode pages are original interface drawings.
+Each starts a draft with one buyer selection and one open detail question. The drawings
+do not qualify as product assets. Both disputed photo holds and all product records remain
+unchanged.
+
+[REF-08](../data/evidence/external-image-references.csv) adds a local reference for MIG
+nozzle and contact tip identification. The 330 px preview has no embedded metadata or
+visible maker marks. The full illustration also passed visual inspection. Credit Erin S.
+Myers for the illustration and Spangineer for the revised numbering. Retain the
+[source](https://commons.wikimedia.org/wiki/File:MIG_cut-away.jpg) and
+[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) links. Disclose any
+changes and distribute adaptations under the same or a compatible license. It does not
+show the switch or establish dimensions, fit or exact product identity. Keep the image
+outside all website delivery paths.
+
 ## 2026-12-31 — Separate local review files from public delivery
 
 This local candidate supersedes the direct-URL limitation of the earlier rendering change below.
