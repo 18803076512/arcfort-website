@@ -12,6 +12,7 @@ import {
 } from "@/lib/content/product-presentation";
 import type { Product, ProductCategory, SpecRow } from "@/lib/content/schemas";
 import { siteConfig } from "@/lib/content/site";
+import { productInquiryHref } from "@/lib/content/product-identification-rfq";
 import type { RfqListItem } from "@/lib/rfq-list";
 
 type ProductOverviewProps = {
@@ -23,7 +24,7 @@ type ProductOverviewProps = {
   technicalDataStatus: string;
   compatibilityStatus: string;
   confirmationPrompt: string;
-  rfqHref: string;
+  rfqPrompt: string;
   rfqListItem: RfqListItem;
   productEmailHref: string;
   whatsappProductHref: string;
@@ -38,7 +39,7 @@ export function ProductOverview({
   technicalDataStatus,
   compatibilityStatus,
   confirmationPrompt,
-  rfqHref,
+  rfqPrompt,
   rfqListItem,
   productEmailHref,
   whatsappProductHref,
@@ -109,7 +110,7 @@ export function ProductOverview({
               data-hide-sticky-contact-when-visible
               className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 lg:mt-5"
             >
-              <ButtonLink href={rfqHref}>Request a Quote</ButtonLink>
+              <ButtonLink href={productInquiryHref(rfqPrompt)}>Request a Quote</ButtonLink>
               <a
                 href={guided ? "#product-fit-check" : "#product-specifications"}
                 className="inline-flex min-h-11 items-center text-sm font-bold text-arc-blue underline underline-offset-4 hover:text-arc-copper"
@@ -120,7 +121,7 @@ export function ProductOverview({
           </div>
 
           <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:row-span-2">
-            <ProductGallery product={product} />
+            <ProductGallery product={product} rfqPrompt={rfqPrompt} />
             {catalogPage && (
               <div
                 data-nosnippet

@@ -1,3 +1,5 @@
+import { PartInquiryChoices } from "@/components/content/PartInquiryChoices";
+import type { PartInquiryLinks } from "@/lib/content/product-identification-rfq";
 import { PhotoGuideIcon, type PhotoCue } from "@/components/content/PhotoGuideIcon";
 import { getProductImageHold } from "@/lib/content/product-image-holds";
 
@@ -204,10 +206,12 @@ export function getPhotoGuide(sku: string, path?: string) {
 
 export function ProductPhotoGuide({
   guide,
+  inquiries,
   compact = false,
 }: {
   guide: NonNullable<ReturnType<typeof getPhotoGuide>>;
   compact?: boolean;
+  inquiries?: PartInquiryLinks;
 }) {
   if (compact) {
     return (
@@ -229,25 +233,29 @@ export function ProductPhotoGuide({
       data-snippet-region="product-visual"
       className="border border-arc-line border-t-[3px] border-t-arc-blue bg-white"
     >
-      <div className="bg-arc-frost p-4 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0 grow basis-40">
-            <p className="text-xs font-bold uppercase tracking-[0.12em] text-arc-blue">
-              Photo guide
-            </p>
-            <h2 className="mt-2 font-display text-xl font-black leading-tight text-arc-midnight sm:text-2xl">
-              {guide.title}
-            </h2>
+      {inquiries?.length ? (
+        <PartInquiryChoices title={guide.title} inquiries={inquiries} />
+      ) : (
+        <div className="bg-arc-frost p-4 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0 grow basis-40">
+              <p className="text-xs font-bold uppercase tracking-[0.12em] text-arc-blue">
+                Photo guide
+              </p>
+              <h2 className="mt-2 font-display text-xl font-black leading-tight text-arc-midnight sm:text-2xl">
+                {guide.title}
+              </h2>
+            </div>
+            <div className="mx-auto w-32 max-w-full text-center sm:w-40">
+              <PhotoGuideIcon cue={guide.icon} />
+              <p className="mt-1 text-xs leading-4 text-slate-600">Example illustration</p>
+            </div>
           </div>
-          <div className="mx-auto w-32 max-w-full text-center sm:w-40">
-            <PhotoGuideIcon cue={guide.icon} />
-            <p className="mt-1 text-xs leading-4 text-slate-600">Example illustration</p>
-          </div>
+          <p className="mt-3 text-sm leading-6 text-slate-700">
+            Attach any of these views of your part to your quote request.
+          </p>
         </div>
-        <p className="mt-3 text-sm leading-6 text-slate-700">
-          Attach any of these views of your part to your quote request.
-        </p>
-      </div>
+      )}
       <ol className="divide-y divide-arc-line px-4 sm:px-6">
         {guide.steps.map(([heading, detail], index) => (
           <li key={heading} className="flex gap-3 py-3 sm:py-4">

@@ -21,7 +21,10 @@ import { displayConfirmedValue, isLowSignalSpecificationValue } from "@/lib/cont
 import { getProductFitCheck } from "@/lib/content/product-fit-check";
 import { getProductBuyingProfile } from "@/lib/content/product-buying-profiles";
 import { getProductIdentification } from "@/lib/content/product-identification";
-import { getProductIdentificationRfqFields } from "@/lib/content/product-identification-rfq";
+import {
+  getProductIdentificationRfqFields,
+  productInquiryHref,
+} from "@/lib/content/product-identification-rfq";
 import { getProductOverviewSpecificationRows } from "@/lib/content/product-presentation";
 import { siteConfig } from "@/lib/content/site";
 import { getBuyerGuideForProduct } from "@/lib/content/topic-links";
@@ -102,7 +105,7 @@ export function ProductDetailTemplate({
       "Quantity, packaging and destination country:",
     ]),
   ].join("\n");
-  const rfqHref = `/rfq?product=${encodeURIComponent(productRfqPrompt)}`;
+  const rfqHref = productInquiryHref(productRfqPrompt);
   const rfqListItem = {
     sku: product.sku,
     name: product.title,
@@ -168,7 +171,7 @@ export function ProductDetailTemplate({
         technicalDataStatus={getTechnicalDataStatusLabel(product)}
         compatibilityStatus={getCompatibilityStatusLabel(product)}
         confirmationPrompt={confirmationPrompt}
-        rfqHref={rfqHref}
+        rfqPrompt={productRfqPrompt}
         rfqListItem={rfqListItem}
         productEmailHref={productEmailHref}
         whatsappProductHref={whatsappProductHref}

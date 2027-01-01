@@ -1,7 +1,7 @@
 import { products } from "../../content/products.ts";
 import { getProductBuyingProfile } from "./product-buying-profiles.ts";
 import { getProductSelectionChecklist } from "./product-copy-profiles.ts";
-import { getRequestedPartChoices } from "./product-identification.ts";
+import { getPartOptions, getRequestedPartChoices } from "./product-identification.ts";
 
 // Identification questions only: these do not supply a specification or establish fit.
 // CT0006 shares contact-tip questions, not 15AK membership or catalog dimensions.
@@ -39,6 +39,33 @@ const questionsBySku = new Map<string, readonly string[]>([
   ],
 ]);
 
+export function productInquiryHref(prompt: string) {
+  return `/rfq?product=${encodeURIComponent(prompt)}`;
+}
+
+function partQuestion(choices: string) {
+  return `Part needed (${choices}):`;
+}
+
+// Only the dedicated links carry an answer. The general inquiry stays blank.
+// If the product or prompt changes, fall back to the ordinary photo guide.
+export function getPartInquiryLinks(sku: string, prompt: string) {
+  const choices = getRequestedPartChoices(sku);
+  const options = getPartOptions(sku);
+  if (!choices || !options) return [];
+  const lines = prompt.split("\n");
+  const question = partQuestion(choices);
+  const index = lines.indexOf(question);
+  if (lines[1] !== `SKU: ${sku}` || index < 3 || index !== lines.lastIndexOf(question)) return [];
+  return options.map(({ cue, label, detail }) => {
+    const selected = [...lines];
+    selected.splice(index, 1, `Part needed: ${label}`, detail);
+    return { cue, label, href: productInquiryHref(selected.join("\n")) };
+  });
+}
+
+export type PartInquiryLinks = ReturnType<typeof getPartInquiryLinks>;
+
 export function getProductIdentificationRfqFields(sku: string) {
   // Resolve only published items. The full buying profiles have their own contact drafts.
   const product = products.find((item) => item.sku === sku);
@@ -53,7 +80,7 @@ export function getProductIdentificationRfqFields(sku: string) {
   const choices = getRequestedPartChoices(sku);
   return [
     "Quantity per item and destination country:",
-    ...(choices ? [`Part needed (${choices}):`] : []),
+    ...(choices ? [partQuestion(choices)] : []),
     `Your requirements (${selection}):`,
     "Model, drawing, sample photo or part reference:",
     "Standard packing or OEM requirements:",

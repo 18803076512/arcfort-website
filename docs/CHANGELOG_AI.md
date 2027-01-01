@@ -9875,3 +9875,37 @@ retained database and historical report.
 - **Next Recommended Action** Review the isolated patch separately from the purchasing preview.
   Verify approved events and redaction in a dedicated GA4 test stream before enabling production.
   Revert this scoped change alone if campaign attribution or the inquiry path regresses.
+
+## 2027-01-01 — Illustrated part requests for a torch switch and a spot electrode
+
+- **Task** Let buyers specify the part they need when a disputed photograph is withheld.
+- **Files Changed** Added `PartInquiryChoices`. Updated the product detail template, overview,
+  gallery and photo guide, both product identification modules, and the identification, RFQ
+  browser and public hydration tests. Updated the external reference list, source audit,
+  image governance guidance and this log.
+- **Data Changed** Six English choices and six unanswered prompts for AF-MIG-MS-0032 and
+  AF-CON-SE-0040. REF-08 records an external MIG nozzle section for offline identification.
+  It remains blocked. No external image files, technical facts, compatibility, catalog entries,
+  approvals or site settings changed.
+- **Visual Changes** Three illustrated links per guide with a visible disclaimer and the
+  existing requests for photos. Each selection opens an editable RFQ with quantity and country
+  blank. The ordinary quote, email and chat prompts remain unchanged.
+- **SEO Impact** The two guides stay outside snippets. No URL or structured data changes.
+  Checked the 40 canonical product pages and the six special links in rendered HTML. All 30
+  displayed family references stay out of product search imagery.
+- **Validation** Product, image, technical, compatibility, search, RFQ, build, performance,
+  SEO, lint, type and secret checks passed locally. The two guides passed layout checks at
+  seven widths from 320 to 1440 px. All six choices matched their drafts on touch and keyboard.
+  The RFQ browser suite passed. A targeted rerun also checked the visible product name,
+  complete SKU, icon and accessible link name for every choice at 390 and 1440 px.
+  Public hydration passed 120 delayed loads and the navigation, gallery, finder, precision
+  and saved-list scenarios. The guides retained the expected links without JavaScript.
+- **Known Issues** No approved exact product photographs. Thirteen main images are withheld.
+  Reusable examples cannot verify a model or connection. One additional mobile run of the
+  saved contact tip scenario timed out waiting for a quantity error. The full suite, both widths on the
+  targeted rerun and three fresh mobile quantity checks passed. Cause unconfirmed.
+- **Reusable Knowledge Added** Keep drawings in the interface and validate the SKU and empty
+  question before inserting the buyer's selection. Verify the editable text and reference card.
+- **Deployment** Local candidate only. No production request was sent.
+- **Next Recommended Action** Review the two illustrated guides for release. Maintain both holds
+  until the matching original pictures, item identification and website rights are verified.

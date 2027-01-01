@@ -1,5 +1,6 @@
 import { getPhotoGuide, ProductPhotoGuide } from "@/components/content/ProductPhotoGuide";
 import { ProductGalleryViewer } from "@/components/content/ProductGalleryViewer";
+import { getPartInquiryLinks } from "@/lib/content/product-identification-rfq";
 import type { Product } from "@/lib/content/schemas";
 import {
   getProductImageDisclosureLabel,
@@ -9,15 +10,19 @@ import { getDisplayEligibleProductImageAssets } from "@/lib/content/product-imag
 
 type ProductGalleryProps = {
   product: Product;
+  rfqPrompt: string;
 };
 
-export function ProductGallery({ product }: ProductGalleryProps) {
+export function ProductGallery({ product, rfqPrompt }: ProductGalleryProps) {
   const images = getDisplayEligibleProductImageAssets(product);
   const [mainImage] = images;
 
   if (!mainImage) {
     const guide = getPhotoGuide(product.sku, product.mainImage);
-    if (guide) return <ProductPhotoGuide guide={guide} />;
+    if (guide)
+      return (
+        <ProductPhotoGuide guide={guide} inquiries={getPartInquiryLinks(product.sku, rfqPrompt)} />
+      );
 
     return (
       <div data-nosnippet data-snippet-region="product-visual">
