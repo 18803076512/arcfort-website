@@ -20,6 +20,38 @@ const expectedIdentification = new Map([
 
 const expectedChoices = new Map([
   [
+    "AF-ACC-WC-0013",
+    [
+      ["cable", "Cable only", "Cut length per piece or length per reel:"],
+      ["one-end", "One fitted end", "Fitting type and which end to fit:"],
+      ["two-ends", "Both ends fitted", "End A, end B and finished length:"],
+    ],
+  ],
+  [
+    "AF-ACC-DC-0014",
+    [
+      ["pin", "Plug", "Pin diameter and locking lug position:"],
+      ["socket", "Socket", "Cable or panel mount and socket opening:"],
+      ["pair", "Plug and socket", "Mating faces and mounting method for each half:"],
+    ],
+  ],
+  [
+    "AF-TIG-TT-0035",
+    [
+      ["torch", "Complete torch", "Handle controls and machine connection:"],
+      ["head-parts", "Head parts", "Parts needed and any references on the existing head:"],
+      ["hose", "Hose or lead", "Line function and fittings at each end:"],
+    ],
+  ],
+  [
+    "AF-ACC-FA-0041",
+    [
+      ["drive", "Drive mechanism", "Drive type and mounting hole spacing:"],
+      ["shaft", "Spool shaft", "Spool bore, shaft length and mounting face:"],
+      ["other", "Other part", "Location on the feeder and part reference, if known:"],
+    ],
+  ],
+  [
     "AF-MIG-MS-0032",
     [
       ["body", "Switch only", "Switch shape and mounting points:"],

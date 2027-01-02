@@ -606,14 +606,21 @@ async function verifySavedTipWithDifferentDraft(page: Page, saved: ArcfortProduc
 
 async function verifyProductIdentificationDrafts(browser: Browser) {
   const skus = [...tipSkus, "AF-MIG-TH-0007", "AF-MIG-GN-0008"];
+  const partChoiceSkus = new Map([
+    ["mig-torch-switch", "AF-MIG-MS-0032"],
+    ["spot-welding-electrode", "AF-CON-SE-0040"],
+    ["tig-welding-torch", "AF-TIG-TT-0035"],
+    ["wire-feeder-accessories", "AF-ACC-FA-0041"],
+    ["dinse-connector", "AF-ACC-DC-0014"],
+    ["welding-cable", "AF-ACC-WC-0013"],
+  ]);
   const controls = [
     "robot-welding-torch",
     "wire-feeder",
     "tig-ceramic-cup-5",
     "plasma-nozzle",
     "welding-cable-connector",
-    "mig-torch-switch",
-    "spot-welding-electrode",
+    ...partChoiceSkus.keys(),
   ];
   const products = arcfortProducts.filter(
     (product) => skus.includes(product.sku) || controls.includes(product.slug),
@@ -679,6 +686,9 @@ async function verifyProductIdentificationDrafts(browser: Browser) {
       const productReferenceSku = `SKU: ${product.sku}`;
       const options = page.locator("a[data-part-inquiry]");
       const requests = getPartInquiryLinks(product.sku, draft);
+      const expectedSku = partChoiceSkus.get(product.slug);
+      if (expectedSku) assert.equal(product.sku, expectedSku);
+      assert.equal(requests.length, expectedSku ? 3 : 0, product.sku);
       assert.equal(await options.count(), requests.length);
       for (const [index, request] of requests.entries()) {
         const option = options.nth(index);
@@ -696,6 +706,7 @@ async function verifyProductIdentificationDrafts(browser: Browser) {
         const requirements = page.locator("#productRequirements");
         await page.locator("#productRequirements:enabled").waitFor();
         const selected = new URL(request.href, origin).searchParams.get("product");
+        assert.ok(selected?.split("\n").includes(`Part needed: ${request.label}`), product.sku);
         assert.equal(await requirements.inputValue(), selected);
         assert.ok(await requirements.isEditable());
         assert.equal(await page.locator("#quantity").inputValue(), "");

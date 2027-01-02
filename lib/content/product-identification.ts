@@ -19,6 +19,50 @@ const identificationSkus = new Set([
 ]);
 
 const partChoices = {
+  "AF-ACC-WC-0013": {
+    question: "plain cable, cable with one fitted end or cable with both ends fitted",
+    options: [
+      { cue: "cable", label: "Cable only", detail: "Cut length per piece or length per reel:" },
+      { cue: "one-end", label: "One fitted end", detail: "Fitting type and which end to fit:" },
+      { cue: "two-ends", label: "Both ends fitted", detail: "End A, end B and finished length:" },
+    ],
+  },
+  "AF-ACC-DC-0014": {
+    question: "a plug, a socket or both halves of the connector",
+    options: [
+      { cue: "pin", label: "Plug", detail: "Pin diameter and locking lug position:" },
+      { cue: "socket", label: "Socket", detail: "Cable or panel mount and socket opening:" },
+      {
+        cue: "pair",
+        label: "Plug and socket",
+        detail: "Mating faces and mounting method for each half:",
+      },
+    ],
+  },
+  "AF-TIG-TT-0035": {
+    question: "a complete torch, torch head parts or a hose or lead",
+    options: [
+      { cue: "torch", label: "Complete torch", detail: "Handle controls and machine connection:" },
+      {
+        cue: "head-parts",
+        label: "Head parts",
+        detail: "Parts needed and any references on the existing head:",
+      },
+      { cue: "hose", label: "Hose or lead", detail: "Line function and fittings at each end:" },
+    ],
+  },
+  "AF-ACC-FA-0041": {
+    question: "a drive mechanism, a spool shaft or another feeder part",
+    options: [
+      { cue: "drive", label: "Drive mechanism", detail: "Drive type and mounting hole spacing:" },
+      { cue: "shaft", label: "Spool shaft", detail: "Spool bore, shaft length and mounting face:" },
+      {
+        cue: "other",
+        label: "Other part",
+        detail: "Location on the feeder and part reference, if known:",
+      },
+    ],
+  },
   "AF-MIG-MS-0032": {
     question: "the switch alone, just the leads or plug, or a switch with wiring",
     options: [

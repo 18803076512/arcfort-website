@@ -1,5 +1,40 @@
 # Product Image Source Audit
 
+## 2027-01-01 — Torch, cable, connector and wire feeder inquiries
+
+These four illustrated guides use original interface drawings. Selecting a drawing only
+identifies the scope of a buyer's request. All measurements, mating details, quantities and
+destination fields remain open. The general quote link asks which part the buyer needs and
+does not choose one.
+
+| Catalog item   | Buyer can distinguish                         | Still needed for identification                         |
+| -------------- | --------------------------------------------- | ------------------------------------------------------- |
+| AF-TIG-TT-0035 | Complete torch, head parts, hose or lead      | Head and handle, line functions and machine connections |
+| AF-ACC-WC-0013 | Plain cable, one fitted end, both ends fitted | Conductor size, length and each fitted end              |
+| AF-ACC-DC-0014 | Plug, socket, both halves                     | Mating faces, locking feature and rear mounting         |
+| AF-ACC-FA-0041 | Drive mechanism, spool shaft, other part      | Feeder model, part location and mounting dimensions     |
+
+The [external reference register](../data/evidence/external-image-references.csv) lists
+five additional offline files. Each digest covers the source-hosted preview exactly as
+downloaded. Visual review found no visible maker or logo in these versions.
+
+- REF-09 and REF-10 show TIG head parts and an assembled head in side view. Mak04 at
+  Slovenian Wikipedia released both works into the public domain. The ceramic cups have
+  numeric markings. The photos cannot identify a complete torch or its connections.
+- REF-11 shows a work return lead with a clamp and plug. It cannot establish a specific
+  connector series, conductor size or current rating.
+- REF-12 compares drive roll grooves. REF-13 locates a wire feeder within a welding setup.
+  Both are educational diagrams. Neither supplies a part specification or wiring instruction.
+- For REF-11 through REF-13, credit Open ProfTech, preserve the individual source links,
+  link to [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and identify any changes.
+
+Keep all five references outside website delivery. The built image audit checks the register,
+compares source digests with public and static files and looks for filenames and remote links in
+page output, the sitemap, browser scripts and styles. This catches byte-identical copies under
+other filenames. Re-encoded or modified images still require manual review. Each main-image
+hold remains in effect pending a matching original, evidence of site usage rights, exact item
+identification and a named reviewer with a review date.
+
 ## 2027-01-01 — Scope of illustrated part requests
 
 The six choices on the switch and spot electrode pages are original interface drawings.

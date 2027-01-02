@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 
+import { createHash } from "node:crypto";
+import { readCsvFile } from "./product-import-utils.ts";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { getProductImageHold, heldProductImagePaths } from "../lib/content/product-image-holds.ts";
 import path from "node:path";
@@ -71,6 +73,48 @@ for (const key of [...reviewPaths, "/images/products/unregistered-fixture.jpg"])
   if (acceptsImage(key)) errors.push(`Image optimizer permits non-display image: ${key}`);
 }
 
+// Research images have no verified SKU. Check both the remote links and copies
+// of the reviewed bytes, including renamed files outside the product directory.
+const { headers, dataRows } = readCsvFile("data/evidence/external-image-references.csv");
+const referenceByDigest = new Map<string, string>();
+const referenceTokens = new Map<string, string>();
+if (!dataRows.length) errors.push("Missing external image references.");
+for (const row of dataRows) {
+  const value = (name: string) => row[headers.indexOf(name)]?.trim() ?? "";
+  const id = value("reference_id");
+  const digest = value("sha256");
+  const name = value("file_name");
+  const links = [value("source_url"), value("file_url")];
+  if (
+    !id ||
+    !name ||
+    !/^[0-9a-f]{64}$/.test(digest) ||
+    links.some((link) => !link.startsWith("https://")) ||
+    value("publication_status") !== "blocked" ||
+    value("exact_sku") !== "unverified"
+  ) {
+    errors.push(`Invalid or unreviewed external image record: ${id}.`);
+    continue;
+  }
+  referenceByDigest.set(digest, id);
+  referenceTokens.set(name, id);
+  // The document check normalizes escaped slashes. Ignore the protocol so it
+  // also catches encoded image optimizer URLs and protocol-relative links.
+  for (const link of links) {
+    referenceTokens.set(link.slice("https://".length).replace(/\/$/, ""), id);
+  }
+}
+
+for (const root of [path.resolve("public"), staticRoot]) {
+  for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile()) continue;
+    const file = path.join(entry.parentPath, entry.name);
+    const digest = createHash("sha256").update(readFileSync(file)).digest("hex");
+    const id = referenceByDigest.get(digest);
+    if (id) errors.push(`${path.relative(process.cwd(), file)} includes offline image ${id}.`);
+  }
+}
+
 const withheldMedia = Array.from(reviewPaths, (key) => {
   const encoded = encodeURI(key);
   return {
@@ -84,6 +128,12 @@ function checkWithheldMedia(root: string, file: string) {
     /%252f|%2f|\\u002f|\\x2f|\\\//gi,
     "/",
   );
+  // Source pages also contain File: and @ in their path. Normalize these
+  // delimiters for single and nested URL encoding without changing hold notes.
+  const referenceText = document.replace(/%(?:25)?3a/gi, ":").replace(/%(?:25)?40/g, "@");
+  for (const [token, id] of referenceTokens) {
+    if (referenceText.includes(token)) errors.push(`${file} cites offline image ${id}.`);
+  }
   for (const { key: held, variants, reason } of withheldMedia) {
     if (variants.some((key) => document.includes(key)))
       errors.push(`${file} contains a withheld product image: ${held}`);
@@ -170,6 +220,7 @@ if (errors.length > 0) {
 }
 
 console.log("Built product-image evidence audit passed.");
+console.log(`Offline image references checked: ${referenceByDigest.size}`);
 console.log(`Image keys checked for exclusion: ${reviewPaths.size}`);
 console.log(`Built documents checked for withheld paths: ${publicDocuments.length}`);
 console.log(
