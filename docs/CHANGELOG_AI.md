@@ -4,6 +4,43 @@ This append-only log records substantial Codex work so future sessions can under
 why it changed and which risks remain. Add the newest entry at the top, below this introduction. Do
 not include secrets, buyer PII, private prospect data or unconfirmed claims.
 
+## 2027-01-02 — Complete the illustrated inquiry choices on the remaining seven photo guides
+
+- **Task** Help buyers specify MIG/MAG torch scope, wire feed arrangement, welding wire
+  packaging, electrode holder leads, stud guns and accessories, and gas flowmeter equipment.
+- **Files Changed** Add `EquipmentInquiryDrawings.tsx` and `SupplyInquiryDrawings.tsx`. Update
+  `PartInquiryChoices.tsx`, the two product identification modules, and the product identification,
+  product search, public hydration and RFQ browser tests.
+- **Data Changed** Add three buyer requests each for AF-MIG-MT-0031, AF-MAC-WF-0033,
+  AF-CON-WW-0012, AF-CON-EH-0010, AF-ACC-FM-0043, AF-MAC-SG-0037 and AF-ACC-SA-0038.
+  No changes to product records, commercial terms, specifications, compatibility, original
+  files, image approvals or gallery geometry. The options describe requested scope only.
+- **Visual Changes** All 13 held main-image positions can now display three unbranded,
+  keyboard-accessible illustrated links. Each guide retains its existing photo instructions.
+  A typed drawing map covers the supported cues, including shared fallback artwork.
+- **SEO Impact** Retain the 40 public product URLs and canonicals. Update the buyer questions
+  on the affected pages, preserving the wire feeder's dedicated FAQs. The diagrams stay
+  outside search imagery and snippets. No indexing submission.
+- **Validation** The production build, product and media checks, technical and compatibility
+  checks, product search, RFQ unit and browser suites, typecheck, lint, SEO, links, snippet
+  and performance audits passed. Checked 49 layouts across seven widths (320–1440 px) and
+  42 touch and keyboard handoffs on the new pages. The 18 existing draft texts were unchanged.
+  All 13 guides kept their links without JavaScript. All 120 delayed page loads completed
+  without page errors. Titles, canonicals and image paths matched the prior 40 product pages.
+  A rotated torch group initially exceeded the bounding-box check. After separating the
+  geometry, the final build passed. Screenshots and offline review files are outside Git.
+- **Known Issues** All 13 original main photos remain withheld. There are no approved
+  exact-product search photos. The 27 displayed main references remain family-level images.
+- **Reusable Knowledge Added** An illustrated link requires the exact untouched product,
+  SKU, category and question list. Route a feeder choice to the existing arrangement
+  question and retain the other seven profile fields. Ask for wire packaging separately
+  from a part name. Modified prompts fall back to the ordinary guide.
+- **Deployment** Prepared locally on `4b71824`. No live inquiry, public image restoration,
+  provider configuration change or sales record update.
+- **Next Recommended Action** Review this interface change independently from photo approval.
+  Match unmarked originals to exact SKUs and record the source, website-use rights, reviewer
+  and review date before adding public product photographs.
+
 ## 2027-01-01 — Illustrate welding cable, connector, TIG and feeder requests
 
 - **Task** Help buyers describe the part they need while disputed main images stay offline.

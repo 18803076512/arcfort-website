@@ -853,20 +853,20 @@ async function verifyProductGalleryHydration(browser: Browser) {
 
     // A missing photo alone is insufficient. Each held SKU must offer its own
     // identification steps and a working inquiry link in the initial document.
-    for (const [sku, title, cue, choiceCount] of [
-      ["AF-MIG-MS-0032", "Match your torch switch", "Wire ends", 3],
-      ["AF-CON-SE-0040", "Match your spot electrode", "Contact face", 3],
-      ["AF-MIG-MT-0031", "Match your MIG/MAG torch", "Torch head", 0],
-      ["AF-TIG-TT-0035", "Match your TIG torch", "Torch head", 3],
-      ["AF-MAC-WF-0033", "Match your wire feeder", "Feed path", 0],
-      ["AF-MAC-SG-0037", "Match your stud welding gun", "Gun front", 0],
-      ["AF-CON-WW-0012", "Match your welding wire", "Wire", 0],
-      ["AF-CON-EH-0010", "Match your electrode holder", "Jaw face", 0],
-      ["AF-ACC-WC-0013", "Match your welding cable", "Cable assembly", 3],
-      ["AF-ACC-DC-0014", "Match your connector", "Contact face", 3],
-      ["AF-ACC-SA-0038", "Match your stud welding accessory", "Accessory", 0],
-      ["AF-ACC-FA-0041", "Match your wire feeder part", "Part location", 3],
-      ["AF-ACC-FM-0043", "Match your flowmeter", "Scale", 0],
+    for (const [sku, title, cue] of [
+      ["AF-MIG-MS-0032", "Match your torch switch", "Wire ends"],
+      ["AF-CON-SE-0040", "Match your spot electrode", "Contact face"],
+      ["AF-MIG-MT-0031", "Match your MIG/MAG torch", "Torch head"],
+      ["AF-TIG-TT-0035", "Match your TIG torch", "Torch head"],
+      ["AF-MAC-WF-0033", "Match your wire feeder", "Feed path"],
+      ["AF-MAC-SG-0037", "Match your stud welding gun", "Gun front"],
+      ["AF-CON-WW-0012", "Match your welding wire", "Wire"],
+      ["AF-CON-EH-0010", "Match your electrode holder", "Jaw face"],
+      ["AF-ACC-WC-0013", "Match your welding cable", "Cable assembly"],
+      ["AF-ACC-DC-0014", "Match your connector", "Contact face"],
+      ["AF-ACC-SA-0038", "Match your stud welding accessory", "Accessory"],
+      ["AF-ACC-FA-0041", "Match your wire feeder part", "Part location"],
+      ["AF-ACC-FM-0043", "Match your flowmeter", "Scale"],
     ] as const) {
       const product = arcfortProducts.find((item) => item.sku === sku);
       assert.ok(product, sku);
@@ -876,35 +876,31 @@ async function verifyProductGalleryHydration(browser: Browser) {
       assert.ok(await guide.getByRole("heading", { name: title, exact: true }).isVisible(), sku);
       assert.equal(await guide.locator("img").count(), 0, sku);
       const options = guide.locator("a[data-part-inquiry]");
-      assert.equal(await options.count(), choiceCount, sku);
-      if (choiceCount) {
-        assert.ok(await guide.getByText(/Illustrations only/).isVisible(), sku);
-        const drafts = new Set<string>();
-        for (const option of await options.all()) {
-          const drawing = option.locator('svg[data-part-cue][aria-hidden="true"]');
-          assert.ok(await drawing.isVisible(), sku);
-          assert.equal(
-            await drawing.getAttribute("data-part-cue"),
-            await option.getAttribute("data-part-inquiry"),
-            sku,
-          );
-          assert.ok(
-            await drawing.locator("path, rect, circle, ellipse, polyline, polygon, line").count(),
-            sku,
-          );
-          const choice = new URL((await option.getAttribute("href")) ?? "", url);
-          assert.equal(choice.origin, origin);
-          assert.equal(choice.pathname, "/rfq");
-          const prompt = choice.searchParams.get("product") ?? "";
-          assert.equal(prompt.split("\n")[1], `SKU: ${sku}`);
-          assert.match(prompt, /^Part needed: .+$/m);
-          drafts.add(prompt);
-        }
-        assert.equal(drafts.size, choiceCount, sku);
-      } else {
-        assert.ok(await guide.locator('svg[data-photo-cue][aria-hidden="true"]').isVisible(), sku);
-        assert.ok(await guide.getByText("Example illustration", { exact: true }).isVisible(), sku);
+      assert.equal(await options.count(), 3, sku);
+
+      assert.ok(await guide.getByText(/Illustrations only/).isVisible(), sku);
+      const drafts = new Set<string>();
+      for (const option of await options.all()) {
+        const drawing = option.locator('svg[data-part-cue][aria-hidden="true"]');
+        assert.ok(await drawing.isVisible(), sku);
+        assert.equal(
+          await drawing.getAttribute("data-part-cue"),
+          await option.getAttribute("data-part-inquiry"),
+          sku,
+        );
+        assert.ok(
+          await drawing.locator("path, rect, circle, ellipse, polyline, polygon, line").count(),
+          sku,
+        );
+        const choice = new URL((await option.getAttribute("href")) ?? "", url);
+        assert.equal(choice.origin, origin);
+        assert.equal(choice.pathname, "/rfq");
+        const prompt = choice.searchParams.get("product") ?? "";
+        assert.equal(prompt.split("\n")[1], `SKU: ${sku}`);
+        assert.match(prompt, /^(?:Part needed|Feeder arrangement|Wire packaging): .+$/m);
+        drafts.add(prompt);
       }
+      assert.equal(drafts.size, 3, sku);
       assert.equal(await guide.getByRole("listitem").count(), 3, sku);
       assert.ok(await guide.getByText(cue, { exact: true }).isVisible(), sku);
       assert.ok(await guide.getByText("No photo?", { exact: true }).isVisible(), sku);
