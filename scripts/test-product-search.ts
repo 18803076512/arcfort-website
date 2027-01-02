@@ -38,19 +38,22 @@ for (const csvPath of [
 }
 
 const identificationChecks = new Map([
-  ["AF-CON-EH-0010", /electrode size range/],
-  ["AF-CON-WW-0012", /spool format/],
+  ["AF-CON-EH-0010", /holder alone.*cable and plug.*electrode size range/],
+  ["AF-CON-WW-0012", /spool.*coil.*another pack format.*spool format/],
   ["AF-ACC-WC-0013", /plain cable.*one fitted end.*both ends fitted.*conductor cross-section/],
   ["AF-ACC-DC-0014", /a plug.*a socket.*both halves.*plug or socket/],
-  ["AF-MIG-MT-0031", /cooling arrangement/],
+  [
+    "AF-MIG-MT-0031",
+    /complete MIG\/MAG torch.*front-end parts.*cable assembly.*cooling arrangement/,
+  ],
   ["AF-MIG-MS-0032", /switch alone.*leads or plug.*switch with wiring/],
-  ["AF-MAC-WF-0033", /power-source connection/],
+  ["AF-MAC-WF-0033", /separate or integrated feeder.*power-source connection/],
   ["AF-TIG-TT-0035", /complete torch.*torch head parts.*hose or lead.*head style/],
-  ["AF-MAC-SG-0037", /fastener range/],
-  ["AF-ACC-SA-0038", /accessory type/],
+  ["AF-MAC-SG-0037", /gun alone.*chuck.*accessories.*fastener range/],
+  ["AF-ACC-SA-0038", /stud chuck.*connector.*accessory type/],
   ["AF-CON-SE-0040", /electrode cap.*straight electrode.*another type/],
   ["AF-ACC-FA-0041", /drive mechanism.*spool shaft.*another feeder part.*wire feeder model/],
-  ["AF-ACC-FM-0043", /required flow range/],
+  ["AF-ACC-FM-0043", /flowmeter alone.*hose.*regulator.*required flow range/],
 ]);
 
 for (const [sku, expected] of identificationChecks) {

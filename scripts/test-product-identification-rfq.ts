@@ -20,6 +20,67 @@ const expectedIdentification = new Map([
 
 const expectedChoices = new Map([
   [
+    "AF-CON-EH-0010",
+    [
+      ["holder", "Holder only", "Cable entry style and existing cable size:"],
+      ["holder-lead", "With cable", "Cable cross-section and required length:"],
+      ["holder-plug", "With cable & plug", "Cable length, cross-section and plug reference:"],
+    ],
+  ],
+  [
+    "AF-CON-WW-0012",
+    [
+      ["spool", "Spool", "Spool bore and net wire weight per spool:"],
+      ["coil", "Coil", "Coil inside diameter and net weight per coil:"],
+      ["other-pack", "Other pack", "Pack format, dimensions and net wire weight:"],
+    ],
+  ],
+  [
+    "AF-MIG-MT-0031",
+    [
+      ["mig-torch", "Complete torch", "Torch model and machine-end connector:"],
+      ["mig-front", "Front-end parts", "Parts needed and torch neck reference:"],
+      ["mig-lead", "Cable assembly", "Assembly length and fittings at each end:"],
+    ],
+  ],
+  [
+    "AF-MAC-WF-0033",
+    [
+      ["separate", "Separate", "Power source location and interconnection cable length:"],
+      ["integrated", "Integrated", "Machine model and location of the feed mechanism:"],
+      ["identify-feeder", "Not sure", "Equipment reference or photo showing the wire path:"],
+    ],
+  ],
+  [
+    "AF-MAC-SG-0037",
+    [
+      ["stud-gun", "Gun only", "Existing gun model and control plug reference:"],
+      ["gun-chuck", "Gun with chuck", "Stud diameter and chuck connection:"],
+      ["gun-kit", "Gun kit", "Accessories and quantities requested with each gun:"],
+    ],
+  ],
+  [
+    "AF-ACC-SA-0038",
+    [
+      ["chuck", "Stud chuck", "Stud size and how the chuck fits the gun:"],
+      ["stud-connector", "Connector", "Connection points and dimensions at both ends:"],
+      ["other", "Other accessory", "Accessory name and location on the gun:"],
+    ],
+  ],
+  [
+    "AF-ACC-FM-0043",
+    [
+      ["flowmeter", "Meter only", "Flow scale, units and existing fittings:"],
+      ["meter-hose", "With hose", "Hose length, bore and end fittings:"],
+      [
+        "meter-regulator",
+        "With regulator",
+        "Gas source, inlet connection and required outlet pressure:",
+      ],
+    ],
+  ],
+
+  [
     "AF-ACC-WC-0013",
     [
       ["cable", "Cable only", "Cut length per piece or length per reel:"],
@@ -116,17 +177,44 @@ for (const product of arcfortProducts) {
   const options = getPartInquiryLinks(sku, prompt);
   const expected = expectedChoices.get(sku) ?? [];
   assert.equal(options.length, expected.length, sku);
+  if (expected.length) {
+    assert.equal(new Set(options.map((option) => option.href)).size, 3);
+    for (const changed of [
+      prompt + "\nBuyer notes: test",
+      prompt.replace(product.name, "Unrelated product"),
+      prompt.replace("Category: ", "Category: another "),
+      prompt.replace(fields[0], fields[0] + " sample"),
+      prompt.replace(fields.at(-1)!, ""),
+    ])
+      assert.deepEqual(getPartInquiryLinks(sku, changed), [], sku);
+  }
   for (const [index, option] of options.entries()) {
     const url = new URL(option.href, "https://example.org");
     assert.equal(url.pathname, "/rfq");
     assert.deepEqual([...url.searchParams.keys()], ["product"]);
     const text = url.searchParams.get("product") ?? "";
     const lines = text.split("\n");
-    assert.deepEqual(lines.slice(0, 4), prompt.split("\n").slice(0, 4));
-    assert.equal(lines[4], "Part needed: " + option.label);
-    assert.deepEqual([option.cue, option.label, lines[5]], expected[index], sku);
-    assert.match(lines[5], /^[^0-9]+:$/);
-    assert.deepEqual(lines.slice(6), prompt.split("\n").slice(5));
+    const field =
+      sku === "AF-MAC-WF-0033"
+        ? "Feeder arrangement"
+        : sku === "AF-CON-WW-0012"
+          ? "Wire packaging"
+          : "Part needed";
+    const fieldIndex = sku === "AF-MAC-WF-0033" ? 6 : 4;
+    const original = prompt.split("\n");
+    assert.ok(
+      original[fieldIndex].startsWith(
+        field === "Feeder arrangement"
+          ? "Separate or integrated feeder arrangement:"
+          : field + " (",
+      ),
+    );
+    assert.deepEqual(lines.slice(0, fieldIndex), original.slice(0, fieldIndex));
+    assert.equal(lines[fieldIndex], field + ": " + option.label);
+    const detail = lines[fieldIndex + 1];
+    assert.deepEqual([option.cue, option.label, detail], expected[index], sku);
+    assert.match(detail, /^[^0-9]+:$/);
+    assert.deepEqual(lines.slice(fieldIndex + 2), original.slice(fieldIndex + 1));
     assert.ok(text.length <= rfqFieldLimits.productRequirements);
     assert.equal(getPartInquiryLinks(sku, text).length, 0);
     assert.equal(getPartInquiryLinks(sku, prompt.replace(sku, "AF-OTHER")).length, 0);

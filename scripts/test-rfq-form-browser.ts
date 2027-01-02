@@ -607,6 +607,14 @@ async function verifySavedTipWithDifferentDraft(page: Page, saved: ArcfortProduc
 async function verifyProductIdentificationDrafts(browser: Browser) {
   const skus = [...tipSkus, "AF-MIG-TH-0007", "AF-MIG-GN-0008"];
   const partChoiceSkus = new Map([
+    ["electrode-holder", "AF-CON-EH-0010"],
+    ["welding-wire", "AF-CON-WW-0012"],
+    ["mig-mag-welding-torch", "AF-MIG-MT-0031"],
+    ["wire-feeder", "AF-MAC-WF-0033"],
+    ["stud-welding-gun", "AF-MAC-SG-0037"],
+    ["stud-welding-accessories", "AF-ACC-SA-0038"],
+    ["co2-flowmeter", "AF-ACC-FM-0043"],
+
     ["mig-torch-switch", "AF-MIG-MS-0032"],
     ["spot-welding-electrode", "AF-CON-SE-0040"],
     ["tig-welding-torch", "AF-TIG-TT-0035"],
@@ -616,7 +624,6 @@ async function verifyProductIdentificationDrafts(browser: Browser) {
   ]);
   const controls = [
     "robot-welding-torch",
-    "wire-feeder",
     "tig-ceramic-cup-5",
     "plasma-nozzle",
     "welding-cable-connector",
@@ -706,7 +713,13 @@ async function verifyProductIdentificationDrafts(browser: Browser) {
         const requirements = page.locator("#productRequirements");
         await page.locator("#productRequirements:enabled").waitFor();
         const selected = new URL(request.href, origin).searchParams.get("product");
-        assert.ok(selected?.split("\n").includes(`Part needed: ${request.label}`), product.sku);
+        const field =
+          product.slug === "wire-feeder"
+            ? "Feeder arrangement"
+            : product.slug === "welding-wire"
+              ? "Wire packaging"
+              : "Part needed";
+        assert.ok(selected?.split("\n").includes(`${field}: ${request.label}`), product.sku);
         assert.equal(await requirements.inputValue(), selected);
         assert.ok(await requirements.isEditable());
         assert.equal(await page.locator("#quantity").inputValue(), "");

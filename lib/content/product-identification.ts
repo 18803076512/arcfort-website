@@ -2,23 +2,119 @@ import { getProductSelectionChecklist } from "./product-copy-profiles.ts";
 
 // Keep these questions tied to the product even after a photo is replaced.
 // Options describe the buyer's part, not a list of available variants.
-const identificationSkus = new Set([
-  "AF-CON-EH-0010",
-  "AF-CON-WW-0012",
-  "AF-ACC-WC-0013",
-  "AF-ACC-DC-0014",
-  "AF-MIG-MT-0031",
-  "AF-MIG-MS-0032",
-  "AF-MAC-WF-0033",
-  "AF-TIG-TT-0035",
-  "AF-MAC-SG-0037",
-  "AF-ACC-SA-0038",
-  "AF-CON-SE-0040",
-  "AF-ACC-FA-0041",
-  "AF-ACC-FM-0043",
-]);
-
 const partChoices = {
+  "AF-CON-EH-0010": {
+    question: "the holder alone, a holder with a cable or a holder with a cable and plug",
+    options: [
+      { cue: "holder", label: "Holder only", detail: "Cable entry style and existing cable size:" },
+      {
+        cue: "holder-lead",
+        label: "With cable",
+        detail: "Cable cross-section and required length:",
+      },
+      {
+        cue: "holder-plug",
+        label: "With cable & plug",
+        detail: "Cable length, cross-section and plug reference:",
+      },
+    ],
+  },
+  "AF-CON-WW-0012": {
+    question: "wire on a spool, in a coil or in another pack format",
+    options: [
+      { cue: "spool", label: "Spool", detail: "Spool bore and net wire weight per spool:" },
+      { cue: "coil", label: "Coil", detail: "Coil inside diameter and net weight per coil:" },
+      {
+        cue: "other-pack",
+        label: "Other pack",
+        detail: "Pack format, dimensions and net wire weight:",
+      },
+    ],
+    field: "Wire packaging",
+  },
+  "AF-MIG-MT-0031": {
+    question: "a complete MIG/MAG torch, front-end parts or a cable assembly",
+    options: [
+      {
+        cue: "mig-torch",
+        label: "Complete torch",
+        detail: "Torch model and machine-end connector:",
+      },
+      {
+        cue: "mig-front",
+        label: "Front-end parts",
+        detail: "Parts needed and torch neck reference:",
+      },
+      {
+        cue: "mig-lead",
+        label: "Cable assembly",
+        detail: "Assembly length and fittings at each end:",
+      },
+    ],
+  },
+  "AF-MAC-WF-0033": {
+    question: "a separate or integrated feeder, or help identifying the arrangement",
+    options: [
+      {
+        cue: "separate",
+        label: "Separate",
+        detail: "Power source location and interconnection cable length:",
+      },
+      {
+        cue: "integrated",
+        label: "Integrated",
+        detail: "Machine model and location of the feed mechanism:",
+      },
+      {
+        cue: "identify-feeder",
+        label: "Not sure",
+        detail: "Equipment reference or photo showing the wire path:",
+      },
+    ],
+    field: "Feeder arrangement",
+    profileQuestion: "Separate or integrated feeder arrangement:",
+  },
+  "AF-MAC-SG-0037": {
+    question: "the gun alone, a gun with a chuck or a gun with several accessories",
+    options: [
+      {
+        cue: "stud-gun",
+        label: "Gun only",
+        detail: "Existing gun model and control plug reference:",
+      },
+      { cue: "gun-chuck", label: "Gun with chuck", detail: "Stud diameter and chuck connection:" },
+      {
+        cue: "gun-kit",
+        label: "Gun kit",
+        detail: "Accessories and quantities requested with each gun:",
+      },
+    ],
+  },
+  "AF-ACC-SA-0038": {
+    question: "a stud chuck, a connector or another gun accessory",
+    options: [
+      { cue: "chuck", label: "Stud chuck", detail: "Stud size and how the chuck fits the gun:" },
+      {
+        cue: "stud-connector",
+        label: "Connector",
+        detail: "Connection points and dimensions at both ends:",
+      },
+      { cue: "other", label: "Other accessory", detail: "Accessory name and location on the gun:" },
+    ],
+  },
+  "AF-ACC-FM-0043": {
+    question: "the flowmeter alone, a meter with a hose or a meter with a regulator",
+    options: [
+      { cue: "flowmeter", label: "Meter only", detail: "Flow scale, units and existing fittings:" },
+      { cue: "meter-hose", label: "With hose", detail: "Hose length, bore and end fittings:" },
+      {
+        cue: "meter-regulator",
+        label: "With regulator",
+        detail: "Gas source, inlet connection and required outlet pressure:",
+      },
+    ],
+  },
+
   "AF-ACC-WC-0013": {
     question: "plain cable, cable with one fitted end or cable with both ends fitted",
     options: [
@@ -89,25 +185,17 @@ const partChoices = {
   },
 } as const;
 
-function getPartChoices(sku: string) {
+export function getPartChoices(sku: string) {
   return Object.hasOwn(partChoices, sku) ? partChoices[sku as keyof typeof partChoices] : undefined;
 }
 
-export function getRequestedPartChoices(sku: string) {
-  return getPartChoices(sku)?.question;
-}
-
-export function getPartOptions(sku: string) {
-  return getPartChoices(sku)?.options;
-}
-
 export function getProductIdentification(sku: string, name: string) {
-  if (!identificationSkus.has(sku)) return undefined;
+  const choices = getPartChoices(sku);
+  if (!choices) return undefined;
   const selection = getProductSelectionChecklist(name);
   if (!selection) return undefined;
 
-  const choices = getRequestedPartChoices(sku);
-  const firstStep = choices ? `Tell us whether you need ${choices}. ` : "";
+  const firstStep = `Tell us whether you need ${choices.question}. `;
   return {
     confirmation: `${firstStep}Share what you know about the ${selection}. A drawing, photo or model reference can help us check the details.`,
     quotation: `${firstStep}Include the quantity per item, destination country and packing requirements. If available, send a drawing or photo and details of the ${selection}.`,

@@ -1,7 +1,8 @@
+import { productCategories } from "../../content/categories.ts";
 import { products } from "../../content/products.ts";
 import { getProductBuyingProfile } from "./product-buying-profiles.ts";
 import { getProductSelectionChecklist } from "./product-copy-profiles.ts";
-import { getPartOptions, getRequestedPartChoices } from "./product-identification.ts";
+import { getPartChoices } from "./product-identification.ts";
 
 // Identification questions only: these do not supply a specification or establish fit.
 // CT0006 shares contact-tip questions, not 15AK membership or catalog dimensions.
@@ -43,23 +44,43 @@ export function productInquiryHref(prompt: string) {
   return `/rfq?product=${encodeURIComponent(prompt)}`;
 }
 
-function partQuestion(choices: string) {
-  return `Part needed (${choices}):`;
+type Choices = NonNullable<ReturnType<typeof getPartChoices>>;
+
+function choiceField(choices: Choices) {
+  return "field" in choices ? choices.field : "Part needed";
 }
 
-// Only the dedicated links carry an answer. The general inquiry stays blank.
-// If the product or prompt changes, fall back to the ordinary photo guide.
+function partQuestion(choices: Choices) {
+  return "profileQuestion" in choices
+    ? choices.profileQuestion
+    : `${choiceField(choices)} (${choices.question}):`;
+}
+
+// Restrict these public URLs to an untouched catalog prompt. Never carry
+// buyer edits into links, or replace unrelated questions in a buying profile.
 export function getPartInquiryLinks(sku: string, prompt: string) {
-  const choices = getRequestedPartChoices(sku);
-  const options = getPartOptions(sku);
-  if (!choices || !options) return [];
-  const lines = prompt.split("\n");
+  const choices = getPartChoices(sku);
+  if (!choices) return [];
+  const product = products.find((item) => item.sku === sku);
+  if (!product) return [];
+  const category = productCategories.find((item) => item.slug === product.categorySlug);
+  const fields =
+    getProductBuyingProfile(product.slug)?.rfqFields ?? getProductIdentificationRfqFields(sku);
+  if (!category || !fields) return [];
+
+  const lines = [
+    `Product: ${product.title}`,
+    `SKU: ${sku}`,
+    `Category: ${category.title}`,
+    ...fields,
+  ];
+  if (prompt !== lines.join("\n")) return [];
   const question = partQuestion(choices);
   const index = lines.indexOf(question);
-  if (lines[1] !== `SKU: ${sku}` || index < 3 || index !== lines.lastIndexOf(question)) return [];
-  return options.map(({ cue, label, detail }) => {
+  if (index < 3 || index !== lines.lastIndexOf(question)) return [];
+  return choices.options.map(({ cue, label, detail }) => {
     const selected = [...lines];
-    selected.splice(index, 1, `Part needed: ${label}`, detail);
+    selected.splice(index, 1, `${choiceField(choices)}: ${label}`, detail);
     return { cue, label, href: productInquiryHref(selected.join("\n")) };
   });
 }
@@ -77,7 +98,7 @@ export function getProductIdentificationRfqFields(sku: string) {
   const selection = getProductSelectionChecklist(product.title);
   if (!selection) return undefined;
 
-  const choices = getRequestedPartChoices(sku);
+  const choices = getPartChoices(sku);
   return [
     "Quantity per item and destination country:",
     ...(choices ? [partQuestion(choices)] : []),
